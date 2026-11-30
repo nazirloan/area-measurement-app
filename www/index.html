@@ -819,6 +819,7 @@ body.lite-mode #standaloneTab,
 body.lite-mode #formulasTab,
 body.lite-mode #howtoTab,
 body.lite-mode #basicCalcTab,
+body.lite-mode #planReaderTab,
 body.lite-mode .fieldManagerBar,
 body.lite-mode #sketchHistoryContainer,
 body.lite-mode #pointList,
@@ -1211,6 +1212,7 @@ body.large-field-mode input, body.large-field-mode select{
       <option value="formulasTab">3. Shape Formulas</option>
       <option value="howtoTab">4. How to Use</option>
       <option value="basicCalcTab">5. Basic Calc</option>
+      <option value="planReaderTab">6. Sketch &amp; Photo/Plan Reader</option>
     </select>
   </div>
 </nav>
@@ -1232,6 +1234,7 @@ body.large-field-mode input, body.large-field-mode select{
       <option value="fitActualViewBtn">Fit Sketch to Screen</option>
       <option value="panSketchBtn">✋ Pan Sketch: OFF</option>
       <option value="movePolygonBtn">Move Polygon: OFF</option>
+      <option value="freehandDrawBtn">✍️ Finger / S Pen Draw: OFF</option>
     </select>
     <button type="button" id="runSketchActionBtn" class="primary smallBtn" title="Run Selected Sketch Action">Run</button>
   </div>
@@ -1253,6 +1256,7 @@ body.large-field-mode input, body.large-field-mode select{
 </div>
 
 <div class="controls">
+  <button id="freehandDrawBtn" class="secondary" type="button">✍️ Finger / S Pen Draw: OFF</button>
   <button id="gpsBoundaryBtn" class="secondary" type="button">📍 GPS Boundary: OFF</button>
   <button id="captureGpsPtBtn" class="accent" type="button" style="display:none">+ Add GPS Corner</button>
   <button id="clearBtn" class="danger">Clear Current</button>
@@ -1270,6 +1274,29 @@ body.large-field-mode input, body.large-field-mode select{
 </div>
 
 <div id="sketchTabs" style="display:none"></div>
+
+
+<div id="freehandToolbar" style="display:none;margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--bg-subtle);border:1.5px solid var(--accent-primary);flex-wrap:wrap;gap:8px;align-items:center">
+  <span style="font-size:12px;font-weight:800;color:var(--accent-primary)">✍️ Finger / S Pen Mode:</span>
+  <select id="freehandSubMode" style="width:auto;min-width:195px;padding:6px 8px;font-size:12px;font-weight:700">
+    <option value="boundary_snap" selected>Draw Field Boundary (Auto-Detect Corners)</option>
+    <option value="ink_notes">Freehand Sketch Notes / Annotations</option>
+  </select>
+  <label id="fhCornerSensWrap" style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px">
+    Corner Sensitivity:
+    <input type="range" id="fhCornerSens" min="8" max="45" value="20" step="1" style="width:85px;cursor:pointer">
+  </label>
+  <label id="fhInkColorWrap" style="display:none;font-size:11.5px;font-weight:700;align-items:center;gap:4px">
+    Ink: <input type="color" id="fhInkColor" value="#dc2626" style="width:26px;height:24px;padding:0;border:1px solid var(--border-color);border-radius:4px">
+  </label>
+  <select id="fhInkWidth" style="display:none;width:auto;min-width:78px;padding:5px 6px;font-size:11.5px">
+    <option value="2">Thin (2px)</option>
+    <option value="3.5" selected>Medium</option>
+    <option value="6">Thick (6px)</option>
+  </select>
+  <button type="button" id="fhUndoStrokeBtn" class="secondary smallBtn" style="margin:0">Undo Stroke</button>
+  <button type="button" id="fhClearInkBtn" class="danger smallBtn" style="margin:0">Clear Ink</button>
+</div>
 
 <div class="status" id="fieldStatus">Start drawing the field boundary.</div>
 
@@ -1743,6 +1770,35 @@ body.large-field-mode input, body.large-field-mode select{
     <div id="divAreaPreserveReadout" class="note" style="margin-top:6px;font-weight:700;color:var(--text-main)"></div>
   </div>
   <div id="splitSuggestionOutput" class="splitResultCard" style="display:none"></div>
+
+  <div id="stripOptimizerPanel" style="margin-top:10px;padding:10px 12px;border-radius:9px;background:var(--bg-card);border:1.5px solid var(--accent-primary)">
+    <div style="font-size:12.5px;font-weight:800;color:var(--accent-primary);margin-bottom:6px">
+      Automatic Division &amp; Strip Optimizer
+    </div>
+    <div class="splitRow" style="margin-top:4px">
+      <label for="optFrontageSideSelect" style="font-size:12px;font-weight:700">Frontage / Baseline Side:</label>
+      <select id="optFrontageSideSelect" style="width:175px"></select>
+
+      <label for="optStrategySelect" style="font-size:12px;font-weight:700">Strip Strategy:</label>
+      <select id="optStrategySelect" style="width:215px">
+        <option value="exact_area_perp" selected>Exact Area Strips (Perpendicular to Frontage)</option>
+        <option value="equal_frontage">Equal Frontage Width + Exact Area</option>
+        <option value="proportional_frontage">Frontage-Proportional Widths</option>
+      </select>
+
+      <label style="font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px">
+        <input type="checkbox" id="optAutoRemainderChk" checked> Auto-Fill Remainder into Last Part
+      </label>
+    </div>
+
+    <div class="controls" style="margin-top:8px">
+      <button type="button" id="optRunBtn" class="primary smallBtn">⚡ Optimize &amp; Place Strip Lines</button>
+      <button type="button" id="optEqualizeSharesBtn" class="secondary smallBtn">Balance Shares Equally</button>
+    </div>
+
+    <div id="optSummaryOutput" style="display:none;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color);font-size:12px;line-height:1.5"></div>
+  </div>
+
 </div>
 
 <div class="status">
@@ -2241,6 +2297,104 @@ body.large-field-mode input, body.large-field-mode select{
 </div>
 </div>
 </div>
+
+<!-- =====================================================================
+     TAB 6: SKETCH-TO-DRAFT & PHOTO / PLAN READER (OFFLINE AI ASSIST)
+     ===================================================================== -->
+<div id="planReaderTab" class="tabSection">
+<div class="container">
+<div class="card">
+  <h2>6. Sketch-to-Draft &amp; Photo / Plan Reader</h2>
+  <p class="note" style="margin-top:0">
+    Convert a <b>photo of a hand-drawn sketch / revenue map / site plan</b> or <b>written survey notes</b> into a clean, ready-to-measure Field Sketch with automatic triangulation and calibrated side lengths—100% offline on your device.
+  </p>
+
+  <div class="controls" style="margin-bottom:10px">
+    <button type="button" id="prModePhotoBtn" class="primary smallBtn">1. Photo / Plan Image Reader</button>
+    <button type="button" id="prModeNotesBtn" class="secondary smallBtn">2. Survey Notes &rarr; Draft Parser</button>
+  </div>
+
+  <!-- PANE A: PHOTO / PLAN IMAGE READER -->
+  <div id="prPhotoPane">
+    <div class="fieldManagerBar" style="margin-top:0">
+      <label for="prImageInput" class="primary smallBtn" style="cursor:pointer;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12.5px;margin:0;display:inline-block;">
+        📷 Upload / Take Photo of Sketch or Plan
+      </label>
+      <input type="file" id="prImageInput" accept="image/*" style="display:none">
+      <button type="button" id="prAutoDetectBtn" class="accent smallBtn" disabled>✨ Auto-Detect Boundary Corners</button>
+      <button type="button" id="prCalibrateScaleBtn" class="warning smallBtn" disabled>📏 Calibrate Scale Bar: OFF</button>
+      <button type="button" id="prUndoCornerBtn" class="secondary smallBtn" disabled>Undo Last Corner</button>
+      <button type="button" id="prClearCornersBtn" class="danger smallBtn" disabled>Clear Pins</button>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color)">
+      <label style="font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px">
+        Corner Sensitivity:
+        <input type="range" id="prSensitivitySlider" min="15" max="85" value="42" step="1" style="width:100px;cursor:pointer">
+        <span id="prSensitivityVal">42</span>
+      </label>
+      <label style="font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px">
+        Known Ref Distance (ft):
+        <input type="number" id="prRefDistFt" min="0.1" step="0.1" placeholder="e.g. 100" style="width:92px;padding:5px 7px;font-size:12.5px">
+      </label>
+      <span id="prScaleReadout" style="font-size:12px;font-weight:700;color:var(--accent-primary)">Scale: Not calibrated (relative proportions)</span>
+    </div>
+
+    <div class="status" id="prPhotoStatus" style="margin-top:8px">
+      Upload a photo of a paper sketch, cadastral/revenue map, or plot plan to detect or trace boundary corners (<b>P1, P2, P3…</b>).
+    </div>
+
+    <div class="canvasWrap" style="margin-top:8px">
+      <canvas id="planReaderCanvas" width="960" height="540" style="display:block;width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>
+    </div>
+
+    <div class="controls" style="margin-top:10px">
+      <label style="font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;margin-right:8px">
+        <input type="checkbox" id="prAutoTriangulateChk" checked> Auto-Triangulate on Transfer
+      </label>
+      <button type="button" id="prSendToFieldBtn" class="primary" disabled>
+        Send Boundary &amp; Lengths to Field Sketch &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- PANE B: SURVEY NOTES / TEXT-TO-DRAFT PARSER -->
+  <div id="prNotesPane" style="display:none">
+    <div style="font-size:13px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">
+      Paste or Type Rough Field Notes, Bearings, or Boundary Measurements
+    </div>
+    <p class="note" style="margin-top:0">
+      Supports:
+      <br>&bull; <b>Measured sides &amp; diagonals:</b> <code>4 sides: B1=120 ft, B2=95 ft, B3=110 ft, B4=90 ft, D1=148 ft</code>
+      <br>&bull; <b>Directional / compass legs:</b> <code>North 120 ft, East 85 ft, South 120 ft, West 85 ft</code> (or angles like <code>N 30 E 100 ft</code>)
+      <br>&bull; <b>Coordinate pairs:</b> <code>0,0; 120,0; 130,85; 10,95</code>
+    </p>
+    <textarea id="prNotesInput" rows="5" style="width:100%;padding:10px;border:1.5px solid var(--border-color);border-radius:9px;background:var(--input-bg);color:var(--input-text);font-size:13.5px;font-family:inherit;line-height:1.5" placeholder="Example: 4 corners: B1 = 120 ft, B2 = 95 ft, B3 = 110 ft, B4 = 90 ft, diagonal D1 = 148 ft"></textarea>
+
+    <div class="controls" style="margin-top:8px">
+      <button type="button" id="prParseNotesBtn" class="accent">✨ Parse Notes &amp; Generate Draft</button>
+      <button type="button" id="prLoadSampleNote1Btn" class="secondary smallBtn">Sample: 4-Side + Diagonal</button>
+      <button type="button" id="prLoadSampleNote2Btn" class="secondary smallBtn">Sample: Compass Bearings</button>
+      <button type="button" id="prLoadSampleNote3Btn" class="secondary smallBtn">Sample: 5-Corner Coordinates</button>
+    </div>
+
+    <div class="status" id="prNotesStatus" style="margin-top:8px">
+      Enter your rough field measurements or compass legs above and tap <b>Parse Notes &amp; Generate Draft</b>.
+    </div>
+
+    <div id="prParsedPreviewBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:9px;background:var(--bg-subtle);border:1px solid var(--border-color);font-size:12.5px;line-height:1.55"></div>
+
+    <div class="controls" style="margin-top:8px">
+      <button type="button" id="prApplyParsedDraftBtn" class="primary" disabled>
+        Open Draft in Field Sketch &rarr;
+      </button>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
 
 <footer style="font-size:12px;font-weight:700;color:var(--text-muted);text-align:center;padding:14px 10px;border-top:1px solid var(--border-color);margin-top:12px;">
   copyright to learn to serve humanity
@@ -8849,6 +9003,1329 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
         });
       });
     });
+  }
+})();
+
+
+/* ==========================================================
+   SKETCH-TO-DRAFT & PHOTO / PLAN READER ENGINE (OFFLINE)
+   ========================================================== */
+(function initSketchToDraftAndPlanReader(){
+  const modePhotoBtn = document.getElementById("prModePhotoBtn");
+  const modeNotesBtn = document.getElementById("prModeNotesBtn");
+  const photoPane = document.getElementById("prPhotoPane");
+  const notesPane = document.getElementById("prNotesPane");
+
+  if(modePhotoBtn && modeNotesBtn){
+    modePhotoBtn.addEventListener("click", () => {
+      modePhotoBtn.className = "primary smallBtn";
+      modeNotesBtn.className = "secondary smallBtn";
+      photoPane.style.display = "block";
+      notesPane.style.display = "none";
+      drawPlanReaderCanvas();
+    });
+    modeNotesBtn.addEventListener("click", () => {
+      modeNotesBtn.className = "primary smallBtn";
+      modePhotoBtn.className = "secondary smallBtn";
+      photoPane.style.display = "none";
+      notesPane.style.display = "block";
+    });
+  }
+
+  const prCanvas = document.getElementById("planReaderCanvas");
+  if(!prCanvas) return;
+  const prCtx = prCanvas.getContext("2d");
+
+  const prImageInput = document.getElementById("prImageInput");
+  const prAutoDetectBtn = document.getElementById("prAutoDetectBtn");
+  const prCalibrateScaleBtn = document.getElementById("prCalibrateScaleBtn");
+  const prUndoCornerBtn = document.getElementById("prUndoCornerBtn");
+  const prClearCornersBtn = document.getElementById("prClearCornersBtn");
+  const prSensitivitySlider = document.getElementById("prSensitivitySlider");
+  const prSensitivityVal = document.getElementById("prSensitivityVal");
+  const prRefDistFt = document.getElementById("prRefDistFt");
+  const prScaleReadout = document.getElementById("prScaleReadout");
+  const prPhotoStatus = document.getElementById("prPhotoStatus");
+  const prSendToFieldBtn = document.getElementById("prSendToFieldBtn");
+  const prAutoTriangulateChk = document.getElementById("prAutoTriangulateChk");
+
+  let loadedPlanImg = null;
+  let imgDrawRect = { x: 0, y: 0, w: prCanvas.width, h: prCanvas.height };
+  let tracedCorners = [];     // [{ x, y }] in prCanvas coordinates
+  let draggingCornerIdx = -1;
+  let calibrateMode = false;
+  let calibPts = [];          // up to 2 points [{ x, y }]
+  let feetPerCanvasPx = null; // calibrated scale
+
+  if(prSensitivitySlider){
+    prSensitivitySlider.addEventListener("input", () => {
+      if(prSensitivityVal) prSensitivityVal.textContent = prSensitivitySlider.value;
+    });
+  }
+
+  function updateScaleCalibration(){
+    const refFt = parseFloat(prRefDistFt?.value);
+    if(calibPts.length === 2 && Number.isFinite(refFt) && refFt > 0){
+      const pxDist = Math.hypot(calibPts[1].x - calibPts[0].x, calibPts[1].y - calibPts[0].y);
+      if(pxDist > 2){
+        feetPerCanvasPx = refFt / pxDist;
+        prScaleReadout.innerHTML = `Scale Calibrated: <b>100 px = ${(feetPerCanvasPx * 100).toFixed(2)} ft</b> (Ref: ${refFt} ft)`;
+        drawPlanReaderCanvas();
+        return;
+      }
+    }
+    feetPerCanvasPx = null;
+    prScaleReadout.textContent = calibPts.length === 2
+      ? "Enter Known Ref Distance (ft) above to complete scale calibration."
+      : "Scale: Not calibrated (relative proportions)";
+    drawPlanReaderCanvas();
+  }
+
+  if(prRefDistFt){
+    prRefDistFt.addEventListener("input", updateScaleCalibration);
+  }
+
+  function updatePhotoButtons(){
+    const hasCorners = tracedCorners.length > 0;
+    prUndoCornerBtn.disabled = !hasCorners;
+    prClearCornersBtn.disabled = !hasCorners && calibPts.length === 0;
+    prSendToFieldBtn.disabled = tracedCorners.length < 3;
+    prAutoDetectBtn.disabled = !loadedPlanImg;
+    prCalibrateScaleBtn.disabled = !loadedPlanImg && !hasCorners;
+  }
+
+  function drawPlanReaderCanvas(){
+    const W = prCanvas.width;
+    const H = prCanvas.height;
+    const isDark = document.body.classList.contains("dark-mode");
+    prCtx.fillStyle = isDark ? "#0b1120" : "#f8fafc";
+    prCtx.fillRect(0, 0, W, H);
+
+    // Subtle grid
+    prCtx.strokeStyle = isDark ? "#1e293b" : "#e2e8f0";
+    prCtx.lineWidth = 1;
+    for(let x = 0; x < W; x += 40){ prCtx.beginPath(); prCtx.moveTo(x, 0); prCtx.lineTo(x, H); prCtx.stroke(); }
+    for(let y = 0; y < H; y += 40){ prCtx.beginPath(); prCtx.moveTo(0, y); prCtx.lineTo(W, y); prCtx.stroke(); }
+
+    if(loadedPlanImg){
+      const scale = Math.min((W - 24) / loadedPlanImg.width, (H - 24) / loadedPlanImg.height);
+      const dw = loadedPlanImg.width * scale;
+      const dh = loadedPlanImg.height * scale;
+      const dx = (W - dw) / 2;
+      const dy = (H - dh) / 2;
+      imgDrawRect = { x: dx, y: dy, w: dw, h: dh };
+      prCtx.drawImage(loadedPlanImg, dx, dy, dw, dh);
+    } else {
+      prCtx.fillStyle = isDark ? "#94a3b8" : "#64748b";
+      prCtx.font = "bold 15px Arial";
+      prCtx.textAlign = "center";
+      prCtx.textBaseline = "middle";
+      prCtx.fillText("Upload a sketch/plan photo above, or tap here to trace corners manually", W / 2, H / 2);
+    }
+
+    // Draw traced polygon
+    if(tracedCorners.length >= 2){
+      prCtx.save();
+      prCtx.beginPath();
+      prCtx.moveTo(tracedCorners[0].x, tracedCorners[0].y);
+      for(let i = 1; i < tracedCorners.length; i++){
+        prCtx.lineTo(tracedCorners[i].x, tracedCorners[i].y);
+      }
+      if(tracedCorners.length >= 3){
+        prCtx.closePath();
+        prCtx.fillStyle = "rgba(23, 107, 79, 0.22)";
+        prCtx.fill();
+      }
+      prCtx.strokeStyle = "#10b981";
+      prCtx.lineWidth = 3;
+      prCtx.stroke();
+
+      // Side length labels
+      const n = tracedCorners.length;
+      const edgeCount = n >= 3 ? n : n - 1;
+      for(let i = 0; i < edgeCount; i++){
+        const a = tracedCorners[i];
+        const b = tracedCorners[(i + 1) % n];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const pxLen = Math.hypot(b.x - a.x, b.y - a.y);
+        const ftTxt = feetPerCanvasPx ? ` • ${(pxLen * feetPerCanvasPx).toFixed(1)} ft` : "";
+        const lbl = `B${i + 1}${ftTxt}`;
+        prCtx.font = "bold 11.5px Arial";
+        const tw = prCtx.measureText(lbl).width + 10;
+        prCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        prCtx.fillRect(mx - tw / 2, my - 10, tw, 20);
+        prCtx.fillStyle = "#fde047";
+        prCtx.textAlign = "center";
+        prCtx.textBaseline = "middle";
+        prCtx.fillText(lbl, mx, my);
+      }
+      prCtx.restore();
+    }
+
+    // Draw corner pins P1, P2...
+    tracedCorners.forEach((pt, idx) => {
+      prCtx.save();
+      prCtx.beginPath();
+      prCtx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
+      prCtx.fillStyle = "#176b4f";
+      prCtx.fill();
+      prCtx.lineWidth = 2.5;
+      prCtx.strokeStyle = "#ffffff";
+      prCtx.stroke();
+
+      const tag = `P${idx + 1}`;
+      prCtx.font = "bold 12px Arial";
+      prCtx.fillStyle = "#ffffff";
+      prCtx.strokeStyle = "#0f172a";
+      prCtx.lineWidth = 3;
+      prCtx.textAlign = "left";
+      prCtx.textBaseline = "bottom";
+      prCtx.strokeText(tag, pt.x + 11, pt.y - 4);
+      prCtx.fillText(tag, pt.x + 11, pt.y - 4);
+      prCtx.restore();
+    });
+
+    // Draw calibration line if active
+    if(calibPts.length > 0){
+      prCtx.save();
+      calibPts.forEach((cp, idx) => {
+        prCtx.beginPath();
+        prCtx.arc(cp.x, cp.y, 7, 0, Math.PI * 2);
+        prCtx.fillStyle = "#f59e0b";
+        prCtx.fill();
+        prCtx.strokeStyle = "#0f172a";
+        prCtx.lineWidth = 2;
+        prCtx.stroke();
+      });
+      if(calibPts.length === 2){
+        prCtx.strokeStyle = "#f59e0b";
+        prCtx.lineWidth = 3;
+        prCtx.setLineDash([6, 4]);
+        prCtx.beginPath();
+        prCtx.moveTo(calibPts[0].x, calibPts[0].y);
+        prCtx.lineTo(calibPts[1].x, calibPts[1].y);
+        prCtx.stroke();
+      }
+      prCtx.restore();
+    }
+  }
+
+  function getPrCanvasPt(e){
+    const rect = prCanvas.getBoundingClientRect();
+    const cx = (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
+    const cy = (e.touches && e.touches.length) ? e.touches[0].clientY : e.clientY;
+    return {
+      x: (cx - rect.left) * (prCanvas.width / rect.width),
+      y: (cy - rect.top) * (prCanvas.height / rect.height)
+    };
+  }
+
+  prCanvas.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    const p = getPrCanvasPt(e);
+
+    if(calibrateMode){
+      if(calibPts.length >= 2) calibPts = [];
+      calibPts.push(p);
+      updateScaleCalibration();
+      updatePhotoButtons();
+      if(calibPts.length === 2){
+        calibrateMode = false;
+        prCalibrateScaleBtn.textContent = "📏 Calibrate Scale Bar: OFF";
+        prCalibrateScaleBtn.className = "warning smallBtn";
+        prPhotoStatus.className = "status adjusted";
+        prPhotoStatus.textContent = "Two calibration points set! Enter the Known Ref Distance (ft) above to scale all boundary sides.";
+      } else {
+        prPhotoStatus.textContent = "Tap the second endpoint of your known reference line on the image.";
+      }
+      drawPlanReaderCanvas();
+      return;
+    }
+
+    // Check if grabbing an existing corner pin to drag/adjust
+    const hitIdx = tracedCorners.findIndex(c => Math.hypot(c.x - p.x, c.y - p.y) <= 16);
+    if(hitIdx >= 0){
+      draggingCornerIdx = hitIdx;
+      prCanvas.style.cursor = "grabbing";
+      return;
+    }
+
+    // Otherwise add a new boundary corner pin
+    tracedCorners.push(p);
+    updatePhotoButtons();
+    drawPlanReaderCanvas();
+    prPhotoStatus.className = "status";
+    prPhotoStatus.textContent = `Corner P${tracedCorners.length} placed. Drag any pin to fine-tune, or tap "Send Boundary & Lengths to Field Sketch".`;
+  });
+
+  prCanvas.addEventListener("pointermove", function(e){
+    if(draggingCornerIdx < 0) return;
+    e.preventDefault();
+    const p = getPrCanvasPt(e);
+    tracedCorners[draggingCornerIdx] = p;
+    drawPlanReaderCanvas();
+  });
+
+  window.addEventListener("pointerup", function(){
+    if(draggingCornerIdx >= 0){
+      draggingCornerIdx = -1;
+      prCanvas.style.cursor = "crosshair";
+    }
+  });
+
+  prImageInput.addEventListener("change", function(e){
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const img = new Image();
+      img.onload = function(){
+        loadedPlanImg = img;
+        tracedCorners = [];
+        calibPts = [];
+        feetPerCanvasPx = null;
+        updatePhotoButtons();
+        drawPlanReaderCanvas();
+        prPhotoStatus.className = "status adjusted";
+        prPhotoStatus.innerHTML = `Loaded <b>${file.name}</b> (${img.width}&times;${img.height}px). Tap <b>Auto-Detect Boundary Corners</b> or tap directly on the corners around the plot.`;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  });
+
+  prCalibrateScaleBtn.addEventListener("click", function(){
+    calibrateMode = !calibrateMode;
+    if(calibrateMode){
+      calibPts = [];
+      this.textContent = "📏 Tap 2 Reference Points...";
+      this.className = "primary smallBtn";
+      prPhotoStatus.className = "status adjusted";
+      prPhotoStatus.textContent = "Scale Calibration ON: Tap the start and end points of a known side/scale bar on the image.";
+    } else {
+      this.textContent = "📏 Calibrate Scale Bar: OFF";
+      this.className = "warning smallBtn";
+    }
+    drawPlanReaderCanvas();
+  });
+
+  prUndoCornerBtn.addEventListener("click", function(){
+    if(tracedCorners.length > 0){
+      tracedCorners.pop();
+      updatePhotoButtons();
+      drawPlanReaderCanvas();
+    }
+  });
+
+  prClearCornersBtn.addEventListener("click", function(){
+    tracedCorners = [];
+    calibPts = [];
+    feetPerCanvasPx = null;
+    updateScaleCalibration();
+    updatePhotoButtons();
+    drawPlanReaderCanvas();
+  });
+
+  // Offline Computer-Vision Boundary Polygon Detector (Sobel Gradient + Angular Sector Hull + RDP Simplification)
+  prAutoDetectBtn.addEventListener("click", function(){
+    if(!loadedPlanImg) return;
+    const off = document.createElement("canvas");
+    const maxDim = 360;
+    const sc = Math.min(1, maxDim / Math.max(loadedPlanImg.width, loadedPlanImg.height));
+    off.width = Math.max(40, Math.round(loadedPlanImg.width * sc));
+    off.height = Math.max(40, Math.round(loadedPlanImg.height * sc));
+    const octx = off.getContext("2d");
+    octx.drawImage(loadedPlanImg, 0, 0, off.width, off.height);
+
+    const imgData = octx.getImageData(0, 0, off.width, off.height);
+    const data = imgData.data;
+    const W = off.width, H = off.height;
+    const gray = new Float32Array(W * H);
+    for(let i = 0; i < W * H; i++){
+      const idx = i * 4;
+      gray[i] = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+    }
+
+    // Sobel edge magnitude
+    const sens = parseInt(prSensitivitySlider?.value, 10) || 42;
+    const thresh = Math.max(25, 165 - sens * 1.4);
+    const edgePts = [];
+    const marginX = Math.max(4, Math.floor(W * 0.05));
+    const marginY = Math.max(4, Math.floor(H * 0.05));
+
+    for(let y = marginY; y < H - marginY; y++){
+      for(let x = marginX; x < W - marginX; x++){
+        const gx =
+          -gray[(y - 1) * W + (x - 1)] + gray[(y - 1) * W + (x + 1)]
+          -2 * gray[y * W + (x - 1)] + 2 * gray[y * W + (x + 1)]
+          -gray[(y + 1) * W + (x - 1)] + gray[(y + 1) * W + (x + 1)];
+        const gy =
+          -gray[(y - 1) * W + (x - 1)] - 2 * gray[(y - 1) * W + x] - gray[(y - 1) * W + (x + 1)]
+          +gray[(y + 1) * W + (x - 1)] + 2 * gray[(y + 1) * W + x] + gray[(y + 1) * W + (x + 1)];
+        const mag = Math.hypot(gx, gy);
+        if(mag >= thresh){
+          edgePts.push({ x, y });
+        }
+      }
+    }
+
+    if(edgePts.length < 20){
+      prPhotoStatus.className = "status warn";
+      prPhotoStatus.textContent = "Few edges detected—try increasing Corner Sensitivity or tap corners directly on the sketch.";
+      return;
+    }
+
+    // Compute robust centroid of edge points and extract outer boundary envelope in 72 angular sectors
+    const cx = edgePts.reduce((s, p) => s + p.x, 0) / edgePts.length;
+    const cy = edgePts.reduce((s, p) => s + p.y, 0) / edgePts.length;
+    const numSectors = 72;
+    const sectorBest = new Array(numSectors).fill(null);
+
+    edgePts.forEach(p => {
+      const dx = p.x - cx;
+      const dy = p.y - cy;
+      const r = Math.hypot(dx, dy);
+      if(r < Math.min(W, H) * 0.08 || r > Math.min(W, H) * 0.48) return;
+      let ang = Math.atan2(dy, dx);
+      if(ang < 0) ang += Math.PI * 2;
+      const sec = Math.min(numSectors - 1, Math.floor((ang / (Math.PI * 2)) * numSectors));
+      if(!sectorBest[sec] || r > sectorBest[sec].r){
+        sectorBest[sec] = { x: p.x, y: p.y, r };
+      }
+    });
+
+    const ring = sectorBest.filter(Boolean);
+    if(ring.length < 4){
+      prPhotoStatus.className = "status warn";
+      prPhotoStatus.textContent = "Could not isolate closed boundary loop. Tap the corners manually on the image.";
+      return;
+    }
+
+    // Ramer-Douglas-Peucker simplification on closed ring to extract dominant polygon vertices
+    function perpendicularDist(pt, a, b){
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const den = Math.hypot(dx, dy) || 1;
+      return Math.abs(dy * pt.x - dx * pt.y + b.x * a.y - b.y * a.x) / den;
+    }
+    function rdp(pts, eps){
+      if(pts.length < 3) return pts;
+      let maxD = 0, idx = 0;
+      for(let i = 1; i < pts.length - 1; i++){
+        const d = perpendicularDist(pts[i], pts[0], pts[pts.length - 1]);
+        if(d > maxD){ maxD = d; idx = i; }
+      }
+      if(maxD > eps){
+        const left = rdp(pts.slice(0, idx + 1), eps);
+        const right = rdp(pts.slice(idx), eps);
+        return left.slice(0, -1).concat(right);
+      }
+      return [pts[0], pts[pts.length - 1]];
+    }
+
+    // Rotate ring to start at point farthest from centroid
+    let startIdx = 0;
+    ring.forEach((p, i) => { if(p.r > ring[startIdx].r) startIdx = i; });
+    const orderedRing = ring.slice(startIdx).concat(ring.slice(0, startIdx));
+    orderedRing.push(orderedRing[0]);
+
+    const eps = Math.max(W, H) * 0.045;
+    let simplified = rdp(orderedRing, eps);
+    simplified.pop(); // remove duplicate closing point
+    if(simplified.length > 10) simplified = simplified.slice(0, 10);
+
+    // Map back to prCanvas image draw rectangle
+    tracedCorners = simplified.map(p => ({
+      x: imgDrawRect.x + (p.x / W) * imgDrawRect.w,
+      y: imgDrawRect.y + (p.y / H) * imgDrawRect.h
+    }));
+
+    updatePhotoButtons();
+    drawPlanReaderCanvas();
+    prPhotoStatus.className = "status adjusted";
+    prPhotoStatus.innerHTML = `✨ Detected <b>${tracedCorners.length} boundary corners</b> (P1–P${tracedCorners.length}). Drag any pin to refine if needed, or click <b>Send Boundary &amp; Lengths to Field Sketch</b>.`;
+  });
+
+  // Transfer traced or parsed polygon into Main Field Sketch (Tab 1) with optional Auto-Triangulation
+  function transferPolygonDraftToMainSketch(draft){
+    // draft: { points: [{x,y}], sideLengthsById: { B1: 120, D1: 148, ... }, autoTriangulate: true, draftName: "..." }
+    if(!draft || !Array.isArray(draft.points) || draft.points.length < 3) return;
+
+    if(typeof vertices !== "undefined" && vertices.length > 0 && typeof saveOrUpdateCurrentSlot === "function"){
+      saveOrUpdateCurrentSlot(true);
+    }
+
+    if(typeof resetCurrentWorkspace === "function") resetCurrentWorkspace(false);
+    if(draft.draftName && typeof fieldNameInput !== "undefined" && fieldNameInput){
+      fieldNameInput.value = draft.draftName;
+    }
+
+    // Fit draft points cleanly into main canvas viewport
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    draft.points.forEach(p => {
+      if(p.x < minX) minX = p.x;
+      if(p.x > maxX) maxX = p.x;
+      if(p.y < minY) minY = p.y;
+      if(p.y > maxY) maxY = p.y;
+    });
+    const spanX = Math.max(10, maxX - minX);
+    const spanY = Math.max(10, maxY - minY);
+    const padX = 180, padY = 125;
+    const sc = Math.min((canvas.width - padX * 2) / spanX, (canvas.height - padY * 2) / spanY);
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+
+    vertices = draft.points.map((p, idx) => {
+      const mx = canvas.width / 2 + (p.x - cx) * sc;
+      const my = canvas.height / 2 + (p.y - cy) * sc;
+      return {
+        uid: "P" + (idx + 1),
+        kind: "P",
+        num: idx + 1,
+        x: mx,
+        y: my,
+        sketchX: mx,
+        sketchY: my,
+        adjustedX: mx,
+        adjustedY: my
+      };
+    });
+    boundaryCount = vertices.length;
+    drawingField = false;
+    fieldFinished = true;
+
+    // Fan triangulation from P1 (P1-P2-P3, P1-P3-P4, ...) when autoTriangulate is enabled
+    if(draft.autoTriangulate !== false && boundaryCount >= 3){
+      triangles = [];
+      for(let i = 1; i < boundaryCount - 1; i++){
+        triangles.push({
+          id: "T" + i,
+          v: ["P1", "P" + (i + 1), "P" + (i + 2)]
+        });
+      }
+    }
+
+    if(typeof buildSideRegister === "function") buildSideRegister();
+
+    // Populate any known or calibrated side lengths into sideMap
+    if(draft.sideLengthsById && typeof sideMap !== "undefined"){
+      sideMap.forEach(s => {
+        const valFt = draft.sideLengthsById[s.id];
+        if(Number.isFinite(valFt) && valFt > 0){
+          s.length = Number(valFt.toFixed(3));
+          if(typeof decimalFeetToFtIn === "function"){
+            const fi = decimalFeetToFtIn(s.length);
+            s.feetPart = fi.ft;
+            s.inchPart = fi.inch;
+          }
+        }
+      });
+    }
+
+    if(typeof updateTriangulationLockUI === "function") updateTriangulationLockUI();
+    if(typeof updatePointList === "function") updatePointList();
+    if(typeof renderTables === "function") renderTables();
+    if(typeof redraw === "function") redraw();
+
+    // Switch back to Tab 1 (Field Sketch)
+    if(typeof switchAppSection === "function") switchAppSection("fieldTab");
+
+    fieldStatus.className = "status adjusted";
+    fieldStatus.innerHTML =
+      `✨ Imported <b>${boundaryCount}-corner field</b>` +
+      (triangles.length ? ` with <b>${triangles.length} auto-triangulated sections</b>` : "") +
+      `. Verify or enter side lengths in feet and click <b>Submit Sides &amp; Adjust Shape</b>.`;
+  }
+
+  prSendToFieldBtn.addEventListener("click", function(){
+    if(tracedCorners.length < 3) return;
+    const sideLengthsById = {};
+    if(feetPerCanvasPx && feetPerCanvasPx > 0){
+      const n = tracedCorners.length;
+      for(let i = 0; i < n; i++){
+        const a = tracedCorners[i];
+        const b = tracedCorners[(i + 1) % n];
+        sideLengthsById["B" + (i + 1)] = Math.hypot(b.x - a.x, b.y - a.y) * feetPerCanvasPx;
+      }
+      // Also estimate internal fan chords D1, D2... if auto-triangulating
+      if(prAutoTriangulateChk?.checked){
+        for(let i = 2; i < n - 1; i++){
+          const p0 = tracedCorners[0];
+          const pi = tracedCorners[i];
+          sideLengthsById["D" + (i - 1)] = Math.hypot(pi.x - p0.x, pi.y - p0.y) * feetPerCanvasPx;
+        }
+      }
+    }
+    transferPolygonDraftToMainSketch({
+      points: tracedCorners.map(p => ({ x: p.x, y: p.y })),
+      sideLengthsById,
+      autoTriangulate: Boolean(prAutoTriangulateChk?.checked),
+      draftName: "Plan Scan " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    });
+  });
+
+  // -----------------------------------------------------------------------
+  // PANE B: SURVEY NOTES / TEXT-TO-DRAFT PARSER
+  // -----------------------------------------------------------------------
+  const prNotesInput = document.getElementById("prNotesInput");
+  const prParseNotesBtn = document.getElementById("prParseNotesBtn");
+  const prNotesStatus = document.getElementById("prNotesStatus");
+  const prParsedPreviewBox = document.getElementById("prParsedPreviewBox");
+  const prApplyParsedDraftBtn = document.getElementById("prApplyParsedDraftBtn");
+  let lastParsedDraft = null;
+
+  document.getElementById("prLoadSampleNote1Btn")?.addEventListener("click", () => {
+    prNotesInput.value = "4 corners: B1 = 120 ft, B2 = 95 ft, B3 = 110 ft, B4 = 90 ft, diagonal D1 = 148 ft";
+    prParseNotesBtn.click();
+  });
+  document.getElementById("prLoadSampleNote2Btn")?.addEventListener("click", () => {
+    prNotesInput.value = "North 130 ft, East 85 ft, South 130 ft, West 85 ft";
+    prParseNotesBtn.click();
+  });
+  document.getElementById("prLoadSampleNote3Btn")?.addEventListener("click", () => {
+    prNotesInput.value = "0,0; 110,0; 135,70; 55,115; -10,65";
+    prParseNotesBtn.click();
+  });
+
+  function parseSurveyNotesToDraft(rawText){
+    const txt = (rawText || "").trim();
+    if(!txt) return null;
+
+    // 1. Check explicit semicolon/newline coordinate pairs: "0,0; 120,0; 140,75; 50,110"
+    const coordParts = txt.split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+    if(coordParts.length >= 3 && coordParts.every(seg => /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(seg))){
+      const pts = coordParts.map(seg => {
+        const [x, y] = seg.split(",").map(Number);
+        return { x, y: -y };
+      });
+      const sideLengthsById = {};
+      for(let i = 0; i < pts.length; i++){
+        const a = pts[i], b = pts[(i + 1) % pts.length];
+        sideLengthsById["B" + (i + 1)] = Math.hypot(b.x - a.x, b.y - a.y);
+      }
+      for(let i = 2; i < pts.length - 1; i++){
+        sideLengthsById["D" + (i - 1)] = Math.hypot(pts[i].x - pts[0].x, pts[i].y - pts[0].y);
+      }
+      return {
+        mode: "Ordered (X, Y) Coordinates",
+        points: pts,
+        sideLengthsById,
+        autoTriangulate: true,
+        summary: `Parsed <b>${pts.length} coordinate vertices</b> with exact computed boundary &amp; diagonal lengths.`
+      };
+    }
+
+    // 2. Check directional / compass legs: "North 120 ft, East 85 ft, South 120 ft, West 85 ft" or "N 30 E 100 ft"
+    const dirRegex = /\b(north|south|east|west|ne|nw|se|sw|n\s*\d+(?:\.\d+)?\s*[ew]|s\s*\d+(?:\.\d+)?\s*[ew])\b[^0-9.-]*(\d+(?:\.\d+)?)/gi;
+    const dirMatches = [...txt.matchAll(dirRegex)];
+    if(dirMatches.length >= 3){
+      let cx = 0, cy = 0;
+      const pts = [{ x: 0, y: 0 }];
+      const legLens = [];
+      dirMatches.forEach((m, idx) => {
+        const dirRaw = m[1].toLowerCase().replace(/\s+/g, "");
+        const dist = parseFloat(m[2]);
+        let rad = 0;
+        if(dirRaw === "east") rad = 0;
+        else if(dirRaw === "north") rad = -Math.PI / 2;
+        else if(dirRaw === "west") rad = Math.PI;
+        else if(dirRaw === "south") rad = Math.PI / 2;
+        else if(dirRaw === "ne") rad = -Math.PI / 4;
+        else if(dirRaw === "nw") rad = -3 * Math.PI / 4;
+        else if(dirRaw === "se") rad = Math.PI / 4;
+        else if(dirRaw === "sw") rad = 3 * Math.PI / 4;
+        else {
+          const bMatch = dirRaw.match(/^([ns])(\d+(?:\.\d+)?)([ew])$/);
+          if(bMatch){
+            const deg = parseFloat(bMatch[2]) * Math.PI / 180;
+            const sx = bMatch[3] === "e" ? 1 : -1;
+            const sy = bMatch[1] === "n" ? -1 : 1;
+            cx += dist * Math.sin(deg) * sx;
+            cy += dist * Math.cos(deg) * sy;
+            legLens.push(dist);
+            if(idx < dirMatches.length - 1) pts.push({ x: cx, y: cy });
+            return;
+          }
+        }
+        cx += dist * Math.cos(rad);
+        cy += dist * Math.sin(rad);
+        legLens.push(dist);
+        if(idx < dirMatches.length - 1) pts.push({ x: cx, y: cy });
+      });
+
+      if(pts.length >= 3){
+        const sideLengthsById = {};
+        legLens.forEach((L, i) => { sideLengthsById["B" + (i + 1)] = L; });
+        return {
+          mode: "Compass / Directional Legs",
+          points: pts,
+          sideLengthsById,
+          autoTriangulate: true,
+          summary: `Parsed <b>${pts.length} corners</b> from compass legs (${legLens.map((L, i) => `B${i + 1}=${L} ft`).join(", ")}).`
+        };
+      }
+    }
+
+    // 3. Check labeled sides & diagonals: "B1=120, B2=95, B3=110, B4=90, D1=148" or generic numbers
+    const sideLengthsById = {};
+    const bMatches = [...txt.matchAll(/\bB\s*(\d+)\s*[:=]?\s*(\d+(?:\.\d+)?)/gi)];
+    bMatches.forEach(m => { sideLengthsById["B" + m[1]] = parseFloat(m[2]); });
+
+    const dMatches = [...txt.matchAll(/\bD\s*(\d+)\s*[:=]?\s*(\d+(?:\.\d+)?)/gi)];
+    dMatches.forEach(m => { sideLengthsById["D" + m[1]] = parseFloat(m[2]); });
+
+    const bCount = Object.keys(sideLengthsById).filter(k => k.startsWith("B")).length;
+    const cornerHintMatch = txt.match(/\b(\d+)\s*(?:corners?|sides?|points?)\b/i);
+    const nCorners = Math.max(3, Math.min(16, bCount >= 3 ? bCount : (cornerHintMatch ? parseInt(cornerHintMatch[1], 10) : 0)));
+
+    if(bCount >= 3 || cornerHintMatch){
+      const pts = [];
+      const R = 140;
+      for(let i = 0; i < nCorners; i++){
+        const ang = -Math.PI * 0.75 + (2 * Math.PI * i) / nCorners;
+        pts.push({ x: R * Math.cos(ang), y: R * Math.sin(ang) });
+      }
+      const entries = Object.entries(sideLengthsById).map(([k, v]) => `<b>${k}</b> = ${v} ft`).join(", ");
+      return {
+        mode: "Measured Sides & Diagonals",
+        points: pts,
+        sideLengthsById,
+        autoTriangulate: true,
+        summary: `Prepared <b>${nCorners}-corner triangulated draft</b>` + (entries ? ` with pre-filled lengths: ${entries}.` : ".")
+      };
+    }
+
+    return null;
+  }
+
+  prParseNotesBtn.addEventListener("click", function(){
+    const parsed = parseSurveyNotesToDraft(prNotesInput.value);
+    if(!parsed){
+      prNotesStatus.className = "status warn";
+      prNotesStatus.textContent = "Could not recognize polygon corners or side lengths. Try formats like 'B1=120 ft, B2=95 ft, B3=110 ft, B4=90 ft, D1=148 ft' or '0,0; 120,0; 110,90; 0,85'.";
+      prParsedPreviewBox.style.display = "none";
+      prApplyParsedDraftBtn.disabled = true;
+      lastParsedDraft = null;
+      return;
+    }
+    lastParsedDraft = parsed;
+    prNotesStatus.className = "status adjusted";
+    prNotesStatus.textContent = `Parsed successfully (${parsed.mode})! Review summary below and click "Open Draft in Field Sketch".`;
+    prParsedPreviewBox.style.display = "block";
+    prParsedPreviewBox.innerHTML = parsed.summary;
+    prApplyParsedDraftBtn.disabled = false;
+  });
+
+  prApplyParsedDraftBtn.addEventListener("click", function(){
+    if(!lastParsedDraft) return;
+    transferPolygonDraftToMainSketch({
+      points: lastParsedDraft.points,
+      sideLengthsById: lastParsedDraft.sideLengthsById,
+      autoTriangulate: true,
+      draftName: "Notes Draft " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    });
+  });
+
+  drawPlanReaderCanvas();
+})();
+
+
+/* ==========================================================
+   AUTOMATIC DIVISION & STRIP OPTIMIZER ENGINE
+   ========================================================== */
+(function initStripOptimizerEngine(){
+  const frontageSel = document.getElementById("optFrontageSideSelect");
+  const strategySel = document.getElementById("optStrategySelect");
+  const autoRemChk = document.getElementById("optAutoRemainderChk");
+  const optRunBtn = document.getElementById("optRunBtn");
+  const optEqBtn = document.getElementById("optEqualizeSharesBtn");
+  const optOut = document.getElementById("optSummaryOutput");
+  if(!frontageSel || !strategySel || !optRunBtn) return;
+
+  function refreshFrontageDropdown(){
+    const prev = frontageSel.value;
+    frontageSel.innerHTML = "";
+    const poly = typeof getBoundaryVertices === "function" ? getBoundaryVertices() : [];
+    for(let i = 0; i < poly.length; i++){
+      const side = typeof getMeasuredBoundarySide === "function" ? getMeasuredBoundarySide(i) : null;
+      const fullFt = typeof measuredBoundaryFullFeet === "function" ? measuredBoundaryFullFeet(i) : null;
+      const idTxt = side ? side.id : `B${i + 1}`;
+      const lenTxt = fullFt !== null ? ` (${fullFt.toFixed(1)} ft)` : "";
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = `${idTxt}: ${poly[i].uid}–${poly[(i + 1) % poly.length].uid}${lenTxt}`;
+      frontageSel.appendChild(opt);
+    }
+    if(poly.length === 0){
+      const opt = document.createElement("option");
+      opt.value = "0";
+      opt.textContent = "B1 (Default)";
+      frontageSel.appendChild(opt);
+    }
+    if(prev !== "" && [...frontageSel.options].some(o => o.value === prev)){
+      frontageSel.value = prev;
+    }
+  }
+
+  // Refresh frontage list whenever tables/sides or division controls update
+  if(typeof populateDivisionSideOptions === "function"){
+    const origPopSide = populateDivisionSideOptions;
+    window.populateDivisionSideOptions = function(){
+      origPopSide();
+      refreshFrontageDropdown();
+    };
+  }
+
+  function collectTargetParts(totalSqFt){
+    const rows = [...document.querySelectorAll("#splitInputsList .splitRow")];
+    const parts = [];
+    rows.forEach((r, idx) => {
+      const name = (r.querySelector(".spName")?.value || `Part ${idx + 1}`).trim();
+      const val = parseFloat(r.querySelector(".spVal")?.value);
+      const unit = r.querySelector(".spUnit")?.value || "marla";
+      const fillHex = r.querySelector(".spFillColor")?.value || (typeof DEFAULT_PART_HEX !== "undefined" ? DEFAULT_PART_HEX[idx % DEFAULT_PART_HEX.length] : "#2563eb");
+      if(!Number.isFinite(val) || val <= 0) return;
+      let sqft = val;
+      if(unit === "pct") sqft = (val / 100) * totalSqFt;
+      else if(unit === "marla") sqft = val * 272.25;
+      else if(unit === "kanal") sqft = val * 5445;
+      parts.push({ name, sqft, fillHex });
+    });
+
+    if(parts.length === 0){
+      // Default to 2 equal halves when no values entered yet
+      return [
+        { name: "Part A", sqft: totalSqFt * 0.5, fillHex: "#2563eb" },
+        { name: "Part B", sqft: totalSqFt * 0.5, fillHex: "#d97706" }
+      ];
+    }
+
+    if(autoRemChk && autoRemChk.checked && parts.length >= 2){
+      const sumFirst = parts.slice(0, -1).reduce((s, p) => s + p.sqft, 0);
+      if(sumFirst < totalSqFt){
+        parts[parts.length - 1].sqft = totalSqFt - sumFirst;
+      }
+    }
+
+    const sumAll = parts.reduce((s, p) => s + p.sqft, 0) || 1;
+    parts.forEach(p => { p.share = p.sqft / sumAll; });
+    return parts;
+  }
+
+  if(optEqBtn){
+    optEqBtn.addEventListener("click", () => {
+      const rows = [...document.querySelectorAll("#splitInputsList .splitRow")];
+      if(rows.length === 0) return;
+      const pctEach = (100 / rows.length).toFixed(2);
+      rows.forEach(r => {
+        const uSel = r.querySelector(".spUnit");
+        const vInp = r.querySelector(".spVal");
+        if(uSel) uSel.value = "pct";
+        if(vInp) vInp.value = pctEach;
+      });
+      optRunBtn.click();
+    });
+  }
+
+  optRunBtn.addEventListener("click", function(){
+    refreshFrontageDropdown();
+    const totals = typeof computeCurrentTotalAreas === "function" ? computeCurrentTotalAreas() : { totalKahan: 0 };
+    const totalSqFt = totals.totalKahan || 0;
+    if(totalSqFt <= 0){
+      optOut.style.display = "block";
+      optOut.innerHTML = `<span class="bad">Calculate field area first</span> (add triangles and enter side lengths in feet) so the Strip Optimizer can compute exact strip positions.`;
+      return;
+    }
+
+    const poly = getBoundaryVertices().map(v => ({ x: v.x, y: v.y }));
+    if(poly.length < 3) return;
+
+    const parts = collectTargetParts(totalSqFt);
+    const frontIdx = Math.max(0, Math.min(poly.length - 1, parseInt(frontageSel.value, 10) || 0));
+    const pA = poly[frontIdx];
+    const pB = poly[(frontIdx + 1) % poly.length];
+    const fLenPx = Math.hypot(pB.x - pA.x, pB.y - pA.y) || 1;
+    const ux = (pB.x - pA.x) / fLenPx;
+    const uy = (pB.y - pA.y) / fLenPx;
+
+    // Choose outward/inward normal sweeping across the polygon from frontage edge
+    let nx = -uy, ny = ux;
+    const polyCx = poly.reduce((s, p) => s + p.x, 0) / poly.length;
+    const polyCy = poly.reduce((s, p) => s + p.y, 0) / poly.length;
+    const midFrontX = (pA.x + pB.x) / 2;
+    const midFrontY = (pA.y + pB.y) / 2;
+    if((polyCx - midFrontX) * nx + (polyCy - midFrontY) * ny < 0){
+      nx = -nx;
+      ny = -ny;
+    }
+
+    const proj = poly.map(v => v.x * nx + v.y * ny);
+    const minN = Math.min(...proj);
+    const maxN = Math.max(...proj);
+    const t0 = poly.reduce((s, v) => s + v.x * ux + v.y * uy, 0) / poly.length;
+    const spanX = Math.max(...poly.map(v => v.x)) - Math.min(...poly.map(v => v.x));
+    const spanY = Math.max(...poly.map(v => v.y)) - Math.min(...poly.map(v => v.y));
+    const tSpan = Math.hypot(spanX, spanY) * 2 + 1000;
+    const totalPolyArea = Math.abs(polygonSignedArea(poly));
+
+    const strategy = strategySel.value;
+    const sumShare = parts.reduce((s, p) => s + p.share, 0) || 1;
+    let cumShare = 0;
+    const lineEnds = [];
+    const linePoints = [];
+
+    for(let i = 0; i < parts.length - 1; i++){
+      cumShare += parts[i].share / sumShare;
+      const ratio = Math.max(0.01, Math.min(0.99, cumShare));
+      lineEnds.push({ f1: ratio, f2: ratio });
+
+      let cutPair;
+      if(strategy === "proportional_frontage"){
+        const n = minN + (maxN - minN) * ratio;
+        const a0 = { x: (t0 - tSpan) * ux + n * nx, y: (t0 - tSpan) * uy + n * ny };
+        const b0 = { x: (t0 + tSpan) * ux + n * nx, y: (t0 + tSpan) * uy + n * ny };
+        const hits = lineIntersectionsWithPolygon(a0, b0, poly);
+        cutPair = (hits.length >= 2) ? { a: hits[0], b: hits[hits.length - 1] } : { a: nearestBoundaryPoint(a0), b: nearestBoundaryPoint(b0) };
+      } else {
+        cutPair = computeExactCutLineAtTargetAreaRatio(poly, ux, uy, nx, ny, minN, maxN, t0, tSpan, totalPolyArea, ratio);
+      }
+      linePoints.push(cutPair);
+    }
+
+    suggestedDivisionPlan = {
+      totalSqFt,
+      parts,
+      lineEnds,
+      linePoints
+    };
+
+    if(typeof captureDivisionBoundaryAnchors === "function") captureDivisionBoundaryAnchors();
+    if(typeof syncDivisionLinePointsFromAnchors === "function") syncDivisionLinePointsFromAnchors();
+    if(typeof populateDivisionLineControls === "function") populateDivisionLineControls();
+    if(typeof updateDivisionAreasFromSketch === "function") updateDivisionAreasFromSketch();
+    if(typeof redraw === "function") redraw();
+    if(typeof saveOrUpdateCurrentSlot === "function" && vertices.length > 0) saveOrUpdateCurrentSlot(true);
+
+    const frontFullFt = typeof measuredBoundaryFullFeet === "function" ? measuredBoundaryFullFeet(frontIdx) : null;
+    const frontSide = typeof getMeasuredBoundarySide === "function" ? getMeasuredBoundarySide(frontIdx) : null;
+    const frontId = frontSide ? frontSide.id : `B${frontIdx + 1}`;
+
+    let rowsHtml = `<b>Optimized Strip Plan</b> (Frontage: <b>${frontId}</b> • Strategy: <b>${strategySel.options[strategySel.selectedIndex].text}</b>):<br>`;
+    parts.forEach((p, idx) => {
+      const pct = (p.share * 100).toFixed(1);
+      const marla = (p.sqft / 272.25).toFixed(3);
+      const frontWidthTxt = frontFullFt !== null
+        ? (strategy === "equal_frontage"
+            ? `Frontage: <b>${(frontFullFt / parts.length).toFixed(2)} ft</b> (equal)`
+            : `Frontage share: <b>${(frontFullFt * p.share).toFixed(2)} ft</b>`)
+        : "";
+      rowsHtml += `<div><b>${idx + 1}. ${p.name}:</b> <b>${p.sqft.toFixed(2)} sq ft</b> (${marla} Marla, <b>${pct}%</b>)${frontWidthTxt ? " • " + frontWidthTxt : ""}</div>`;
+    });
+
+    optOut.style.display = "block";
+    optOut.innerHTML = rowsHtml;
+  });
+
+  refreshFrontageDropdown();
+})();
+
+
+/* ==========================================================
+   FINGER / S PEN (STYLUS) FREEHAND SKETCH & BOUNDARY ENGINE
+   ========================================================== */
+(function initFingerAndSPenDrawing(){
+  const mainCanvas = document.getElementById("canvas");
+  const freehandBtn = document.getElementById("freehandDrawBtn");
+  const toolbar = document.getElementById("freehandToolbar");
+  const subModeSel = document.getElementById("freehandSubMode");
+  const cornerSensInput = document.getElementById("fhCornerSens");
+  const cornerSensWrap = document.getElementById("fhCornerSensWrap");
+  const inkColorInput = document.getElementById("fhInkColor");
+  const inkColorWrap = document.getElementById("fhInkColorWrap");
+  const inkWidthSel = document.getElementById("fhInkWidth");
+  const undoStrokeBtn = document.getElementById("fhUndoStrokeBtn");
+  const clearInkBtn = document.getElementById("fhClearInkBtn");
+  if(!mainCanvas || !freehandBtn) return;
+
+  // Sub-modes:
+  // 1) Draw Field Boundary (Multi-Stroke Auto-Detect Corners; Finish when ready)
+  // 2) Freehand Sketch Notes / Annotations
+  if(subModeSel){
+    subModeSel.innerHTML = `
+      <option value="boundary_snap" selected>Draw Field Boundary (Multi-Stroke Corners)</option>
+      <option value="ink_notes">Freehand Sketch Notes / Annotations</option>
+    `;
+  }
+
+  let fhFinishBoundaryBtn = document.getElementById("fhFinishBoundaryBtn");
+  if(!fhFinishBoundaryBtn && clearInkBtn && clearInkBtn.parentNode){
+    fhFinishBoundaryBtn = document.createElement("button");
+    fhFinishBoundaryBtn.type = "button";
+    fhFinishBoundaryBtn.id = "fhFinishBoundaryBtn";
+    fhFinishBoundaryBtn.className = "primary smallBtn";
+    fhFinishBoundaryBtn.style.margin = "0";
+    fhFinishBoundaryBtn.textContent = "Finish Boundary";
+    clearInkBtn.parentNode.insertBefore(fhFinishBoundaryBtn, clearInkBtn);
+  }
+
+  let freehandActive = false;
+  let isDrawingStroke = false;
+  let activePointerId = null;
+  let activeStrokePoints = [];
+  let freehandInkStrokes = [];      // [{ points: [{x,y}], color, width }]
+  let pendingBoundaryStrokes = [];  // multi-stroke boundary segments until Finish Boundary is pressed
+
+  function updateSubModeUI(){
+    const mode = subModeSel ? subModeSel.value : "boundary_snap";
+    const isInk = mode === "ink_notes";
+    const isBoundary = mode === "boundary_snap";
+    if(cornerSensWrap) cornerSensWrap.style.display = isBoundary ? "inline-flex" : "none";
+    if(inkColorWrap) inkColorWrap.style.display = isInk ? "inline-flex" : "none";
+    if(inkWidthSel) inkWidthSel.style.display = isInk ? "inline-block" : "none";
+    if(fhFinishBoundaryBtn) fhFinishBoundaryBtn.style.display = isBoundary ? "inline-block" : "none";
+  }
+
+  if(subModeSel){
+    subModeSel.addEventListener("change", () => {
+      updateSubModeUI();
+      if(!freehandActive) return;
+      const mode = subModeSel.value;
+      if(mode === "ink_notes"){
+        fieldStatus.className = "status adjusted";
+        fieldStatus.innerHTML = "✍️ <b>S Pen / Finger Ink Mode:</b> Draw freehand notes, trees, roads, or arrows directly on the sketch.";
+      } else {
+        fieldStatus.className = "status adjusted";
+        fieldStatus.innerHTML = "✍️ <b>Multi-Stroke Boundary Mode:</b> Draw one or multiple strokes around the field—corners accumulate until you press <b>Finish Boundary</b> (triangulation stays off until you start it).";
+      }
+      if(typeof redraw === "function") redraw();
+    });
+  }
+
+  function setFreehandMode(enabled){
+    freehandActive = Boolean(enabled);
+    isDrawingStroke = false;
+    activePointerId = null;
+    activeStrokePoints = [];
+
+    freehandBtn.textContent = freehandActive ? "✍️ Finger / S Pen Draw: ON" : "✍️ Finger / S Pen Draw: OFF";
+    freehandBtn.className = freehandActive ? "warning" : "secondary";
+    if(toolbar) toolbar.style.display = freehandActive ? "flex" : "none";
+    updateSubModeUI();
+
+    if(freehandActive){
+      if(typeof panSketchMode !== "undefined" && panSketchMode){
+        panSketchMode = false;
+        if(typeof syncPanModeUI === "function") syncPanModeUI();
+      }
+      if(typeof movePolygonMode !== "undefined" && movePolygonMode){
+        movePolygonMode = false;
+        const mpBtn = document.getElementById("movePolygonBtn");
+        if(mpBtn){ mpBtn.textContent = "Move Polygon: OFF"; mpBtn.className = "secondary"; }
+      }
+      mainCanvas.style.cursor = "crosshair";
+      const mode = subModeSel ? subModeSel.value : "boundary_snap";
+      if(mode === "boundary_snap"){
+        fieldStatus.className = "status adjusted";
+        fieldStatus.innerHTML = "✍️ <b>Multi-Stroke Boundary Mode:</b> Draw as many strokes as needed to trace the boundary—press <b>Finish Boundary</b> when done (no auto-triangulation).";
+      } else {
+        fieldStatus.className = "status adjusted";
+        fieldStatus.innerHTML = "✍️ <b>S Pen / Finger Ink Mode:</b> Draw freehand notes, trees, roads, or arrows on the sketch.";
+      }
+    } else {
+      mainCanvas.style.cursor = "crosshair";
+      fieldStatus.className = "status";
+      fieldStatus.textContent = "✍️ Finger / S Pen Draw OFF.";
+    }
+    if(typeof redraw === "function") redraw();
+  }
+
+  freehandBtn.addEventListener("click", () => setFreehandMode(!freehandActive));
+
+  if(undoStrokeBtn){
+    undoStrokeBtn.addEventListener("click", () => {
+      const mode = subModeSel ? subModeSel.value : "boundary_snap";
+      if(mode === "boundary_snap" && pendingBoundaryStrokes.length > 0){
+        pendingBoundaryStrokes.pop();
+        rebuildBoundaryPointsFromPendingStrokes(false);
+        if(typeof redraw === "function") redraw();
+        return;
+      }
+      if(freehandInkStrokes.length > 0){
+        freehandInkStrokes.pop();
+        if(typeof redraw === "function") redraw();
+      }
+    });
+  }
+
+  if(clearInkBtn){
+    clearInkBtn.addEventListener("click", () => {
+      freehandInkStrokes = [];
+      pendingBoundaryStrokes = [];
+      activeStrokePoints = [];
+      if(typeof redraw === "function") redraw();
+    });
+  }
+
+  function perpDist(pt, a, b){
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const den = Math.hypot(dx, dy) || 1;
+    return Math.abs(dy * pt.x - dx * pt.y + b.x * a.y - b.y * a.x) / den;
+  }
+
+  function simplifyStrokeRDP(pts, eps){
+    if(pts.length < 3) return pts.slice();
+    let maxD = 0, idx = 0;
+    for(let i = 1; i < pts.length - 1; i++){
+      const d = perpDist(pts[i], pts[0], pts[pts.length - 1]);
+      if(d > maxD){ maxD = d; idx = i; }
+    }
+    if(maxD > eps){
+      const left = simplifyStrokeRDP(pts.slice(0, idx + 1), eps);
+      const right = simplifyStrokeRDP(pts.slice(idx), eps);
+      return left.slice(0, -1).concat(right);
+    }
+    return [pts[0], pts[pts.length - 1]];
+  }
+
+  function rebuildBoundaryPointsFromPendingStrokes(finalizeBoundary){
+    if(!Array.isArray(pendingBoundaryStrokes) || pendingBoundaryStrokes.length === 0) return;
+    const eps = parseFloat(cornerSensInput?.value) || 20;
+
+    let rawCorners = [];
+    pendingBoundaryStrokes.forEach(stroke => {
+      if(!Array.isArray(stroke) || stroke.length < 2) return;
+      const simp = simplifyStrokeRDP(stroke, eps);
+      simp.forEach(pt => rawCorners.push({ x: pt.x, y: pt.y }));
+    });
+
+    if(rawCorners.length >= 4){
+      const first = rawCorners[0];
+      const last = rawCorners[rawCorners.length - 1];
+      if(Math.hypot(last.x - first.x, last.y - first.y) < 28){
+        rawCorners.pop();
+      }
+    }
+
+    const cleaned = [];
+    rawCorners.forEach(c => {
+      if(!cleaned.some(prev => Math.hypot(prev.x - c.x, prev.y - c.y) < 20)){
+        cleaned.push(c);
+      }
+    });
+
+    if(cleaned.length < 3){
+      if(finalizeBoundary){
+        fieldStatus.className = "status warn";
+        fieldStatus.textContent = "Draw strokes covering at least 3 corners before pressing Finish Boundary.";
+      }
+      return;
+    }
+
+    vertices = cleaned.map((pt, i) => ({
+      uid: "P" + (i + 1),
+      kind: "P",
+      num: i + 1,
+      x: pt.x,
+      y: pt.y,
+      sketchX: pt.x,
+      sketchY: pt.y,
+      adjustedX: pt.x,
+      adjustedY: pt.y
+    }));
+    boundaryCount = vertices.length;
+
+    if(finalizeBoundary){
+      triangles = [];
+      sideMap.clear();
+      selectedVertexUids = [];
+      shapeAdjusted = false;
+      triangulationComplete = false;
+      drawingField = false;
+      fieldFinished = true;
+      pendingBoundaryStrokes = [];
+
+      if(typeof buildSideRegister === "function") buildSideRegister();
+      if(typeof updateTriangulationLockUI === "function") updateTriangulationLockUI();
+      if(typeof updatePointList === "function") updatePointList();
+      if(typeof renderTables === "function") renderTables();
+      if(typeof saveOrUpdateCurrentSlot === "function") saveOrUpdateCurrentSlot(true);
+
+      if(typeof modeLabel !== "undefined" && modeLabel){
+        modeLabel.textContent = "Mode: Manual Triangle Selection";
+        modeLabel.classList.add("active");
+      }
+      if(typeof triangleStatus !== "undefined" && triangleStatus){
+        triangleStatus.className = "status";
+        triangleStatus.textContent = "Boundary finished! Triangulation is not yet enabled—select 3 vertices to form triangles.";
+      }
+      fieldStatus.className = "status adjusted";
+      fieldStatus.innerHTML = `✍️ Boundary finalized with <b>${boundaryCount} corners</b> (P1–P${boundaryCount}). Triangulation is ready to begin manually (no auto-triangulation).`;
+    } else {
+      drawingField = true;
+      fieldFinished = false;
+      if(typeof finishBtn !== "undefined" && finishBtn) finishBtn.disabled = boundaryCount < 3;
+      if(typeof undoPointBtn !== "undefined" && undoPointBtn) undoPointBtn.disabled = boundaryCount === 0;
+      if(typeof updatePointList === "function") updatePointList();
+      fieldStatus.className = "status";
+      fieldStatus.innerHTML = `✍️ Captured <b>${pendingBoundaryStrokes.length}</b> boundary stroke(s) (${boundaryCount} corner(s) detected). Draw more strokes or press <b>Finish Boundary</b>.`;
+    }
+
+    if(typeof redraw === "function") redraw();
+  }
+
+  if(fhFinishBoundaryBtn){
+    fhFinishBoundaryBtn.addEventListener("click", () => {
+      if(activeStrokePoints.length >= 2){
+        pendingBoundaryStrokes.push(activeStrokePoints.slice());
+        activeStrokePoints = [];
+      }
+      rebuildBoundaryPointsFromPendingStrokes(true);
+    });
+  }
+
+  mainCanvas.addEventListener("pointerdown", function(e){
+    const isSPenEraser = (e.pointerType === "pen" && (e.buttons === 32 || e.button === 5));
+    if(!freehandActive && !isSPenEraser) return;
+
+    e.stopImmediatePropagation();
+    e.preventDefault();
+
+    const p = typeof getCanvasPoint === "function" ? getCanvasPoint(e) : { x: 0, y: 0 };
+
+    if(isSPenEraser){
+      freehandInkStrokes = freehandInkStrokes.filter(st =>
+        !st.points.some(pt => Math.hypot(pt.x - p.x, pt.y - p.y) < 22)
+      );
+      if(typeof redraw === "function") redraw();
+      return;
+    }
+
+    isDrawingStroke = true;
+    activePointerId = e.pointerId;
+    activeStrokePoints = [{ x: p.x, y: p.y, pressure: e.pressure || 0.5 }];
+    if(mainCanvas.setPointerCapture){
+      try{ mainCanvas.setPointerCapture(e.pointerId); } catch(_){}
+    }
+    if(typeof redraw === "function") redraw();
+  }, true);
+
+  mainCanvas.addEventListener("pointermove", function(e){
+    if(!isDrawingStroke || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+
+    const p = typeof getCanvasPoint === "function" ? getCanvasPoint(e) : { x: 0, y: 0 };
+    const last = activeStrokePoints[activeStrokePoints.length - 1];
+    if(!last || Math.hypot(p.x - last.x, p.y - last.y) >= 2.5){
+      activeStrokePoints.push({ x: p.x, y: p.y, pressure: e.pressure || 0.5 });
+      if(typeof redraw === "function") redraw();
+    }
+  }, true);
+
+  function finishFreehandStroke(e){
+    if(!isDrawingStroke) return;
+    if(activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+    isDrawingStroke = false;
+    activePointerId = null;
+
+    const pts = activeStrokePoints.slice();
+    activeStrokePoints = [];
+
+    if(pts.length >= 2){
+      const mode = subModeSel ? subModeSel.value : "boundary_snap";
+      if(mode === "ink_notes"){
+        freehandInkStrokes.push({
+          points: pts,
+          color: inkColorInput?.value || "#dc2626",
+          width: parseFloat(inkWidthSel?.value) || 3.5
+        });
+      } else {
+        pendingBoundaryStrokes.push(pts);
+        rebuildBoundaryPointsFromPendingStrokes(false);
+      }
+    }
+    if(typeof redraw === "function") redraw();
+  }
+
+  mainCanvas.addEventListener("pointerup", finishFreehandStroke, true);
+  mainCanvas.addEventListener("pointercancel", finishFreehandStroke, true);
+
+  function drawFreehandStrokesLayer(){
+    const hasPending = pendingBoundaryStrokes.length > 0;
+    const hasInk = freehandInkStrokes.length > 0;
+    const hasActive = activeStrokePoints.length > 0;
+    if(!hasPending && !hasInk && !hasActive) return;
+
+    ctx.save();
+    const zcx = canvas.width / 2;
+    const zcy = canvas.height / 2;
+    ctx.translate(zcx + (typeof panX === "number" ? panX : 0), zcy + (typeof panY === "number" ? panY : 0));
+    ctx.scale(typeof sketchZoom === "number" ? sketchZoom : 1, typeof sketchZoom === "number" ? sketchZoom : 1);
+    ctx.translate(-zcx, -zcy);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    pendingBoundaryStrokes.forEach(stroke => {
+      if(stroke.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(stroke[0].x, stroke[0].y);
+      for(let i = 1; i < stroke.length; i++){
+        ctx.lineTo(stroke[i].x, stroke[i].y);
+      }
+      ctx.strokeStyle = "#0d9488";
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([7, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    freehandInkStrokes.forEach(st => {
+      if(st.points.length < 2) return;
+      ctx.beginPath();
+      ctx.moveTo(st.points[0].x, st.points[0].y);
+      for(let i = 1; i < st.points.length; i++){
+        ctx.lineTo(st.points[i].x, st.points[i].y);
+      }
+      ctx.strokeStyle = st.color || "#dc2626";
+      ctx.lineWidth = st.width || 3.5;
+      ctx.stroke();
+    });
+
+    if(activeStrokePoints.length >= 2){
+      const mode = subModeSel ? subModeSel.value : "boundary_snap";
+      ctx.beginPath();
+      ctx.moveTo(activeStrokePoints[0].x, activeStrokePoints[0].y);
+      for(let i = 1; i < activeStrokePoints.length; i++){
+        ctx.lineTo(activeStrokePoints[i].x, activeStrokePoints[i].y);
+      }
+      if(mode === "ink_notes"){
+        ctx.strokeStyle = inkColorInput?.value || "#dc2626";
+        ctx.lineWidth = parseFloat(inkWidthSel?.value) || 3.5;
+      } else {
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 3.5;
+        ctx.setLineDash([6, 4]);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  const origRedraw = redraw;
+  window.redraw = function(){
+    origRedraw();
+    drawFreehandStrokesLayer();
+  };
+
+  const actionDd = document.getElementById("sketchActionDropdown");
+  if(actionDd){
+    const obs = new MutationObserver(() => {
+      const opt = actionDd.querySelector('option[value="freehandDrawBtn"]');
+      if(opt) opt.textContent = freehandBtn.textContent.trim();
+    });
+    obs.observe(freehandBtn, { childList: true, characterData: true, subtree: true });
   }
 })();
 
