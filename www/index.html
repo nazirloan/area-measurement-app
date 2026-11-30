@@ -1716,49 +1716,28 @@ body.large-field-mode input, body.large-field-mode select{
       <button id="divClearSketchBtn" class="danger smallBtn" type="button">Clear Division from Sketch</button>
     </div>
 
-    <!-- Exact Numeric Value + Slider Controls for End 1 & End 2 of Selected Division Line -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:8px;margin-top:8px">
-      <div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color)">
-        <div style="font-size:11.5px;font-weight:800;color:var(--accent-primary);margin-bottom:5px" id="divEnd1Header">
-          Endpoint 1 Position (on Boundary)
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-          <label for="divEnd1SideSelect" style="font-size:11px;font-weight:700">Side:</label>
-          <select id="divEnd1SideSelect" style="width:105px;padding:5px 6px;font-size:12px"></select>
-          <label for="divEnd1FtInput" style="font-size:11px;font-weight:700">Dist (ft):</label>
-          <input type="number" id="divEnd1FtInput" min="0" step="0.01" style="width:82px;padding:5px 6px;font-size:12px;font-weight:700" placeholder="ft">
-          <label for="divEnd1PctInput" style="font-size:11px;font-weight:700">%:</label>
-          <input type="number" id="divEnd1PctInput" min="0" max="100" step="0.1" style="width:68px;padding:5px 6px;font-size:12px;font-weight:700" placeholder="%">
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
-          <input type="range" id="divStartSlider" min="0" max="100" value="50" step="0.5" style="flex:1;cursor:pointer">
-          <span id="divStartPosLabel" style="font-size:11.5px;font-weight:800;color:var(--accent-primary);min-width:42px;text-align:right">50%</span>
-        </div>
-      </div>
+    <!-- Dynamic Endpoint 1 & Endpoint 2 Position Controls for EVERY Division Line (L1, L2, L3...) -->
+    <div id="allDivisionLineEndpointCards" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
 
-      <div style="padding:8px 10px;border-radius:8px;background:var(--bg-subtle);border:1px solid var(--border-color)">
-        <div style="font-size:11.5px;font-weight:800;color:var(--accent-primary);margin-bottom:5px" id="divEnd2Header">
-          Endpoint 2 Position (on Boundary)
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-          <label for="divEnd2SideSelect" style="font-size:11px;font-weight:700">Side:</label>
-          <select id="divEnd2SideSelect" style="width:105px;padding:5px 6px;font-size:12px"></select>
-          <label for="divEnd2FtInput" style="font-size:11px;font-weight:700">Dist (ft):</label>
-          <input type="number" id="divEnd2FtInput" min="0" step="0.01" style="width:82px;padding:5px 6px;font-size:12px;font-weight:700" placeholder="ft">
-          <label for="divEnd2PctInput" style="font-size:11px;font-weight:700">%:</label>
-          <input type="number" id="divEnd2PctInput" min="0" max="100" step="0.1" style="width:68px;padding:5px 6px;font-size:12px;font-weight:700" placeholder="%">
-        </div>
-        <div style="display:flex;align-items:center;gap:6px;margin-top:6px">
-          <input type="range" id="divEndSlider" min="0" max="100" value="50" step="0.5" style="flex:1;cursor:pointer">
-          <span id="divEndPosLabel" style="font-size:11.5px;font-weight:800;color:var(--accent-primary);min-width:42px;text-align:right">50%</span>
-        </div>
-      </div>
+    <!-- Hidden compatibility proxies so existing listeners never break -->
+    <div style="display:none" aria-hidden="true">
+      <select id="divEnd1SideSelect"></select>
+      <input type="number" id="divEnd1FtInput">
+      <input type="number" id="divEnd1PctInput">
+      <input type="range" id="divStartSlider" min="0" max="100" value="50">
+      <span id="divStartPosLabel">50%</span>
+      <select id="divEnd2SideSelect"></select>
+      <input type="number" id="divEnd2FtInput">
+      <input type="number" id="divEnd2PctInput">
+      <input type="range" id="divEndSlider" min="0" max="100" value="50">
+      <span id="divEndPosLabel">50%</span>
     </div>
 
     <div class="splitRow" style="margin-top:6px">
-      <button id="divMoveLeftBtn" class="secondary smallBtn" type="button">&larr; Shift Line Left</button>
-      <button id="divMoveRightBtn" class="secondary smallBtn" type="button">Shift Line Right &rarr;</button>
-      <button id="divApplyEndpointValsBtn" class="primary smallBtn" type="button">Apply Endpoint Values</button>
+      <button id="divMoveLeftBtn" class="secondary smallBtn" type="button">&larr; Shift Selected Line Left</button>
+      <button id="divMoveRightBtn" class="secondary smallBtn" type="button">Shift Selected Line Right &rarr;</button>
+      <button id="divRecalcExactSplitBtn" class="accent smallBtn" type="button">Auto-Align Exact Target Split Areas</button>
+      <button id="divApplyEndpointValsBtn" class="primary smallBtn" type="button">Apply All Endpoint Values</button>
     </div>
     <div class="divisionHandleHint">Enter exact distance in <b>feet</b> or <b>%</b> along any boundary side (B1, B2…) or drag the round handles on the sketch. Endpoints stay locked onto the field boundary in both Full Field View and Triangle View.</div>
     <div id="divAreaPreserveReadout" class="note" style="margin-top:6px;font-weight:700;color:var(--text-main)"></div>
@@ -6409,6 +6388,9 @@ divAllSidesBtn.addEventListener("click", function(){
 });
 
 divSideSelect.addEventListener("change", function(){
+  if(suggestedDivisionPlan){
+    initializeDivisionGeometry();
+  }
   updateDivisionAreaReadout();
   redraw();
 });
@@ -6591,6 +6573,7 @@ divResetLineBtn.addEventListener("click", function(){
       suggestedDivisionPlan.lineEnds.push({ f1: clamped, f2: clamped });
     }
   });
+  initializeDivisionGeometry();
   syncDivisionSliderToSelectedLine();
   updateDivisionAreaReadout();
   redraw();
@@ -6730,20 +6713,92 @@ function clipPolygonHalfPlane(poly,a,b,keepLeft){
   }
   return out;
 }
+function polygonCentroidPt(pts){
+  if(!pts || !pts.length) return { x: 0, y: 0 };
+  let sx = 0, sy = 0;
+  pts.forEach(p => { sx += p.x; sy += p.y; });
+  return { x: sx / pts.length, y: sy / pts.length };
+}
+
 function divisionRegionPolygons(){
   const field=getBoundaryVertices().map(v=>({x:v.x,y:v.y}));
-  if(field.length<3 || !suggestedDivisionPlan || !suggestedDivisionPlan.linePoints) return [];
-  let remaining=field.map(p=>({x:p.x,y:p.y}));
-  const regions=[];
+  if(field.length<3 || !suggestedDivisionPlan || !Array.isArray(suggestedDivisionPlan.linePoints)) return [];
   const lines=suggestedDivisionPlan.linePoints;
-  for(let i=0;i<suggestedDivisionPlan.parts.length;i++){
-    if(i===suggestedDivisionPlan.parts.length-1){ regions.push(remaining); break; }
-    const lp=lines[i];
-    const left=clipPolygonHalfPlane(remaining,lp.a,lp.b,true);
-    const right=clipPolygonHalfPlane(remaining,lp.a,lp.b,false);
-    // choose the side that is geometrically connected to the current ordered strip
-    regions.push(left);
-    remaining=right;
+  const numParts = suggestedDivisionPlan.parts.length;
+  if(numParts <= 1) return [field];
+  if(lines.length !== numParts - 1) return [];
+
+  // Determine sweep direction from first line's midpoint progression or reference side normal
+  const polyCx = field.reduce((s, p) => s + p.x, 0) / field.length;
+  const polyCy = field.reduce((s, p) => s + p.y, 0) / field.length;
+
+  const firstMid = { x: (lines[0].a.x + lines[0].b.x) / 2, y: (lines[0].a.y + lines[0].b.y) / 2 };
+  const lastMid = { x: (lines[lines.length - 1].a.x + lines[lines.length - 1].b.x) / 2, y: (lines[lines.length - 1].a.y + lines[lines.length - 1].b.y) / 2 };
+
+  let sweepX = lastMid.x - firstMid.x;
+  let sweepY = lastMid.y - firstMid.y;
+  if(Math.hypot(sweepX, sweepY) < 2){
+    const ldx = lines[0].b.x - lines[0].a.x;
+    const ldy = lines[0].b.y - lines[0].a.y;
+    const llen = Math.hypot(ldx, ldy) || 1;
+    sweepX = -ldy / llen;
+    sweepY = ldx / llen;
+    if((firstMid.x - polyCx) * sweepX + (firstMid.y - polyCy) * sweepY < 0){
+      sweepX = -sweepX;
+      sweepY = -sweepY;
+    }
+  }
+  const sLen = Math.hypot(sweepX, sweepY) || 1;
+  sweepX /= sLen;
+  sweepY /= sLen;
+
+  // Project each line midpoint along the sweep axis and sort lines from start to end
+  const indexedLines = lines.map((lp, idx) => {
+    const mid = { x: (lp.a.x + lp.b.x) / 2, y: (lp.a.y + lp.b.y) / 2 };
+    return {
+      idx,
+      lp,
+      proj: mid.x * sweepX + mid.y * sweepY
+    };
+  }).sort((a, b) => a.proj - b.proj);
+
+  let remaining = field.map(p => ({ x: p.x, y: p.y }));
+  const orderedStrips = [];
+
+  for(let k = 0; k < indexedLines.length; k++){
+    const lp = indexedLines[k].lp;
+    const p1 = clipPolygonHalfPlane(remaining, lp.a, lp.b, true);
+    const p2 = clipPolygonHalfPlane(remaining, lp.a, lp.b, false);
+
+    const a1 = Math.abs(polygonSignedArea(p1));
+    const a2 = Math.abs(polygonSignedArea(p2));
+
+    if(p1.length >= 3 && p2.length >= 3 && a1 > 1e-4 && a2 > 1e-4){
+      const c1 = polygonCentroidPt(p1);
+      const c2 = polygonCentroidPt(p2);
+      const d1 = c1.x * sweepX + c1.y * sweepY;
+      const d2 = c2.x * sweepX + c2.y * sweepY;
+      if(d1 <= d2){
+        orderedStrips.push(p1);
+        remaining = p2;
+      } else {
+        orderedStrips.push(p2);
+        remaining = p1;
+      }
+    } else if(p1.length >= 3 && a1 > 1e-4){
+      orderedStrips.push(p1);
+      remaining = p2;
+    } else {
+      orderedStrips.push(p2);
+      remaining = p1;
+    }
+  }
+  orderedStrips.push(remaining);
+
+  // Map ordered strips back to original parts array order
+  const regions = new Array(numParts).fill([]);
+  for(let i = 0; i < numParts; i++){
+    regions[i] = orderedStrips[i] || [];
   }
   return regions;
 }
@@ -6807,6 +6862,42 @@ function nearestBoundaryPoint(p){
   }
   return best;
 }
+function computeExactCutLineAtTargetAreaRatio(poly, ux, uy, nx, ny, minN, maxN, t0, tSpan, totalPolyArea, targetRatio){
+  const clampedRatio = Math.max(0.01, Math.min(0.99, targetRatio));
+  const targetArea = totalPolyArea * clampedRatio;
+  let lo = minN;
+  let hi = maxN;
+  let bestPair = null;
+
+  for(let iter = 0; iter < 42; iter++){
+    const mid = 0.5 * (lo + hi);
+    const a0 = { x: (t0 - tSpan) * ux + mid * nx, y: (t0 - tSpan) * uy + mid * ny };
+    const b0 = { x: (t0 + tSpan) * ux + mid * nx, y: (t0 + tSpan) * uy + mid * ny };
+    const hits = lineIntersectionsWithPolygon(a0, b0, poly);
+    const pair = (hits.length >= 2)
+      ? { a: hits[0], b: hits[hits.length - 1] }
+      : { a: nearestBoundaryPoint(a0), b: nearestBoundaryPoint(b0) };
+    bestPair = pair;
+
+    // Measure area on the lower-n side of the cut line
+    const side1 = clipPolygonHalfPlane(poly, pair.a, pair.b, true);
+    const side2 = clipPolygonHalfPlane(poly, pair.a, pair.b, false);
+    const c1 = polygonCentroidPt(side1);
+    const c2 = polygonCentroidPt(side2);
+    const n1 = c1.x * nx + c1.y * ny;
+    const n2 = c2.x * nx + c2.y * ny;
+    const lowerSide = (n1 <= n2) ? side1 : side2;
+    const lowerArea = Math.abs(polygonSignedArea(lowerSide));
+
+    if(lowerArea < targetArea){
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return bestPair;
+}
+
 function initializeDivisionGeometry(){
   if(!suggestedDivisionPlan) return;
   const poly=getBoundaryVertices().map(v=>({x:v.x,y:v.y}));
@@ -6814,19 +6905,36 @@ function initializeDivisionGeometry(){
   const selectedSides=getSelectedDivisionSides();
   const ref=selectedSides[0] || [...sideMap.values()].find(s=>parseLength(s.length)!==null);
   let ux=1,uy=0;
-  if(ref){ const a=getVertex(ref.u1),b=getVertex(ref.u2); if(a&&b){const L=Math.hypot(b.x-a.x,b.y-a.y)||1;ux=(b.x-a.x)/L;uy=(b.y-a.y)/L;} }
+  if(ref){
+    const a=getVertex(ref.u1),b=getVertex(ref.u2);
+    if(a&&b){
+      const L=Math.hypot(b.x-a.x,b.y-a.y)||1;
+      ux=(b.x-a.x)/L;
+      uy=(b.y-a.y)/L;
+    }
+  }
   const nx=-uy,ny=ux;
   const proj=poly.map(v=>v.x*nx+v.y*ny), minN=Math.min(...proj), maxN=Math.max(...proj);
   const t0=poly.reduce((s,v)=>s+v.x*ux+v.y*uy,0)/poly.length;
-  const tSpan=Math.hypot(Math.max(...poly.map(v=>v.x))-Math.min(...poly.map(v=>v.x)),Math.max(...poly.map(v=>v.y))-Math.min(...poly.map(v=>v.y))*2)+1000;
+  const spanX = Math.max(...poly.map(v=>v.x))-Math.min(...poly.map(v=>v.x));
+  const spanY = Math.max(...poly.map(v=>v.y))-Math.min(...poly.map(v=>v.y));
+  const tSpan=Math.hypot(spanX, spanY)*2 + 1000;
+  const totalPolyArea = Math.abs(polygonSignedArea(poly));
+
+  // Solve each division line position by exact cumulative target area ratio!
   suggestedDivisionPlan.linePoints=(suggestedDivisionPlan.lineEnds||[]).map(e=>{
-    const f=(e.f1+e.f2)/2, n=minN+(maxN-minN)*f;
+    const targetCumRatio = Math.max(0.01, Math.min(0.99, (e.f1 + e.f2) / 2));
+    if(totalPolyArea > 1e-4){
+      return computeExactCutLineAtTargetAreaRatio(poly, ux, uy, nx, ny, minN, maxN, t0, tSpan, totalPolyArea, targetCumRatio);
+    }
+    const n=minN+(maxN-minN)*targetCumRatio;
     const a0={x:(t0-tSpan)*ux+n*nx,y:(t0-tSpan)*uy+n*ny};
     const b0={x:(t0+tSpan)*ux+n*nx,y:(t0+tSpan)*uy+n*ny};
     const hits=lineIntersectionsWithPolygon(a0,b0,poly);
     if(hits.length>=2) return {a:hits[0],b:hits[hits.length-1]};
     return {a:nearestBoundaryPoint(a0),b:nearestBoundaryPoint(b0)};
   });
+
   captureDivisionBoundaryAnchors();
   syncDivisionLinePointsFromAnchors();
   updateDivisionAreasFromSketch();
@@ -8477,80 +8585,182 @@ function syncDivisionLinePointsFromAnchors(){
   });
 }
 
-function populateDivisionEndpointSideDropdowns(){
-  const poly = getBoundaryVertices();
-  const sel1 = document.getElementById("divEnd1SideSelect");
-  const sel2 = document.getElementById("divEnd2SideSelect");
-  if(!sel1 || !sel2) return;
-  [sel1, sel2].forEach(sel => {
-    const prev = sel.value;
-    sel.innerHTML = "";
-    for(let i = 0; i < poly.length; i++){
-      const side = getMeasuredBoundarySide(i);
-      const fullFt = measuredBoundaryFullFeet(i);
-      const idTxt = side ? side.id : `B${i + 1}`;
-      const uTxt = `${poly[i].uid}–${poly[(i + 1) % poly.length].uid}`;
-      const lenTxt = fullFt !== null ? ` (${fullFt.toFixed(1)} ft)` : "";
-      const opt = document.createElement("option");
-      opt.value = String(i);
-      opt.textContent = `${idTxt} [${uTxt}]${lenTxt}`;
-      sel.appendChild(opt);
-    }
-    if(prev !== "" && [...sel.options].some(o => o.value === prev)){
-      sel.value = prev;
-    }
-  });
+function buildSideSelectOptionsHTML(poly, selectedIdx){
+  let opts = "";
+  for(let i = 0; i < poly.length; i++){
+    const side = getMeasuredBoundarySide(i);
+    const fullFt = measuredBoundaryFullFeet(i);
+    const idTxt = side ? side.id : `B${i + 1}`;
+    const uTxt = `${poly[i].uid}–${poly[(i + 1) % poly.length].uid}`;
+    const lenTxt = fullFt !== null ? ` (${fullFt.toFixed(1)} ft)` : "";
+    const selAttr = (i === selectedIdx) ? " selected" : "";
+    opts += `<option value="${i}"${selAttr}>${idTxt} [${uTxt}]${lenTxt}</option>`;
+  }
+  return opts;
 }
 
-function syncDivisionEndpointValueInputs(){
-  if(!suggestedDivisionPlan) return;
-  populateDivisionEndpointSideDropdowns();
+function renderAllDivisionLineEndpointCards(){
+  const container = document.getElementById("allDivisionLineEndpointCards");
+  if(!container) return;
+  if(!suggestedDivisionPlan || !Array.isArray(suggestedDivisionPlan.linePoints) || suggestedDivisionPlan.linePoints.length === 0){
+    container.innerHTML = "";
+    return;
+  }
+  const poly = getBoundaryVertices();
+  if(poly.length < 3) return;
+
   if(!suggestedDivisionPlan.anchors || suggestedDivisionPlan.anchors.length !== suggestedDivisionPlan.linePoints.length){
     captureDivisionBoundaryAnchors();
   }
-  const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-  const anc = suggestedDivisionPlan.anchors && suggestedDivisionPlan.anchors[lineIdx];
-  if(!anc) return;
 
-  const sel1 = document.getElementById("divEnd1SideSelect");
-  const ft1 = document.getElementById("divEnd1FtInput");
-  const pct1 = document.getElementById("divEnd1PctInput");
-  const sel2 = document.getElementById("divEnd2SideSelect");
-  const ft2 = document.getElementById("divEnd2FtInput");
-  const pct2 = document.getElementById("divEnd2PctInput");
+  // Build cards once per line count, then update values in-place so active typing never loses focus
+  const numLines = suggestedDivisionPlan.linePoints.length;
+  if(container.dataset.lineCount !== String(numLines) || container.dataset.polyLen !== String(poly.length)){
+    container.dataset.lineCount = String(numLines);
+    container.dataset.polyLen = String(poly.length);
+    let cardsHtml = "";
+    for(let idx = 0; idx < numLines; idx++){
+      const leftName = suggestedDivisionPlan.parts[idx]?.name || `Part ${idx + 1}`;
+      const rightName = suggestedDivisionPlan.parts[idx + 1]?.name || `Part ${idx + 2}`;
+      const col = DIV_COLORS[idx % DIV_COLORS.length];
+      cardsHtml += `
+        <div class="divLineEndpointCard" data-line-idx="${idx}" style="padding:8px 10px;border-radius:9px;background:var(--bg-subtle);border:1.5px solid ${col.stroke}">
+          <div style="font-size:12px;font-weight:800;color:${col.text};margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px">
+            <span>Division Line L${idx + 1} (${leftName} | ${rightName})</span>
+            <span style="font-size:11px;font-weight:700;color:var(--text-muted)">Both endpoints locked to boundary</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:8px">
+            <div style="padding:6px 8px;border-radius:7px;background:var(--bg-card);border:1px solid var(--border-color)">
+              <div style="font-size:11px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">L${idx + 1} — Endpoint 1 Position (on Boundary)</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+                <label style="font-size:11px;font-weight:700">Side:</label>
+                <select class="dlEndSide" data-line="${idx}" data-end="a" style="width:112px;padding:4px 6px;font-size:11.5px"></select>
+                <label style="font-size:11px;font-weight:700">Dist (ft):</label>
+                <input type="number" class="dlEndFt" data-line="${idx}" data-end="a" min="0" step="0.01" style="width:80px;padding:4px 6px;font-size:12px;font-weight:700" placeholder="ft">
+                <label style="font-size:11px;font-weight:700">%:</label>
+                <input type="number" class="dlEndPct" data-line="${idx}" data-end="a" min="0" max="100" step="0.1" style="width:66px;padding:4px 6px;font-size:12px;font-weight:700" placeholder="%">
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+                <input type="range" class="dlEndSlider" data-line="${idx}" data-end="a" min="0" max="100" step="0.5" value="50" style="flex:1;cursor:pointer">
+                <span class="dlEndLbl" data-line="${idx}" data-end="a" style="font-size:11px;font-weight:800;color:var(--accent-primary);min-width:42px;text-align:right">50%</span>
+              </div>
+            </div>
 
-  const t1 = Math.max(0, Math.min(1, anc.a.t));
-  const t2 = Math.max(0, Math.min(1, anc.b.t));
-  const full1 = measuredBoundaryFullFeet(anc.a.edgeIdx);
-  const full2 = measuredBoundaryFullFeet(anc.b.edgeIdx);
-
-  if(sel1) sel1.value = String(anc.a.edgeIdx);
-  if(pct1 && document.activeElement !== pct1) pct1.value = (t1 * 100).toFixed(1);
-  if(ft1 && document.activeElement !== ft1){
-    if(full1 !== null){
-      ft1.disabled = false;
-      ft1.value = (t1 * full1).toFixed(2);
-    } else {
-      ft1.value = "";
-      ft1.placeholder = "Enter side ft";
+            <div style="padding:6px 8px;border-radius:7px;background:var(--bg-card);border:1px solid var(--border-color)">
+              <div style="font-size:11px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">L${idx + 1} — Endpoint 2 Position (on Boundary)</div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
+                <label style="font-size:11px;font-weight:700">Side:</label>
+                <select class="dlEndSide" data-line="${idx}" data-end="b" style="width:112px;padding:4px 6px;font-size:11.5px"></select>
+                <label style="font-size:11px;font-weight:700">Dist (ft):</label>
+                <input type="number" class="dlEndFt" data-line="${idx}" data-end="b" min="0" step="0.01" style="width:80px;padding:4px 6px;font-size:12px;font-weight:700" placeholder="ft">
+                <label style="font-size:11px;font-weight:700">%:</label>
+                <input type="number" class="dlEndPct" data-line="${idx}" data-end="b" min="0" max="100" step="0.1" style="width:66px;padding:4px 6px;font-size:12px;font-weight:700" placeholder="%">
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+                <input type="range" class="dlEndSlider" data-line="${idx}" data-end="b" min="0" max="100" step="0.5" value="50" style="flex:1;cursor:pointer">
+                <span class="dlEndLbl" data-line="${idx}" data-end="b" style="font-size:11px;font-weight:800;color:var(--accent-primary);min-width:42px;text-align:right">50%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     }
-  }
-  if(divStartSlider) divStartSlider.value = String((t1 * 100).toFixed(1));
-  if(divStartPosLabel) divStartPosLabel.textContent = `${(t1 * 100).toFixed(1)}%`;
+    container.innerHTML = cardsHtml;
 
-  if(sel2) sel2.value = String(anc.b.edgeIdx);
-  if(pct2 && document.activeElement !== pct2) pct2.value = (t2 * 100).toFixed(1);
-  if(ft2 && document.activeElement !== ft2){
-    if(full2 !== null){
-      ft2.disabled = false;
-      ft2.value = (t2 * full2).toFixed(2);
-    } else {
-      ft2.value = "";
-      ft2.placeholder = "Enter side ft";
-    }
+    // Bind events once for every generated line & endpoint
+    container.querySelectorAll(".dlEndSide").forEach(sel => {
+      sel.addEventListener("change", function(){
+        const lIdx = parseInt(this.dataset.line, 10) || 0;
+        const endKey = this.dataset.end;
+        const eIdx = parseInt(this.value, 10) || 0;
+        const curT = suggestedDivisionPlan?.anchors?.[lIdx]?.[endKey]?.t ?? 0.5;
+        setDivisionEndpointExact(lIdx, endKey, eIdx, curT);
+      });
+    });
+
+    container.querySelectorAll(".dlEndFt").forEach(inp => {
+      inp.addEventListener("input", function(){
+        const lIdx = parseInt(this.dataset.line, 10) || 0;
+        const endKey = this.dataset.end;
+        const sideSel = container.querySelector(`.dlEndSide[data-line="${lIdx}"][data-end="${endKey}"]`);
+        const eIdx = parseInt(sideSel?.value, 10) || 0;
+        const fullFt = measuredBoundaryFullFeet(eIdx);
+        const valFt = parseFloat(this.value);
+        if(fullFt !== null && fullFt > 0 && Number.isFinite(valFt)){
+          const clampedFt = Math.max(0, Math.min(fullFt, valFt));
+          setDivisionEndpointExact(lIdx, endKey, eIdx, clampedFt / fullFt);
+        }
+      });
+    });
+
+    container.querySelectorAll(".dlEndPct").forEach(inp => {
+      inp.addEventListener("input", function(){
+        const lIdx = parseInt(this.dataset.line, 10) || 0;
+        const endKey = this.dataset.end;
+        const sideSel = container.querySelector(`.dlEndSide[data-line="${lIdx}"][data-end="${endKey}"]`);
+        const eIdx = parseInt(sideSel?.value, 10) || 0;
+        const valPct = parseFloat(this.value);
+        if(Number.isFinite(valPct)){
+          const clampedPct = Math.max(0, Math.min(100, valPct));
+          setDivisionEndpointExact(lIdx, endKey, eIdx, clampedPct / 100);
+        }
+      });
+    });
+
+    container.querySelectorAll(".dlEndSlider").forEach(sl => {
+      sl.addEventListener("input", function(){
+        const lIdx = parseInt(this.dataset.line, 10) || 0;
+        const endKey = this.dataset.end;
+        const sideSel = container.querySelector(`.dlEndSide[data-line="${lIdx}"][data-end="${endKey}"]`);
+        const eIdx = parseInt(sideSel?.value, 10) || 0;
+        const t = Math.max(0, Math.min(1, (parseFloat(this.value) || 0) / 100));
+        setDivisionEndpointExact(lIdx, endKey, eIdx, t);
+      });
+    });
   }
-  if(divEndSlider) divEndSlider.value = String((t2 * 100).toFixed(1));
-  if(divEndPosLabel) divEndPosLabel.textContent = `${(t2 * 100).toFixed(1)}%`;
+
+  // Sync current values into all rendered line cards
+  for(let idx = 0; idx < numLines; idx++){
+    const anc = suggestedDivisionPlan.anchors[idx];
+    if(!anc) continue;
+    ["a", "b"].forEach(endKey => {
+      const ep = anc[endKey];
+      const tVal = Math.max(0, Math.min(1, ep.t));
+      const fullFt = measuredBoundaryFullFeet(ep.edgeIdx);
+
+      const sideSel = container.querySelector(`.dlEndSide[data-line="${idx}"][data-end="${endKey}"]`);
+      const ftInp = container.querySelector(`.dlEndFt[data-line="${idx}"][data-end="${endKey}"]`);
+      const pctInp = container.querySelector(`.dlEndPct[data-line="${idx}"][data-end="${endKey}"]`);
+      const sliderInp = container.querySelector(`.dlEndSlider[data-line="${idx}"][data-end="${endKey}"]`);
+      const lblSpan = container.querySelector(`.dlEndLbl[data-line="${idx}"][data-end="${endKey}"]`);
+
+      if(sideSel){
+        sideSel.innerHTML = buildSideSelectOptionsHTML(poly, ep.edgeIdx);
+      }
+      if(pctInp && document.activeElement !== pctInp){
+        pctInp.value = (tVal * 100).toFixed(1);
+      }
+      if(ftInp && document.activeElement !== ftInp){
+        if(fullFt !== null){
+          ftInp.disabled = false;
+          ftInp.value = (tVal * fullFt).toFixed(2);
+        } else {
+          ftInp.value = "";
+          ftInp.placeholder = "Enter side ft";
+        }
+      }
+      if(sliderInp){
+        sliderInp.value = String((tVal * 100).toFixed(1));
+      }
+      if(lblSpan){
+        lblSpan.textContent = `${(tVal * 100).toFixed(1)}%`;
+      }
+    });
+  }
+}
+
+function syncDivisionEndpointValueInputs(){
+  renderAllDivisionLineEndpointCards();
 }
 
 function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
@@ -8578,7 +8788,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
     suggestedDivisionPlan.lineEnds[lineIdx].f2 = anc.b.t;
   }
   updateDivisionAreasFromSketch();
-  syncDivisionEndpointValueInputs();
+  renderAllDivisionLineEndpointCards();
   redraw();
   if(typeof saveOrUpdateCurrentSlot === "function" && vertices.length > 0){
     saveOrUpdateCurrentSlot(true);
@@ -8586,92 +8796,8 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
 }
 
 (function wireDivisionEndpointValueControls(){
-  const sel1 = document.getElementById("divEnd1SideSelect");
-  const ft1 = document.getElementById("divEnd1FtInput");
-  const pct1 = document.getElementById("divEnd1PctInput");
-  const sel2 = document.getElementById("divEnd2SideSelect");
-  const ft2 = document.getElementById("divEnd2FtInput");
-  const pct2 = document.getElementById("divEnd2PctInput");
   const applyBtn = document.getElementById("divApplyEndpointValsBtn");
-
-  function applyEnd1FromFeet(){
-    const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-    const edgeIdx = parseInt(sel1.value, 10) || 0;
-    const fullFt = measuredBoundaryFullFeet(edgeIdx);
-    const valFt = parseFloat(ft1.value);
-    if(fullFt !== null && fullFt > 0 && Number.isFinite(valFt)){
-      const clampedFt = Math.max(0, Math.min(fullFt, valFt));
-      setDivisionEndpointExact(lineIdx, "a", edgeIdx, clampedFt / fullFt);
-    }
-  }
-
-  function applyEnd1FromPct(){
-    const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-    const edgeIdx = parseInt(sel1.value, 10) || 0;
-    const valPct = parseFloat(pct1.value);
-    if(Number.isFinite(valPct)){
-      const clampedPct = Math.max(0, Math.min(100, valPct));
-      setDivisionEndpointExact(lineIdx, "a", edgeIdx, clampedPct / 100);
-    }
-  }
-
-  function applyEnd2FromFeet(){
-    const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-    const edgeIdx = parseInt(sel2.value, 10) || 0;
-    const fullFt = measuredBoundaryFullFeet(edgeIdx);
-    const valFt = parseFloat(ft2.value);
-    if(fullFt !== null && fullFt > 0 && Number.isFinite(valFt)){
-      const clampedFt = Math.max(0, Math.min(fullFt, valFt));
-      setDivisionEndpointExact(lineIdx, "b", edgeIdx, clampedFt / fullFt);
-    }
-  }
-
-  function applyEnd2FromPct(){
-    const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-    const edgeIdx = parseInt(sel2.value, 10) || 0;
-    const valPct = parseFloat(pct2.value);
-    if(Number.isFinite(valPct)){
-      const clampedPct = Math.max(0, Math.min(100, valPct));
-      setDivisionEndpointExact(lineIdx, "b", edgeIdx, clampedPct / 100);
-    }
-  }
-
-  if(sel1) sel1.addEventListener("change", () => {
-    const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-    const edgeIdx = parseInt(sel1.value, 10) || 0;
-    const curT = (suggestedDivisionPlan?.anchors?.[lineIdx]?.a?.t) ?? 0.5;
-    setDivisionEndpointExact(lineIdx, "a", edgeIdx, curT);
-  });
-  if(sel2) sel2.addEventListener("change", () => {
-    const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-    const edgeIdx = parseInt(sel2.value, 10) || 0;
-    const curT = (suggestedDivisionPlan?.anchors?.[lineIdx]?.b?.t) ?? 0.5;
-    setDivisionEndpointExact(lineIdx, "b", edgeIdx, curT);
-  });
-
-  if(ft1) ft1.addEventListener("input", applyEnd1FromFeet);
-  if(pct1) pct1.addEventListener("input", applyEnd1FromPct);
-  if(ft2) ft2.addEventListener("input", applyEnd2FromFeet);
-  if(pct2) pct2.addEventListener("input", applyEnd2FromPct);
-
-  if(divStartSlider){
-    divStartSlider.addEventListener("input", function(e){
-      e.stopImmediatePropagation();
-      const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-      const edgeIdx = parseInt(sel1?.value, 10) || 0;
-      const t = (parseFloat(this.value) || 0) / 100;
-      setDivisionEndpointExact(lineIdx, "a", edgeIdx, t);
-    }, true);
-  }
-  if(divEndSlider){
-    divEndSlider.addEventListener("input", function(e){
-      e.stopImmediatePropagation();
-      const lineIdx = parseInt(divLineIndexSelect.value, 10) || 0;
-      const edgeIdx = parseInt(sel2?.value, 10) || 0;
-      const t = (parseFloat(this.value) || 0) / 100;
-      setDivisionEndpointExact(lineIdx, "b", edgeIdx, t);
-    }, true);
-  }
+  const recalcExactBtn = document.getElementById("divRecalcExactSplitBtn");
 
   if(divMoveLeftBtn){
     divMoveLeftBtn.addEventListener("click", function(e){
@@ -8694,12 +8820,34 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
     }, true);
   }
 
+  if(recalcExactBtn){
+    recalcExactBtn.addEventListener("click", function(){
+      const sugBtn = document.getElementById("suggestDivisionBtn");
+      if(sugBtn) sugBtn.click();
+    });
+  }
+
   if(applyBtn){
     applyBtn.addEventListener("click", () => {
-      if(ft1 && ft1.value !== "") applyEnd1FromFeet();
-      else applyEnd1FromPct();
-      if(ft2 && ft2.value !== "") applyEnd2FromFeet();
-      else applyEnd2FromPct();
+      const container = document.getElementById("allDivisionLineEndpointCards");
+      if(!container) return;
+      container.querySelectorAll(".divLineEndpointCard").forEach(card => {
+        const lIdx = parseInt(card.dataset.lineIdx, 10) || 0;
+        ["a", "b"].forEach(endKey => {
+          const sideSel = card.querySelector(`.dlEndSide[data-end="${endKey}"]`);
+          const ftInp = card.querySelector(`.dlEndFt[data-end="${endKey}"]`);
+          const pctInp = card.querySelector(`.dlEndPct[data-end="${endKey}"]`);
+          const eIdx = parseInt(sideSel?.value, 10) || 0;
+          const fullFt = measuredBoundaryFullFeet(eIdx);
+          const valFt = parseFloat(ftInp?.value);
+          const valPct = parseFloat(pctInp?.value);
+          if(fullFt !== null && fullFt > 0 && Number.isFinite(valFt) && ftInp.value !== ""){
+            setDivisionEndpointExact(lIdx, endKey, eIdx, Math.max(0, Math.min(fullFt, valFt)) / fullFt);
+          } else if(Number.isFinite(valPct) && pctInp.value !== ""){
+            setDivisionEndpointExact(lIdx, endKey, eIdx, Math.max(0, Math.min(100, valPct)) / 100);
+          }
+        });
+      });
     });
   }
 })();
