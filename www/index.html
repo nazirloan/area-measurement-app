@@ -229,6 +229,11 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
   display:flex;justify-content:space-between;align-items:center;
   font-size:13px;font-weight:800;color:var(--accent-primary);
   margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid var(--border-color);
+  cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.sketchSideEditor .edHeader:active{cursor:grabbing}
+.sketchSideEditor .edDragHint{
+  font-size:10px;font-weight:700;color:var(--text-muted);margin-left:6px;
 }
 .sketchSideEditor .edClose{
   background:transparent;color:var(--text-muted);border:0;padding:2px 6px;
@@ -253,6 +258,57 @@ canvas{display:block;width:100%;height:auto;touch-action:none}
   flex:1;padding:7px 8px;font-size:12px;margin:0;
 }
 
+
+/* Multi-Side Triangle Read & Edit Popup after Triangulation */
+.triSidesPopup{
+  position:absolute;
+  display:none;
+  z-index:26;
+  background:var(--bg-card);
+  color:var(--text-main);
+  border:2px solid var(--accent-primary);
+  border-radius:11px;
+  padding:10px 12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);
+  min-width:265px;
+  max-width:320px;
+}
+.triSidesPopup.visible{display:block}
+.triSidesPopup .tpHeader{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;font-weight:800;color:var(--accent-primary);
+  margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border-color);
+  cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.triSidesPopup .tpHeader:active{cursor:grabbing}
+.triSidesPopup .tpDragHint{
+  font-size:10px;font-weight:700;color:var(--text-muted);margin-left:6px;
+}
+.triSidesPopup .tpSummary{
+  font-size:11.5px;line-height:1.4;margin-bottom:8px;
+  padding:6px 8px;border-radius:7px;background:var(--bg-subtle);
+  border:1px solid var(--border-color);
+}
+.triSidesPopup .tpSideBlock{
+  padding:6px 8px;border-radius:8px;background:var(--bg-subtle);
+  border:1px solid var(--border-color);margin-bottom:6px;
+}
+.triSidesPopup .tpSideTop{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;font-weight:800;margin-bottom:4px;
+}
+.triSidesPopup .tpRowSplit{
+  display:flex;gap:5px;align-items:center;margin-top:4px;
+}
+.triSidesPopup input[type=number]{
+  width:100%;padding:5px 6px;font-size:12px;
+}
+.triSidesPopup .tpActions{
+  display:flex;gap:6px;margin-top:6px;
+}
+.triSidesPopup .tpActions button{
+  flex:1;padding:7px 8px;font-size:12px;margin:0;
+}
 
 /* Side-value popup lock after Adjust & Align Division Boundaries */
 .sketchSideEditor.locked{display:none !important;}
@@ -641,11 +697,8 @@ button, .navTab, .fChip, .triChip {
 
   /* Responsive On-Sketch Side Editor */
   .sketchSideEditor {
-    left: 50% !important;
-    top: 50% !important;
-    transform: translate(-50%, -50%);
-    width: 90%;
-    max-width: 300px;
+    width: 86%;
+    max-width: 280px;
   }
 
   /* Compact Tables & Totals on Mobile */
@@ -1536,8 +1589,8 @@ body.large-field-mode input, body.large-field-mode select{
 
   <!-- Floating On-Sketch Side Value Editor (Complete Feet + Feet & Inches) -->
   <div class="sketchSideEditor" id="sketchSideEditor">
-    <div class="edHeader">
-      <span id="edSideTitle">Side B1 (P1–P2)</span>
+    <div class="edHeader" id="edDragHeader" title="Drag by hand to move popup">
+      <span><span id="edSideTitle">Side B1 (P1–P2)</span><span class="edDragHint">✋ Drag</span></span>
       <button type="button" class="edClose" id="edCloseBtn" title="Close">&times;</button>
     </div>
     <div class="edRow">
@@ -1558,6 +1611,20 @@ body.large-field-mode input, body.large-field-mode select{
     <div class="edActions">
       <button type="button" class="primary" id="edSaveBtn">Done</button>
       <button type="button" class="secondary" id="edClearSideBtn">Clear</button>
+    </div>
+  </div>
+
+  <!-- Multi-Side Triangle Read & Edit Popup (All 3 sides of tapped triangle) -->
+  <div class="triSidesPopup" id="triSidesPopup">
+    <div class="tpHeader" id="tpDragHeader" title="Drag by hand to move popup">
+      <span><span id="tpTitle">Triangle T1 (P1–P2–P3)</span><span class="tpDragHint">✋ Drag</span></span>
+      <button type="button" class="edClose" id="tpCloseBtn" title="Close">&times;</button>
+    </div>
+    <div class="tpSummary" id="tpAreaReadout">Enter all 3 side lengths to view Heron &amp; Kahan areas.</div>
+    <div id="tpSidesList"></div>
+    <div class="tpActions">
+      <button type="button" class="primary" id="tpApplyAdjustBtn">Apply &amp; Adjust Shape</button>
+      <button type="button" class="secondary" id="tpDoneBtn">Done</button>
     </div>
   </div>
 
@@ -2940,6 +3007,51 @@ function closeSketchSideEditor(){
   redraw();
 }
 
+// Make #sketchSideEditor (single side popup) draggable by hand across touch, stylus, and mouse
+(function enableSingleSidePopupDrag(){
+  let draggingSingle = false;
+  let sStartX = 0, sStartY = 0;
+  let sStartLeft = 0, sStartTop = 0;
+
+  sketchSideEditor.addEventListener("pointerdown", function(e){
+    if(e.target && e.target.closest("input, button, select, textarea")) return;
+    const wrap = document.getElementById("canvasWrap");
+    if(!wrap) return;
+    e.stopPropagation();
+    draggingSingle = true;
+    sStartX = e.clientX;
+    sStartY = e.clientY;
+    sStartLeft = parseFloat(sketchSideEditor.style.left) || sketchSideEditor.offsetLeft || 10;
+    sStartTop = parseFloat(sketchSideEditor.style.top) || sketchSideEditor.offsetTop || 10;
+    if(sketchSideEditor.setPointerCapture && e.pointerId !== undefined){
+      try{ sketchSideEditor.setPointerCapture(e.pointerId); } catch(_){}
+    }
+  });
+
+  sketchSideEditor.addEventListener("pointermove", function(e){
+    if(!draggingSingle) return;
+    const wrap = document.getElementById("canvasWrap");
+    if(!wrap) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const dx = e.clientX - sStartX;
+    const dy = e.clientY - sStartY;
+    const maxLeft = Math.max(6, wrap.clientWidth - sketchSideEditor.offsetWidth - 6);
+    const maxTop = Math.max(6, wrap.clientHeight - sketchSideEditor.offsetHeight - 6);
+    sketchSideEditor.style.left = Math.max(6, Math.min(maxLeft, sStartLeft + dx)) + "px";
+    sketchSideEditor.style.top = Math.max(6, Math.min(maxTop, sStartTop + dy)) + "px";
+  });
+
+  function stopSingleDrag(e){
+    if(draggingSingle){
+      if(e && e.stopPropagation) e.stopPropagation();
+      draggingSingle = false;
+    }
+  }
+  sketchSideEditor.addEventListener("pointerup", stopSingleDrag);
+  sketchSideEditor.addEventListener("pointercancel", stopSingleDrag);
+})();
+
 edCloseBtn.addEventListener("click", closeSketchSideEditor);
 edSaveBtn.addEventListener("click", closeSketchSideEditor);
 
@@ -3180,6 +3292,8 @@ canvas.addEventListener("pointerdown", function(e){
 
   if(shapeAdjusted){
     handleAdjustedTriangleTap(p);
+  } else if(triangulationComplete && typeof openTriangleSidesPopupAtPoint === "function" && openTriangleSidesPopupAtPoint(p)){
+    return;
   } else {
     handleTriangleVertexTap(p);
   }
@@ -10326,6 +10440,238 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       if(opt) opt.textContent = freehandBtn.textContent.trim();
     });
     obs.observe(freehandBtn, { childList: true, characterData: true, subtree: true });
+  }
+})();
+
+/* ==========================================================
+   TRIANGLE MULTI-SIDE POPUP (READ & ENTER ALL 3 SIDES ON TAP)
+   ========================================================== */
+(function initTriangleAllSidesPopup(){
+  const popup = document.getElementById("triSidesPopup");
+  const tpTitle = document.getElementById("tpTitle");
+  const tpAreaReadout = document.getElementById("tpAreaReadout");
+  const tpSidesList = document.getElementById("tpSidesList");
+  const tpCloseBtn = document.getElementById("tpCloseBtn");
+  const tpDoneBtn = document.getElementById("tpDoneBtn");
+  const tpApplyAdjustBtn = document.getElementById("tpApplyAdjustBtn");
+  if(!popup || !tpSidesList) return;
+
+  let activePopupTriId = null;
+
+  function findTappedTriangle(p){
+    if(!Array.isArray(triangles) || triangles.length === 0) return null;
+    for(let i = triangles.length - 1; i >= 0; i--){
+      const t = triangles[i];
+      const pts = t.v.map(getVertex).filter(Boolean);
+      if(pts.length === 3 && typeof isPointInsideOrOnPolygon === "function" && isPointInsideOrOnPolygon(p, pts, 3)){
+        return t;
+      }
+    }
+    return null;
+  }
+
+  function refreshPopupAreaSummary(tri){
+    if(!tri || !tpAreaReadout) return;
+    const areas = typeof getTriangleAreas === "function" ? getTriangleAreas(tri) : { heron: null, kahan: null };
+    if(areas.kahan !== null && areas.heron !== null){
+      const m = (areas.kahan / 272.25).toFixed(4);
+      const k = (areas.kahan / 5445).toFixed(4);
+      tpAreaReadout.className = "tpSummary";
+      tpAreaReadout.innerHTML =
+        `<b>Kahan Area:</b> ${areas.kahan.toFixed(2)} sq ft &nbsp;|&nbsp; <b>Heron:</b> ${areas.heron.toFixed(2)} sq ft<br>` +
+        `<span style="color:var(--text-muted)">${m} Marla • ${k} Kanal</span>`;
+    } else {
+      tpAreaReadout.innerHTML = `Enter or verify all 3 side lengths below (<b>${tri.v.join("–")}</b>) to read &amp; enter values.`;
+    }
+  }
+
+  function openTriangleSidesPopup(tri, clickPt){
+    if(!tri) return false;
+    if(typeof closeSketchSideEditor === "function") closeSketchSideEditor();
+    activePopupTriId = tri.id;
+
+    const pairs = [
+      [tri.v[0], tri.v[1]],
+      [tri.v[1], tri.v[2]],
+      [tri.v[2], tri.v[0]]
+    ];
+
+    tpTitle.textContent = `${tri.id} (${tri.v.join("–")}) — All 3 Sides`;
+    tpSidesList.innerHTML = "";
+
+    pairs.forEach(([uA, uB]) => {
+      const s = typeof getSide === "function" ? getSide(uA, uB) : null;
+      if(!s) return;
+      const compVal = s.length !== "" ? s.length : "";
+      const ftVal = (s.feetPart !== "" && s.feetPart !== undefined) ? s.feetPart : "";
+      const inVal = (s.inchPart !== "" && s.inchPart !== undefined) ? s.inchPart : "";
+      const curRead = s.length !== ""
+        ? `${Number(s.length).toFixed(2)} ft (${s.feetPart !== "" ? s.feetPart : 0}' ${s.inchPart !== "" ? Number(s.inchPart).toFixed(1) : "0"}")`
+        : "Not entered yet";
+
+      const block = document.createElement("div");
+      block.className = "tpSideBlock";
+      block.innerHTML = `
+        <div class="tpSideTop">
+          <span>${s.id} (${s.u1}–${s.u2}) <span style="font-size:10.5px;color:var(--text-muted)">[${s.type}]</span></span>
+          <span class="tpCurRead" data-side-read="${s.key}" style="font-size:11px;color:var(--accent-primary)">${curRead}</span>
+        </div>
+        <div class="tpRowSplit">
+          <input type="number" class="tpCompInp" data-side="${s.key}" min="0" step="0.0001" placeholder="Complete ft" value="${compVal}" title="Complete feet">
+          <input type="number" class="tpFtInp" data-side="${s.key}" min="0" step="1" placeholder="ft" value="${ftVal}" style="width:68px" title="Feet">
+          <input type="number" class="tpInInp" data-side="${s.key}" min="0" max="11.999" step="0.01" placeholder="in" value="${inVal}" style="width:68px" title="Inches">
+        </div>
+      `;
+      tpSidesList.appendChild(block);
+    });
+
+    const syncAllPopupRows = (changedKey, srcEl) => {
+      const st = sideMap.get(changedKey);
+      if(!st) return;
+      const cVal = st.length !== "" ? st.length : "";
+      const fVal = st.feetPart !== "" ? st.feetPart : "";
+      const iVal = st.inchPart !== "" ? st.inchPart : "";
+
+      tpSidesList.querySelectorAll(`.tpCompInp[data-side="${changedKey}"]`).forEach(el => {
+        if(el !== srcEl) el.value = cVal;
+      });
+      tpSidesList.querySelectorAll(`.tpFtInp[data-side="${changedKey}"]`).forEach(el => {
+        if(el !== srcEl) el.value = fVal;
+      });
+      tpSidesList.querySelectorAll(`.tpInInp[data-side="${changedKey}"]`).forEach(el => {
+        if(el !== srcEl) el.value = iVal;
+      });
+      const readSpan = tpSidesList.querySelector(`.tpCurRead[data-side-read="${changedKey}"]`);
+      if(readSpan){
+        readSpan.textContent = st.length !== ""
+          ? `${Number(st.length).toFixed(2)} ft (${st.feetPart !== "" ? st.feetPart : 0}' ${st.inchPart !== "" ? Number(st.inchPart).toFixed(1) : "0"}")`
+          : "Not entered yet";
+      }
+      refreshPopupAreaSummary(tri);
+    };
+
+    tpSidesList.querySelectorAll(".tpCompInp").forEach(inp => {
+      inp.addEventListener("input", function(){
+        if(typeof updateSideFromComplete === "function"){
+          updateSideFromComplete(this.dataset.side, this.value, this);
+        }
+        syncAllPopupRows(this.dataset.side, this);
+      });
+    });
+
+    tpSidesList.querySelectorAll(".tpFtInp, .tpInInp").forEach(inp => {
+      inp.addEventListener("input", function(){
+        const row = this.closest(".tpRowSplit");
+        const fEl = row ? row.querySelector(".tpFtInp") : null;
+        const iEl = row ? row.querySelector(".tpInInp") : null;
+        if(typeof updateSideFromFeetInches === "function" && fEl && iEl){
+          updateSideFromFeetInches(this.dataset.side, fEl.value, iEl.value, this);
+        }
+        syncAllPopupRows(this.dataset.side, this);
+      });
+    });
+
+    refreshPopupAreaSummary(tri);
+
+    const wrap = document.getElementById("canvasWrap");
+    const wrapRect = wrap ? wrap.getBoundingClientRect() : { width: 800, height: 600 };
+    const cen = typeof centroidOfTriangle === "function" ? centroidOfTriangle(tri) : (clickPt || { x: canvas.width / 2, y: canvas.height / 2 });
+    const scaleX = wrapRect.width / canvas.width;
+    const scaleY = wrapRect.height / canvas.height;
+
+    let leftPx = cen.x * scaleX - 135;
+    let topPx = cen.y * scaleY + 14;
+    leftPx = Math.max(10, Math.min(wrapRect.width - 310, leftPx));
+    topPx = Math.max(10, Math.min(wrapRect.height - 260, topPx));
+
+    popup.style.left = leftPx + "px";
+    popup.style.top = topPx + "px";
+    popup.classList.add("visible");
+    return true;
+  }
+
+  function closeTriangleSidesPopup(){
+    activePopupTriId = null;
+    popup.classList.remove("visible");
+  }
+
+  window.openTriangleSidesPopupAtPoint = function(p){
+    if(typeof triangulationComplete === "undefined" || !triangulationComplete) return false;
+    const hitTri = findTappedTriangle(p);
+    if(!hitTri) return false;
+    return openTriangleSidesPopup(hitTri, p);
+  };
+
+  // Make #triSidesPopup draggable by hand (touch, stylus, or mouse) via its header or background
+  const tpDragHeader = document.getElementById("tpDragHeader");
+  let isDraggingTriPopup = false;
+  let dragStartClientX = 0;
+  let dragStartClientY = 0;
+  let dragStartLeft = 0;
+  let dragStartTop = 0;
+
+  function beginTriPopupDrag(clientX, clientY){
+    const wrap = document.getElementById("canvasWrap");
+    if(!wrap) return;
+    isDraggingTriPopup = true;
+    dragStartClientX = clientX;
+    dragStartClientY = clientY;
+    dragStartLeft = parseFloat(popup.style.left) || popup.offsetLeft || 10;
+    dragStartTop = parseFloat(popup.style.top) || popup.offsetTop || 10;
+  }
+
+  function moveTriPopupDrag(clientX, clientY){
+    if(!isDraggingTriPopup) return;
+    const wrap = document.getElementById("canvasWrap");
+    if(!wrap) return;
+    const dx = clientX - dragStartClientX;
+    const dy = clientY - dragStartClientY;
+    const maxLeft = Math.max(6, wrap.clientWidth - popup.offsetWidth - 6);
+    const maxTop = Math.max(6, wrap.clientHeight - popup.offsetHeight - 6);
+    const nextLeft = Math.max(6, Math.min(maxLeft, dragStartLeft + dx));
+    const nextTop = Math.max(6, Math.min(maxTop, dragStartTop + dy));
+    popup.style.left = nextLeft + "px";
+    popup.style.top = nextTop + "px";
+  }
+
+  function endTriPopupDrag(){
+    isDraggingTriPopup = false;
+  }
+
+  popup.addEventListener("pointerdown", function(e){
+    // Do not hijack taps inside input fields or buttons
+    if(e.target && e.target.closest("input, button, select, textarea")) return;
+    e.stopPropagation();
+    beginTriPopupDrag(e.clientX, e.clientY);
+    if(popup.setPointerCapture && e.pointerId !== undefined){
+      try{ popup.setPointerCapture(e.pointerId); } catch(_){}
+    }
+  });
+
+  popup.addEventListener("pointermove", function(e){
+    if(!isDraggingTriPopup) return;
+    e.preventDefault();
+    e.stopPropagation();
+    moveTriPopupDrag(e.clientX, e.clientY);
+  });
+
+  popup.addEventListener("pointerup", function(e){
+    if(isDraggingTriPopup){
+      e.stopPropagation();
+      endTriPopupDrag();
+    }
+  });
+  popup.addEventListener("pointercancel", endTriPopupDrag);
+
+  if(tpCloseBtn) tpCloseBtn.addEventListener("click", closeTriangleSidesPopup);
+  if(tpDoneBtn) tpDoneBtn.addEventListener("click", closeTriangleSidesPopup);
+  if(tpApplyAdjustBtn){
+    tpApplyAdjustBtn.addEventListener("click", () => {
+      closeTriangleSidesPopup();
+      if(typeof adjustFieldGeometryToMeasuredSides === "function"){
+        adjustFieldGeometryToMeasuredSides();
+      }
+    });
   }
 })();
 
