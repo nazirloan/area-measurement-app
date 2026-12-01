@@ -11491,6 +11491,505 @@ calcCommonShapes();
   }
 })();
 
+
+
+/* ==========================================================
+   SMALL FT & INCHES POPUP WHEN SELECTING / TAPPING A TRIANGLE SIDE
+   ========================================================== */
+(function initTriangleSideFtInMiniBox(){
+  const mainCanvas = document.getElementById("canvas");
+  const wrap = document.getElementById("canvasWrap");
+  if(!mainCanvas || !wrap) return;
+
+  // Create compact floating box dedicated to Feet & Inches side entry
+  const box = document.createElement("div");
+  box.id = "triSideFtInBox";
+  box.style.cssText = [
+    "position:absolute",
+    "display:none",
+    "z-index:28",
+    "background:var(--bg-card)",
+    "color:var(--text-main)",
+    "border:2px solid var(--accent-primary)",
+    "border-radius:10px",
+    "padding:8px 10px",
+    "box-shadow:0 6px 18px rgba(0,0,0,0.32)",
+    "min-width:196px",
+    "max-width:230px",
+    "touch-action:none",
+    "user-select:none"
+  ].join(";");
+
+  box.innerHTML = `
+    <div id="ftInBoxHead" style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--accent-primary);margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--border-color);cursor:grab;">
+      <span id="ftInBoxTitle">Side • ft &amp; in</span>
+      <button type="button" id="ftInBoxClose" style="background:transparent;color:var(--text-muted);border:0;padding:0 4px;font-size:15px;font-weight:800;line-height:1;min-height:0;margin:0;cursor:pointer;" title="Close">&times;</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <label style="flex:1;display:flex;flex-direction:column;gap:2px;font-size:10.5px;font-weight:700;color:var(--text-muted);">
+        Feet (ft)
+        <input type="number" id="ftInBoxFt" min="0" step="1" placeholder="ft" style="width:100%;padding:5px 6px;font-size:13px;font-weight:700;min-height:0;">
+      </label>
+      <label style="flex:1;display:flex;flex-direction:column;gap:2px;font-size:10.5px;font-weight:700;color:var(--text-muted);">
+        Inches (in)
+        <input type="number" id="ftInBoxIn" min="0" max="11.999" step="0.01" placeholder="in" style="width:100%;padding:5px 6px;font-size:13px;font-weight:700;min-height:0;">
+      </label>
+    </div>
+    <div style="display:flex;gap:5px;margin-top:7px;">
+      <button type="button" id="ftInBoxOk" class="primary" style="flex:1;padding:5px 8px;font-size:11.5px;min-height:0;margin:0;">OK</button>
+      <button type="button" id="ftInBoxClr" class="secondary" style="padding:5px 8px;font-size:11.5px;min-height:0;margin:0;">Clear</button>
+    </div>
+  `;
+  wrap.appendChild(box);
+
+  // Add option toggle checkbox near Section 3 so user can enable/disable this ft+in box on side selection/tap
+  const tableHeaderArea = document.querySelector("#triangleTable")?.closest(".card")?.querySelector("div");
+  if(tableHeaderArea && !document.getElementById("sideTapFtInBoxOpt")){
+    const lbl = document.createElement("label");
+    lbl.style.cssText = "font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:7px;background:var(--bg-subtle);border:1px solid var(--border-color);cursor:pointer;";
+    lbl.innerHTML = `<input type="checkbox" id="sideTapFtInBoxOpt" checked> Side Tap: ft &amp; in Box`;
+    tableHeaderArea.appendChild(lbl);
+  }
+
+  const headEl = document.getElementById("ftInBoxHead");
+  const titleEl = document.getElementById("ftInBoxTitle");
+  const ftInp = document.getElementById("ftInBoxFt");
+  const inInp = document.getElementById("ftInBoxIn");
+  const closeBtn = document.getElementById("ftInBoxClose");
+  const okBtn = document.getElementById("ftInBoxOk");
+  const clrBtn = document.getElementById("ftInBoxClr");
+
+  let currentKey = null;
+
+  function hideFtInBox(){
+    currentKey = null;
+    box.style.display = "none";
+  }
+
+  function isSideEntryLocked(){
+    const lockBtn = document.getElementById("toggleSideLockTableBtn");
+    if(lockBtn && lockBtn.dataset.locked === "1") return true;
+    const anyComp = document.querySelector("#triangleTable input.compInput");
+    return Boolean(anyComp && anyComp.disabled);
+  }
+
+  function showFtInBoxForSide(side, anchorWorldPt){
+    if(!side || isSideEntryLocked()) return;
+    const optChk = document.getElementById("sideTapFtInBoxOpt");
+    if(optChk && !optChk.checked) return;
+
+    currentKey = side.key;
+    titleEl.textContent = `${side.id} (${side.u1}–${side.u2}) • ft & in`;
+    ftInp.value = (side.feetPart !== "" && side.feetPart !== undefined) ? side.feetPart : "";
+    inInp.value = (side.inchPart !== "" && side.inchPart !== undefined) ? side.inchPart : "";
+
+    // Close larger editors if open so this small ft+in box stays clean and focused
+    if(typeof closeSketchSideEditor === "function") closeSketchSideEditor();
+    const triPop = document.getElementById("triSidesPopup");
+    if(triPop) triPop.classList.remove("visible");
+
+    const wrapRect = wrap.getBoundingClientRect();
+    const v1 = typeof getVertex === "function" ? getVertex(side.u1) : null;
+    const v2 = typeof getVertex === "function" ? getVertex(side.u2) : null;
+    let wx = anchorWorldPt ? anchorWorldPt.x : (v1 && v2 ? (v1.x + v2.x) / 2 : mainCanvas.width / 2);
+    let wy = anchorWorldPt ? anchorWorldPt.y : (v1 && v2 ? (v1.y + v2.y) / 2 : mainCanvas.height / 2);
+
+    const sx = (wx * wrapRect.width) / mainCanvas.width;
+    const sy = (wy * wrapRect.height) / mainCanvas.height;
+
+    const leftPx = Math.max(8, Math.min(wrapRect.width - 210, sx - 95));
+    const topPx = Math.max(8, Math.min(wrapRect.height - 135, sy + 12));
+
+    box.style.left = leftPx + "px";
+    box.style.top = topPx + "px";
+    box.style.display = "block";
+    setTimeout(() => ftInp.focus(), 25);
+  }
+
+  function syncFromBoxInputs(){
+    if(!currentKey || typeof updateSideFromFeetInches !== "function") return;
+    updateSideFromFeetInches(currentKey, ftInp.value, inInp.value, null);
+  }
+
+  ftInp.addEventListener("input", syncFromBoxInputs);
+  inInp.addEventListener("input", syncFromBoxInputs);
+
+  [ftInp, inInp].forEach(inp => {
+    inp.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){
+        e.preventDefault();
+        hideFtInBox();
+      }
+    });
+  });
+
+  clrBtn.addEventListener("click", function(){
+    ftInp.value = "";
+    inInp.value = "";
+    syncFromBoxInputs();
+  });
+
+  okBtn.addEventListener("click", hideFtInBox);
+  closeBtn.addEventListener("click", hideFtInBox);
+
+  // Make small ft & in box draggable by hand
+  let draggingBox = false;
+  let dStartX = 0, dStartY = 0, dStartL = 0, dStartT = 0;
+  headEl.addEventListener("pointerdown", function(e){
+    e.stopPropagation();
+    draggingBox = true;
+    dStartX = e.clientX;
+    dStartY = e.clientY;
+    dStartL = parseFloat(box.style.left) || box.offsetLeft || 8;
+    dStartT = parseFloat(box.style.top) || box.offsetTop || 8;
+    if(headEl.setPointerCapture && e.pointerId !== undefined){
+      try{ headEl.setPointerCapture(e.pointerId); } catch(_){}
+    }
+  });
+  headEl.addEventListener("pointermove", function(e){
+    if(!draggingBox) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const maxL = Math.max(6, wrap.clientWidth - box.offsetWidth - 6);
+    const maxT = Math.max(6, wrap.clientHeight - box.offsetHeight - 6);
+    box.style.left = Math.max(6, Math.min(maxL, dStartL + (e.clientX - dStartX))) + "px";
+    box.style.top = Math.max(6, Math.min(maxT, dStartT + (e.clientY - dStartY))) + "px";
+  });
+  const stopBoxDrag = () => { draggingBox = false; };
+  headEl.addEventListener("pointerup", stopBoxDrag);
+  headEl.addEventListener("pointercancel", stopBoxDrag);
+
+  // Intercept canvas pointerdown when tapping a triangle side so the small ft & in box opens
+  mainCanvas.addEventListener("pointerdown", function(e){
+    const optChk = document.getElementById("sideTapFtInBoxOpt");
+    if(optChk && !optChk.checked) return;
+    if(isSideEntryLocked()) return;
+    if(typeof panSketchMode !== "undefined" && panSketchMode) return;
+    if(typeof movePolygonMode !== "undefined" && movePolygonMode) return;
+    if(typeof drawingField !== "undefined" && drawingField) return;
+    if(typeof fieldFinished === "undefined" || !fieldFinished) return;
+    if(typeof triangles === "undefined" || triangles.length === 0) return;
+
+    if(typeof getCanvasPoint !== "function" || typeof findNearestSideAtPoint !== "function") return;
+    const p = getCanvasPoint(e);
+    const vNear = typeof findNearestVertex === "function" ? findNearestVertex(p, 20) : null;
+    if(vNear) return; // Allow vertex selection when tapping directly on a corner/vertex
+
+    const hitSide = findNearestSideAtPoint(p, 22);
+    if(hitSide){
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      showFtInBoxForSide(hitSide, p);
+    }
+  }, true);
+
+  // Also show the small ft & in box when focusing/selecting any side input row in the Triangle Measurement Table
+  const tblBody = document.querySelector("#triangleTable tbody");
+  if(tblBody){
+    tblBody.addEventListener("focusin", function(e){
+      const optChk = document.getElementById("sideTapFtInBoxOpt");
+      if(optChk && !optChk.checked) return;
+      if(isSideEntryLocked()) return;
+      const inp = e.target.closest("input[data-side]");
+      if(!inp || typeof sideMap === "undefined") return;
+      const s = sideMap.get(inp.dataset.side);
+      if(!s) return;
+      // Show compact ft & in box anchored near top-left of canvasWrap for table selection
+      const v1 = typeof getVertex === "function" ? getVertex(s.u1) : null;
+      const v2 = typeof getVertex === "function" ? getVertex(s.u2) : null;
+      const anchor = (v1 && v2) ? { x: (v1.x + v2.x) / 2, y: (v1.y + v2.y) / 2 } : null;
+      showFtInBoxForSide(s, anchor);
+    });
+  }
+
+  if(typeof resetCurrentWorkspace === "function"){
+    const origReset = resetCurrentWorkspace;
+    window.resetCurrentWorkspace = function(){
+      origReset.apply(this, arguments);
+      hideFtInBox();
+    };
+  }
+})();
+
+
+
+/* ==========================================================
+   FIX FOR TRIANGULAR (OR COLLINEAR-EDGE) MAIN BOUNDARIES
+   SUBDIVIDED INTO 2+ TRIANGLES:
+   1. Keep boundary-snapped vertices (A1, A2...) strictly collinear
+      along their parent boundary edge (P_i -> P_{i+1}) so no extra
+      bent boundary line appears after Submit Sides & Adjust Shape.
+   2. Reconstruct the outer polygon proportionally to match all
+      sub-triangle side lengths cleanly.
+   ========================================================== */
+(function initCollinearBoundarySubdivisionFix(){
+  if(typeof adjustFieldGeometryToMeasuredSides !== "function") return;
+
+  const origAdjust = adjustFieldGeometryToMeasuredSides;
+
+  window.adjustFieldGeometryToMeasuredSides = function(){
+    origAdjust.apply(this, arguments);
+    if(!shapeAdjusted) return;
+
+    const pVerts = getBoundaryVertices();
+    const aVerts = getAuxVertices();
+    if(pVerts.length < 3 || aVerts.length === 0) return;
+
+    // Group boundary-snapped auxiliary vertices (A1, A2...) by their parent boundary edge
+    const edgeGroups = new Map();
+    for(let i = 0; i < pVerts.length; i++){
+      const vStart = pVerts[i];
+      const vEnd = pVerts[(i + 1) % pVerts.length];
+      const dx = vEnd.sketchX - vStart.sketchX;
+      const dy = vEnd.sketchY - vStart.sketchY;
+      const segLen = Math.hypot(dx, dy) || 1;
+
+      const onEdge = aVerts.filter(av => {
+        if(av.onBoundaryEdge === i) return true;
+        const d = distToSegment(
+          { x: av.sketchX, y: av.sketchY },
+          { x: vStart.sketchX, y: vStart.sketchY },
+          { x: vEnd.sketchX, y: vEnd.sketchY }
+        );
+        const t = ((av.sketchX - vStart.sketchX) * dx + (av.sketchY - vStart.sketchY) * dy) / (segLen * segLen);
+        return d <= 4 && t > 0.005 && t < 0.995;
+      }).map(av => {
+        const t = Number.isFinite(av.edgeT)
+          ? av.edgeT
+          : (((av.sketchX - vStart.sketchX) * dx + (av.sketchY - vStart.sketchY) * dy) / (segLen * segLen));
+        return { v: av, t };
+      }).sort((m, n) => m.t - n.t);
+
+      if(onEdge.length > 0){
+        edgeGroups.set(i, { vStart, vEnd, items: onEdge });
+      }
+    }
+
+    if(edgeGroups.size === 0) return;
+
+    // 1. If the main boundary is a triangle (3 P-points) divided into 2+ triangles using
+    //    boundary-snapped points (A1, A2...), solve the true outer triangle P1-P2-P3
+    //    from the full outer side sums (e.g. P1->A1 + A1->P2) and place each A-point
+    //    strictly collinearly along P_i -> P_{i+1} by exact measured sub-segment ratio!
+    if(pVerts.length === 3){
+      const edgeFullLengths = [0, 1, 2].map(i => {
+        const vStart = pVerts[i];
+        const vEnd = pVerts[(i + 1) % 3];
+        const grp = edgeGroups.get(i);
+        if(!grp){
+          const s = getSide(vStart.uid, vEnd.uid);
+          return parseLength(s ? s.length : "") || Math.hypot(vEnd.adjustedX - vStart.adjustedX, vEnd.adjustedY - vStart.adjustedY);
+        }
+        const chain = [vStart, ...grp.items.map(x => x.v), vEnd];
+        let sum = 0;
+        for(let k = 0; k < chain.length - 1; k++){
+          const segSide = getSide(chain[k].uid, chain[k + 1].uid);
+          const segLen = parseLength(segSide ? segSide.length : "") ||
+            Math.hypot(chain[k + 1].adjustedX - chain[k].adjustedX, chain[k + 1].adjustedY - chain[k].adjustedY);
+          sum += segLen;
+        }
+        return sum;
+      });
+
+      const [L01, L12, L20] = edgeFullLengths;
+      if(L01 > 0 && L12 > 0 && L20 > 0 && L01 + L12 > L20 && L01 + L20 > L12 && L12 + L20 > L01){
+        const P1 = pVerts[0], P2 = pVerts[1], P3 = pVerts[2];
+        const baseAng = Math.atan2(P2.sketchY - P1.sketchY, P2.sketchX - P1.sketchX);
+        P1.adjustedX = 0;
+        P1.adjustedY = 0;
+        P2.adjustedX = L01 * Math.cos(baseAng);
+        P2.adjustedY = L01 * Math.sin(baseAng);
+
+        const cands = circleIntersections(P1.adjustedX, P1.adjustedY, L20, P2.adjustedX, P2.adjustedY, L12);
+        if(cands){
+          const skSign = Math.sign(cross(
+            { x: P1.sketchX, y: P1.sketchY },
+            { x: P2.sketchX, y: P2.sketchY },
+            { x: P3.sketchX, y: P3.sketchY }
+          ));
+          const c0Sign = Math.sign(cross(
+            { x: P1.adjustedX, y: P1.adjustedY },
+            { x: P2.adjustedX, y: P2.adjustedY },
+            cands[0]
+          ));
+          const chosenP3 = (c0Sign === skSign) ? cands[0] : cands[1];
+          P3.adjustedX = chosenP3.x;
+          P3.adjustedY = chosenP3.y;
+        }
+      }
+    }
+
+    // 2. For EVERY boundary edge containing snapped A-vertices, enforce exact collinearity
+    //    along P_i -> P_{i+1} so the main boundary edge remains a single straight line
+    //    (eliminating the extra bent/overlapping line between P_i->P_{i+1} and P_i->A1->P_{i+1}).
+    edgeGroups.forEach(({ vStart, vEnd, items }) => {
+      const chain = [vStart, ...items.map(x => x.v), vEnd];
+      const segLens = [];
+      let totalMeasured = 0;
+      for(let k = 0; k < chain.length - 1; k++){
+        const s = getSide(chain[k].uid, chain[k + 1].uid);
+        const len = parseLength(s ? s.length : "") ||
+          Math.hypot(chain[k + 1].adjustedX - chain[k].adjustedX, chain[k + 1].adjustedY - chain[k].adjustedY) || 1;
+        segLens.push(len);
+        totalMeasured += len;
+      }
+
+      let cum = 0;
+      for(let k = 0; k < items.length; k++){
+        cum += segLens[k];
+        const ratio = totalMeasured > 0 ? (cum / totalMeasured) : items[k].t;
+        const av = items[k].v;
+        av.adjustedX = vStart.adjustedX + ratio * (vEnd.adjustedX - vStart.adjustedX);
+        av.adjustedY = vStart.adjustedY + ratio * (vEnd.adjustedY - vStart.adjustedY);
+      }
+    });
+
+    // Re-fit adjusted coordinates cleanly to the canvas
+    applyAdjustedViewport(zoomedTriangleId);
+    if(typeof saveOrUpdateCurrentSlot === "function") saveOrUpdateCurrentSlot(true);
+  };
+})();
+
+
+/* ==========================================================
+   FIX FOR TRIANGULAR (OR COLLINEAR-EDGE) MAIN BOUNDARIES
+   SUBDIVIDED INTO 2+ TRIANGLES:
+   1. When shapeAdjusted is true and a boundary edge P_i -> P_{i+1}
+      has snapped vertices A1, A2..., draw the outer boundary along
+      the full vertex chain (P1 -> A1 -> P2 -> P3) instead of a
+      shortcut chord P1 -> P2 that cuts across sub-triangles.
+   2. Keep boundary-snapped vertices (A1, A2...) strictly on their
+      parent boundary line segment P_i -> P_{i+1} at exact measured
+      length ratios.
+   ========================================================== */
+(function initCollinearBoundarySubdivisionFix(){
+  if(typeof adjustFieldGeometryToMeasuredSides !== "function" || typeof redraw !== "function") return;
+
+  function getOrderedBoundaryChain(){
+    const pVerts = getBoundaryVertices();
+    const aVerts = getAuxVertices();
+    if(pVerts.length < 3 || aVerts.length === 0) return pVerts;
+
+    const chain = [];
+    for(let i = 0; i < pVerts.length; i++){
+      const vStart = pVerts[i];
+      const vEnd = pVerts[(i + 1) % pVerts.length];
+      chain.push(vStart);
+
+      const dx = vEnd.sketchX - vStart.sketchX;
+      const dy = vEnd.sketchY - vStart.sketchY;
+      const segLen = Math.hypot(dx, dy) || 1;
+
+      const onEdge = aVerts.filter(av => {
+        if(av.onBoundaryEdge === i) return true;
+        const d = distToSegment(
+          { x: av.sketchX, y: av.sketchY },
+          { x: vStart.sketchX, y: vStart.sketchY },
+          { x: vEnd.sketchX, y: vEnd.sketchY }
+        );
+        const t = ((av.sketchX - vStart.sketchX) * dx + (av.sketchY - vStart.sketchY) * dy) / (segLen * segLen);
+        return d <= 6 && t > 0.002 && t < 0.998;
+      }).map(av => {
+        const t = Number.isFinite(av.edgeT)
+          ? av.edgeT
+          : (((av.sketchX - vStart.sketchX) * dx + (av.sketchY - vStart.sketchY) * dy) / (segLen * segLen));
+        return { v: av, t };
+      }).sort((m, n) => m.t - n.t);
+
+      onEdge.forEach(item => {
+        if(!chain.some(existing => existing.uid === item.v.uid)){
+          chain.push(item.v);
+        }
+      });
+    }
+    return chain;
+  }
+
+  function enforceCollinearAdjustedEdges(){
+    const pVerts = getBoundaryVertices();
+    const aVerts = getAuxVertices();
+    if(pVerts.length < 3 || aVerts.length === 0) return;
+
+    for(let i = 0; i < pVerts.length; i++){
+      const vStart = pVerts[i];
+      const vEnd = pVerts[(i + 1) % pVerts.length];
+      if(!Number.isFinite(vStart.adjustedX) || !Number.isFinite(vEnd.adjustedX)) continue;
+
+      const dx = vEnd.sketchX - vStart.sketchX;
+      const dy = vEnd.sketchY - vStart.sketchY;
+      const segLen = Math.hypot(dx, dy) || 1;
+
+      const onEdge = aVerts.filter(av => {
+        if(av.onBoundaryEdge === i) return true;
+        const d = distToSegment(
+          { x: av.sketchX, y: av.sketchY },
+          { x: vStart.sketchX, y: vStart.sketchY },
+          { x: vEnd.sketchX, y: vEnd.sketchY }
+        );
+        const t = ((av.sketchX - vStart.sketchX) * dx + (av.sketchY - vStart.sketchY) * dy) / (segLen * segLen);
+        return d <= 6 && t > 0.002 && t < 0.998;
+      }).map(av => {
+        const t = Number.isFinite(av.edgeT)
+          ? av.edgeT
+          : (((av.sketchX - vStart.sketchX) * dx + (av.sketchY - vStart.sketchY) * dy) / (segLen * segLen));
+        return { v: av, t };
+      }).sort((m, n) => m.t - n.t);
+
+      if(onEdge.length === 0) continue;
+
+      const chain = [vStart, ...onEdge.map(x => x.v), vEnd];
+      const segLens = [];
+      let totalLen = 0;
+      for(let k = 0; k < chain.length - 1; k++){
+        const s = getSide(chain[k].uid, chain[k + 1].uid);
+        const len = parseLength(s ? s.length : "") ||
+          Math.hypot(chain[k + 1].adjustedX - chain[k].adjustedX, chain[k + 1].adjustedY - chain[k].adjustedY) || 1;
+        segLens.push(len);
+        totalLen += len;
+      }
+
+      let cum = 0;
+      for(let k = 0; k < onEdge.length; k++){
+        cum += segLens[k];
+        const ratio = totalLen > 0 ? (cum / totalLen) : onEdge[k].t;
+        const av = onEdge[k].v;
+        av.adjustedX = vStart.adjustedX + ratio * (vEnd.adjustedX - vStart.adjustedX);
+        av.adjustedY = vStart.adjustedY + ratio * (vEnd.adjustedY - vStart.adjustedY);
+      }
+    }
+  }
+
+  const origAdjust = adjustFieldGeometryToMeasuredSides;
+  window.adjustFieldGeometryToMeasuredSides = function(){
+    origAdjust.apply(this, arguments);
+    if(!shapeAdjusted) return;
+    enforceCollinearAdjustedEdges();
+    applyAdjustedViewport(zoomedTriangleId);
+    if(typeof saveOrUpdateCurrentSlot === "function") saveOrUpdateCurrentSlot(true);
+  };
+
+  const origDrawPolygon = window.drawPolygon;
+  window.drawPolygon = function(pointsArray, fill = false){
+    const pVerts = getBoundaryVertices();
+    const isMainBoundary = (pointsArray === pVerts);
+    if(isMainBoundary && shapeAdjusted && getAuxVertices().length > 0){
+      const chain = getOrderedBoundaryChain();
+      if(chain.length >= 2){
+        ctx.beginPath();
+        ctx.moveTo(chain[0].x, chain[0].y);
+        for(let i = 1; i < chain.length; i++){
+          ctx.lineTo(chain[i].x, chain[i].y);
+        }
+        if(fieldFinished) ctx.closePath();
+        if(fill) ctx.fill();
+        ctx.stroke();
+        return;
+      }
+    }
+    return origDrawPolygon.call(this, pointsArray, fill);
+  };
+})();
+
 </script>
 </body>
 </html>
