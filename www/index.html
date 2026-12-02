@@ -1892,6 +1892,8 @@ body.large-field-mode input, body.large-field-mode select{
   <div class="controls" id="shapeCalcTabsBar" style="margin-bottom:10px;gap:5px">
     <button class="scTabBtn primary smallBtn" data-sc="scTriangle" type="button">Triangle</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scQuadDiag" type="button">Irregular quadrilateral — 4 sides + diagonal</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadFourSides" type="button">Irregular quadrilateral — 4 sides only (Max / Brahmagupta)</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadOneAngle" type="button">Quadrilateral — 4 sides + 1 angle</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scQuadAngles" type="button">quadrilateral — 4 sides + 4 angles</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scRectangle" type="button">Rectangle</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scSquare" type="button">Square</button>
@@ -1961,6 +1963,72 @@ body.large-field-mode input, body.large-field-mode select{
       </div>
     </div>
     <div class="status" id="qdBreakdown" style="margin-top:8px">&Delta;ABC: — | &Delta;ACD: —</div>
+  </div>
+
+  <!-- 2B. IRREGULAR QUADRILATERAL — 4 SIDES ONLY (BRAHMAGUPTA MAX AREA) -->
+  <div id="scQuadFourSides" class="scPane" style="display:none">
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Irregular Quadrilateral — 4 Sides Only (Brahmagupta's Maximum Area)</h3>
+    <p class="note" style="margin-top:0">
+      With only four sides <b>AB (a), BC (b), CD (c), DA (d)</b> known, a general quadrilateral is flexible. Brahmagupta's formula gives the <b>maximum possible area</b> (attained when inscribed in a circle):
+      <b>Area<sub>max</sub> = &radic;((s &minus; a)(s &minus; b)(s &minus; c)(s &minus; d))</b>, where <b>s = (a + b + c + d) &divide; 2</b>.
+    </p>
+    <div class="calcGrid">
+      <div class="fieldGroup"><label for="q4sA">Side AB (a, ft)</label><input type="number" id="q4sA" min="0" step="0.01" placeholder="e.g. 100"></div>
+      <div class="fieldGroup"><label for="q4sB">Side BC (b, ft)</label><input type="number" id="q4sB" min="0" step="0.01" placeholder="e.g. 120"></div>
+      <div class="fieldGroup"><label for="q4sC">Side CD (c, ft)</label><input type="number" id="q4sC" min="0" step="0.01" placeholder="e.g. 90"></div>
+      <div class="fieldGroup"><label for="q4sD">Side DA (d, ft)</label><input type="number" id="q4sD" min="0" step="0.01" placeholder="e.g. 110"></div>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <button id="q4sCalcBtn" class="primary smallBtn" type="button">Calculate Max Area &amp; Sketch</button>
+      <button id="q4sClearBtn" class="secondary smallBtn" type="button">Reset Default</button>
+    </div>
+    <div class="status" id="q4sStatus">Default quadrilateral ABCD preview shown below. Enter 4 side lengths (a, b, c, d).</div>
+    <canvas id="quadFourSidesCanvas" style="touch-action:none" width="760" height="320" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
+    <div class="resultRow">
+      <div class="resCard">
+        <div class="title">Maximum Area (Brahmagupta's Formula)</div>
+        <div class="bigVal" id="q4sMaxSqft">0.0000 sq ft</div>
+        <div class="subVal" id="q4sMaxUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+      </div>
+      <div class="resCard kahan">
+        <div class="title">Perimeter &amp; Semi-Perimeter (s)</div>
+        <div class="bigVal" id="q4sSemiVal">s = —</div>
+        <div class="subVal" id="q4sFeasibility">Enter 4 sides to check polygon closure</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2C. QUADRILATERAL — 4 SIDES + 1 INTERIOR ANGLE -->
+  <div id="scQuadOneAngle" class="scPane" style="display:none">
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral — 4 Sides + 1 Interior Angle</h3>
+    <p class="note" style="margin-top:0">
+      Enter sides <b>AB (a), BC (b), CD (c), DA (d)</b> and one interior angle (default <b>&ang;B</b> between AB and BC). Diagonal <b>AC</b> splits the plot into <b>&Delta;ABC</b> (SAS: &frac12;ab&middot;sin B) and <b>&Delta;ACD</b> (Heron with AC, c, d).
+    </p>
+    <div class="calcGrid">
+      <div class="fieldGroup"><label for="q1aA">Side AB (a, ft)</label><input type="number" id="q1aA" min="0" step="0.01" placeholder="e.g. 100"></div>
+      <div class="fieldGroup"><label for="q1aB">Side BC (b, ft)</label><input type="number" id="q1aB" min="0" step="0.01" placeholder="e.g. 85"></div>
+      <div class="fieldGroup"><label for="q1aC">Side CD (c, ft)</label><input type="number" id="q1aC" min="0" step="0.01" placeholder="e.g. 110"></div>
+      <div class="fieldGroup"><label for="q1aD">Side DA (d, ft)</label><input type="number" id="q1aD" min="0" step="0.01" placeholder="e.g. 90"></div>
+      <div class="fieldGroup"><label for="q1aAng">Interior Angle &ang;B at Corner B (&deg;)</label><input type="number" id="q1aAng" min="0.01" max="179.99" step="0.01" placeholder="e.g. 80"></div>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <button id="q1aCalcBtn" class="primary smallBtn" type="button">Calculate &amp; Adjust Sketch</button>
+      <button id="q1aClearBtn" class="secondary smallBtn" type="button">Reset Default</button>
+    </div>
+    <div class="status" id="q1aStatus">Default quadrilateral ABCD preview shown below. Enter 4 sides and angle &ang;B.</div>
+    <canvas id="quadOneAngleCanvas" style="touch-action:none" width="760" height="320" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
+    <div class="resultRow">
+      <div class="resCard">
+        <div class="title">Total Quadrilateral Area</div>
+        <div class="bigVal" id="q1aArea">0.0000 sq ft</div>
+        <div class="subVal" id="q1aUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+      </div>
+      <div class="resCard kahan">
+        <div class="title">Sub-Triangle &amp; Diagonal AC</div>
+        <div class="bigVal" id="q1aDiag">AC = —</div>
+        <div class="subVal" id="q1aBreakdown">&Delta;ABC: — | &Delta;ACD: —</div>
+      </div>
+    </div>
   </div>
 
   <!-- 3. QUADRILATERAL — 4 SIDES + 4 ANGLES -->
@@ -2147,21 +2215,25 @@ body.large-field-mode input, body.large-field-mode select{
 
   <!-- 2. IRREGULAR QUADRILATERALS -->
   <div class="formulaBox" data-cat="f-irreg-quad">
-    <h3>4. Irregular Quadrilateral (General Four-Sided Plot)</h3>
+    <h3>4. Irregular Quadrilateral — 4 Sides Only (Brahmagupta Maximum Area) &amp; 4 Sides + 1 Angle</h3>
     <div class="formulaDef">
-      <b>Definition:</b> A four-sided polygon with unequal sides <i>a, b, c, d</i> and no mandatory parallel sides or right angles. Unlike a triangle, four side lengths alone do not fix its shape; one diagonal or two opposite angles are required.
+      <b>Definition:</b> A four-sided polygon with side lengths <i>a, b, c, d</i>. Because a flexible four-sided frame can change shape without changing side lengths, four sides alone determine a <b>maximum possible area</b> (when cyclic), while adding one interior angle (such as <b>&ang;B</b>) fixes diagonal <b>AC</b> and splits the quadrilateral into two triangles.
     </div>
     <div class="formulaApp">
-      <b>Applications:</b> The most common shape of rural agricultural fields and residential plots in J&amp;K revenue records. Measured either by running one diagonal tie-line <i>p</i> across opposite corners or by recording opposite corner angles with a compass/theodolite.
+      <b>Applications:</b> Used in preliminary land estimates when only four boundary lengths are recorded (Brahmagupta maximum area) or when four sides plus one corner angle are measured on site.
     </div>
     <div class="mathBlock">
-      <b>Method A — Diagonal Split (Diagonal p):</b><br>
+      <b>Four Sides Only — Maximum Area (Brahmagupta's Formula):</b><br>
+      s = <span class="frac"><span>a + b + c + d</span><span>2</span></span><br>
+      Area<sub>max</sub> = &radic;<span class="sqrt">(s &minus; a)(s &minus; b)(s &minus; c)(s &minus; d)</span><br><br>
+      <b>Four Sides + One Angle (&ang;B between a and b, Diagonal AC):</b><br>
+      AC = &radic;<span class="sqrt">a<sup>2</sup> + b<sup>2</sup> &minus; 2ab&middot;cos(&ang;B)</span>, &nbsp;
+      Area = <span class="frac"><span>1</span><span>2</span></span> a&middot;b&middot;sin(&ang;B) + Area<sub>Heron</sub>(AC, c, d)<br><br>
+      <b>Diagonal Split (Diagonal p):</b><br>
       Area = Area(&Delta;<sub>1</sub>: a, b, p) + Area(&Delta;<sub>2</sub>: c, d, p)<br><br>
-      <b>Method B — Bretschneider's Formula (Opposite Angles &alpha;, &gamma;):</b><br>
-      s = <span class="frac"><span>a + b + c + d</span><span>2</span></span>, &nbsp; &theta; = <span class="frac"><span>&alpha; + &gamma;</span><span>2</span></span><br>
-      Area = &radic;<span class="sqrt">(s &minus; a)(s &minus; b)(s &minus; c)(s &minus; d) &minus; a&middot;b&middot;c&middot;d &middot; cos<sup>2</sup>(&theta;)</span><br><br>
-      <b>Method C — Two Diagonals (d<sub>1</sub>, d<sub>2</sub>) &amp; Intersecting Angle (&phi;):</b><br>
-      Area = <span class="frac"><span>1</span><span>2</span></span> d<sub>1</sub> &middot; d<sub>2</sub> &middot; sin(&phi;)
+      <b>Bretschneider's Formula (Opposite Angles &alpha;, &gamma;):</b><br>
+      &theta; = <span class="frac"><span>&alpha; + &gamma;</span><span>2</span></span>, &nbsp;
+      Area = &radic;<span class="sqrt">(s &minus; a)(s &minus; b)(s &minus; c)(s &minus; d) &minus; a&middot;b&middot;c&middot;d &middot; cos<sup>2</sup>(&theta;)</span>
     </div>
   </div>
 
@@ -2310,8 +2382,12 @@ body.large-field-mode input, body.large-field-mode select{
       Toggle <b>Lite Mode</b> in the header for a focused boundary-and-triangulation workflow with side values entered on the sketch. Use <b>New Field (+ Save Current)</b> to save multiple plots offline, and use <b>Section 5</b> to export <b>PDF</b>, <b>JPG</b>, <b>CSV</b>, or <b>XLS</b>.
     </div>
     <div class="step">
-      <b>Step 6 — Shape Area Calc, Formulas &amp; Basic Calc:</b><br>
-      Use <b>2. Shape Area Calc</b> for single-shape calculators with proportional sketches, <b>3. Shape Formulas</b> for definitions and formulas, and <b>5. Basic Calc</b> for quick arithmetic.
+      <b>Step 6 — Shape Area Calc (Including 4-Side Brahmagupta &amp; 4-Side + 1-Angle):</b><br>
+      Use <b>2. Shape Area Calc</b> for standalone shapes with live sketches: <b>Irregular quadrilateral — 4 sides only (Max / Brahmagupta)</b> computes the maximum area <b>&radic;((s&minus;a)(s&minus;b)(s&minus;c)(s&minus;d))</b> where <b>s = (a+b+c+d)&divide;2</b>, while <b>Quadrilateral — 4 sides + 1 angle</b> splits the plot along diagonal <b>AC</b> using angle <b>&ang;B</b> and side lengths.
+    </div>
+    <div class="step">
+      <b>Step 7 — Formulas Reference, Plan Reader &amp; Basic Calc:</b><br>
+      Use <b>3. Shape Formulas</b> to review definitions, surveying applications, and side/angle/Brahmagupta/Bretschneider formulas, <b>5. Basic Calc</b> for quick arithmetic, and <b>6. Sketch &amp; Photo/Plan Reader</b> to import sketches or notes.
     </div>
   </div>
   
@@ -5777,13 +5853,15 @@ function renderShapeSketch(canvasEl, opts){
 
 /* --- Shape Tab Switching --- */
 const scPaneIds = [
-  "scTriangle", "scQuadDiag", "scQuadAngles", "scRectangle", "scSquare",
+  "scTriangle", "scQuadDiag", "scQuadFourSides", "scQuadOneAngle", "scQuadAngles", "scRectangle", "scSquare",
   "scParallelogram", "scRhombus", "scTrapezium", "scRegularPoly", "scCoordPoly"
 ];
 
 function redrawActiveShapeTab(activeId){
   if(activeId === "scTriangle") calculateStandaloneTriangle();
   else if(activeId === "scQuadDiag") calculateQuadWithDiagonal();
+  else if(activeId === "scQuadFourSides") calculateQuadFourSidesMax();
+  else if(activeId === "scQuadOneAngle") calculateQuadOneAngle();
   else if(activeId === "scQuadAngles") calculateQuadAllAngles();
   else calcCommonShapes();
 }
@@ -11988,6 +12066,500 @@ calcCommonShapes();
     }
     return origDrawPolygon.call(this, pointsArray, fill);
   };
+})();
+
+
+
+/* --- 2B. IRREGULAR QUADRILATERAL — 4 SIDES ONLY (BRAHMAGUPTA MAX AREA) --- */
+const q4sA = document.getElementById("q4sA");
+const q4sB = document.getElementById("q4sB");
+const q4sC = document.getElementById("q4sC");
+const q4sD = document.getElementById("q4sD");
+const q4sCalcBtn = document.getElementById("q4sCalcBtn");
+const q4sClearBtn = document.getElementById("q4sClearBtn");
+const q4sStatus = document.getElementById("q4sStatus");
+const q4sMaxSqft = document.getElementById("q4sMaxSqft");
+const q4sMaxUnits = document.getElementById("q4sMaxUnits");
+const q4sSemiVal = document.getElementById("q4sSemiVal");
+const q4sFeasibility = document.getElementById("q4sFeasibility");
+const quadFourSidesCanvas = document.getElementById("quadFourSidesCanvas");
+
+function calculateQuadFourSidesMax(){
+  if(!q4sA || !quadFourSidesCanvas) return;
+  const a = parseLength(q4sA.value);
+  const b = parseLength(q4sB.value);
+  const c = parseLength(q4sC.value);
+  const d = parseLength(q4sD.value);
+
+  if(a === null || b === null || c === null || d === null){
+    q4sStatus.innerHTML = "Default quadrilateral ABCD preview shown below. Enter 4 side lengths (<b>a, b, c, d</b>) to compute maximum area via Brahmagupta's formula.";
+    q4sMaxSqft.textContent = "0.0000 sq ft";
+    q4sMaxUnits.textContent = formatUnitSubline(0);
+    q4sSemiVal.textContent = "s = —";
+    q4sFeasibility.textContent = "Enter 4 sides to check polygon closure";
+    renderShapeSketch(quadFourSidesCanvas, {
+      isDefault: true,
+      points: [{x:0,y:0}, {x:120,y:0}, {x:135,y:-80}, {x:15,y:-90}],
+      cornerLabels: ["A", "B", "C", "D"],
+      sideLabels: [
+        a ? `AB = ${a} ft` : "AB (a)",
+        b ? `BC = ${b} ft` : "BC (b)",
+        c ? `CD = ${c} ft` : "CD (c)",
+        d ? `DA = ${d} ft` : "DA (d)"
+      ]
+    });
+    return;
+  }
+
+  const perim = a + b + c + d;
+  const s = perim / 2;
+  const maxSide = Math.max(a, b, c, d);
+  const canClose = maxSide < (perim - maxSide);
+  const prod = (s - a) * (s - b) * (s - c) * (s - d);
+
+  if(!canClose || prod <= 0){
+    q4sStatus.innerHTML = `<span class="bad">Cannot close quadrilateral:</span> Each side must be shorter than the sum of the other three sides.`;
+    q4sMaxSqft.textContent = "Invalid";
+    q4sSemiVal.textContent = `s = ${s.toFixed(2)} ft`;
+    q4sFeasibility.textContent = "Sides do not form a closed 4-sided figure";
+    return;
+  }
+
+  const maxArea = Math.sqrt(prod);
+  q4sStatus.innerHTML = `<span class="good">Maximum Area Calculated</span> using Brahmagupta's formula (<b>s = ${s.toFixed(2)} ft</b>).`;
+  q4sMaxSqft.textContent = `${maxArea.toFixed(4)} sq ft`;
+  q4sMaxUnits.textContent = formatUnitSubline(maxArea);
+  q4sSemiVal.textContent = `s = ${s.toFixed(2)} ft`;
+  q4sFeasibility.textContent = `Perimeter = ${perim.toFixed(2)} ft • Attained in cyclic (inscribed) state`;
+
+  // Sketch a well-proportioned convex cyclic-like quad for visual display
+  const ptA = { x: 0, y: 0 };
+  const ptB = { x: a, y: 0 };
+  const angB = 82 * Math.PI / 180;
+  const ptC = { x: a + b * Math.cos(Math.PI - angB), y: -b * Math.sin(Math.PI - angB) };
+  const angA = 88 * Math.PI / 180;
+  const ptD = { x: d * Math.cos(angA), y: -d * Math.sin(angA) };
+
+  renderShapeSketch(quadFourSidesCanvas, {
+    isDefault: false,
+    points: [ptA, ptB, ptC, ptD],
+    cornerLabels: ["A", "B", "C", "D"],
+    sideLabels: [`AB = ${a} ft`, `BC = ${b} ft`, `CD = ${c} ft`, `DA = ${d} ft`]
+  });
+}
+
+/* --- 2C. QUADRILATERAL — 4 SIDES + 1 INTERIOR ANGLE --- */
+const q1aA = document.getElementById("q1aA");
+const q1aB = document.getElementById("q1aB");
+const q1aC = document.getElementById("q1aC");
+const q1aD = document.getElementById("q1aD");
+const q1aAng = document.getElementById("q1aAng");
+const q1aCalcBtn = document.getElementById("q1aCalcBtn");
+const q1aClearBtn = document.getElementById("q1aClearBtn");
+const q1aStatus = document.getElementById("q1aStatus");
+const q1aArea = document.getElementById("q1aArea");
+const q1aUnits = document.getElementById("q1aUnits");
+const q1aDiag = document.getElementById("q1aDiag");
+const q1aBreakdown = document.getElementById("q1aBreakdown");
+const quadOneAngleCanvas = document.getElementById("quadOneAngleCanvas");
+
+function calculateQuadOneAngle(){
+  if(!q1aA || !quadOneAngleCanvas) return;
+  const a = parseLength(q1aA.value);
+  const b = parseLength(q1aB.value);
+  const c = parseLength(q1aC.value);
+  const d = parseLength(q1aD.value);
+  const angDeg = parseFloat(q1aAng?.value);
+  const hasAng = Number.isFinite(angDeg) && angDeg > 0 && angDeg < 180;
+
+  if(a === null || b === null || c === null || d === null || !hasAng){
+    q1aStatus.innerHTML = "Default quadrilateral ABCD preview shown below. Enter 4 sides (<b>AB, BC, CD, DA</b>) and interior angle <b>&ang;B</b>.";
+    q1aArea.textContent = "0.0000 sq ft";
+    q1aUnits.textContent = formatUnitSubline(0);
+    q1aDiag.textContent = "AC = —";
+    q1aBreakdown.textContent = "ΔABC: — | ΔACD: —";
+    const defA = {x:0,y:0}, defB = {x:120,y:0}, defC = {x:105,y:-80}, defD = {x:10,y:-90};
+    renderShapeSketch(quadOneAngleCanvas, {
+      isDefault: true,
+      points: [defA, defB, defC, defD],
+      cornerLabels: ["A", "B", "C", "D"],
+      cornerTexts: ["A", hasAng ? `B (${angDeg}°)` : "B", "C", "D"],
+      sideLabels: [
+        a ? `AB = ${a} ft` : "AB (a)",
+        b ? `BC = ${b} ft` : "BC (b)",
+        c ? `CD = ${c} ft` : "CD (c)",
+        d ? `DA = ${d} ft` : "DA (d)"
+      ],
+      extraLines: [{ from: defA, to: defC, label: "AC", color: "#b45309", dash: [6, 4] }]
+    });
+    return;
+  }
+
+  const radB = angDeg * Math.PI / 180;
+  const ptA = { x: 0, y: 0 };
+  const ptB = { x: a, y: 0 };
+  const ptC = { x: a - b * Math.cos(radB), y: -b * Math.sin(radB) };
+  const diagAC = Math.hypot(ptC.x - ptA.x, ptC.y - ptA.y);
+  const areaABC = 0.5 * a * b * Math.sin(radB);
+  const areaACD = heronArea(diagAC, c, d);
+
+  if(areaACD === null){
+    q1aStatus.innerHTML = `<span class="bad">Geometry mismatch:</span> Diagonal AC = ${diagAC.toFixed(2)} ft cannot close &Delta;ACD with CD = ${c} ft and DA = ${d} ft.`;
+    q1aArea.textContent = "Invalid";
+    q1aDiag.textContent = `AC = ${diagAC.toFixed(2)} ft`;
+    return;
+  }
+
+  const angACfromA = Math.atan2(-ptC.y, ptC.x);
+  const cosCAD = Math.min(1, Math.max(-1, (diagAC*diagAC + d*d - c*c) / (2 * diagAC * d)));
+  const angDAtA = Math.acos(cosCAD);
+  const ptD = {
+    x: d * Math.cos(angACfromA + angDAtA),
+    y: -d * Math.sin(angACfromA + angDAtA)
+  };
+
+  const totalArea = areaABC + areaACD;
+  q1aStatus.innerHTML = `<span class="good">Quadrilateral Area Calculated</span> (&ang;B = ${angDeg}&deg;, Diagonal AC = ${diagAC.toFixed(2)} ft).`;
+  q1aArea.textContent = `${totalArea.toFixed(4)} sq ft`;
+  q1aUnits.textContent = formatUnitSubline(totalArea);
+  q1aDiag.textContent = `AC = ${diagAC.toFixed(2)} ft`;
+  q1aBreakdown.innerHTML = `&Delta;ABC: <b>${areaABC.toFixed(2)} sq ft</b> | &Delta;ACD: <b>${areaACD.toFixed(2)} sq ft</b>`;
+
+  renderShapeSketch(quadOneAngleCanvas, {
+    isDefault: false,
+    points: [ptA, ptB, ptC, ptD],
+    cornerLabels: ["A", "B", "C", "D"],
+    cornerTexts: ["A", `B (${angDeg}°)`, "C", "D"],
+    sideLabels: [`AB = ${a} ft`, `BC = ${b} ft`, `CD = ${c} ft`, `DA = ${d} ft`],
+    extraLines: [{ from: ptA, to: ptC, label: `AC = ${diagAC.toFixed(1)} ft`, color: "#b45309", dash: [6, 4] }]
+  });
+}
+
+[q4sA, q4sB, q4sC, q4sD].forEach(el => { if(el) el.addEventListener("input", calculateQuadFourSidesMax); });
+if(q4sCalcBtn) q4sCalcBtn.addEventListener("click", calculateQuadFourSidesMax);
+if(q4sClearBtn) q4sClearBtn.addEventListener("click", () => {
+  [q4sA, q4sB, q4sC, q4sD].forEach(el => { if(el) el.value = ""; });
+  calculateQuadFourSidesMax();
+});
+
+[q1aA, q1aB, q1aC, q1aD, q1aAng].forEach(el => { if(el) el.addEventListener("input", calculateQuadOneAngle); });
+if(q1aCalcBtn) q1aCalcBtn.addEventListener("click", calculateQuadOneAngle);
+if(q1aClearBtn) q1aClearBtn.addEventListener("click", () => {
+  [q1aA, q1aB, q1aC, q1aD, q1aAng].forEach(el => { if(el) el.value = ""; });
+  calculateQuadOneAngle();
+});
+
+calculateQuadFourSidesMax();
+calculateQuadOneAngle();
+
+
+
+/* ==========================================================
+   DRAG INITIAL BOUNDARY POINTS (P1, P2, ...) BEFORE FINISH
+   - Active ONLY while drawingField === true && !fieldFinished
+     && triangles.length === 0 && !triangulationComplete
+   - Automatically disabled as soon as Finish Field is pressed
+     or triangulation starts/completes.
+   ========================================================== */
+(function initInitialBoundaryPointDragging(){
+  const mainCanvas = document.getElementById("canvas");
+  if(!mainCanvas) return;
+
+  let draggingInitVertex = null;
+  let dragOffset = { x: 0, y: 0 };
+
+  function canDragInitialPoints(){
+    return (
+      typeof drawingField !== "undefined" && drawingField === true &&
+      typeof fieldFinished !== "undefined" && fieldFinished === false &&
+      typeof triangles !== "undefined" && triangles.length === 0 &&
+      typeof triangulationComplete !== "undefined" && triangulationComplete === false &&
+      !panSketchMode && !movePolygonMode
+    );
+  }
+
+  function findInitialBoundaryVertexAt(worldPt, tol = 22){
+    if(!Array.isArray(vertices)) return null;
+    let best = null;
+    let bestDist = Infinity;
+    for(const v of vertices){
+      if(v.kind !== "P") continue;
+      const d = Math.hypot(v.x - worldPt.x, v.y - worldPt.y);
+      if(d < bestDist){
+        bestDist = d;
+        best = v;
+      }
+    }
+    return bestDist <= tol ? best : null;
+  }
+
+  // Capture phase on pointerdown so grabbing an existing P1/P2... point drags it instead of placing a new point
+  mainCanvas.addEventListener("pointerdown", function(e){
+    if(!canDragInitialPoints()){
+      draggingInitVertex = null;
+      return;
+    }
+    if(e.pointerType === "touch" && e.isPrimary === false) return;
+
+    const p = getCanvasPoint(e);
+    const hit = findInitialBoundaryVertexAt(p, 22);
+    if(hit){
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      draggingInitVertex = hit;
+      dragOffset.x = hit.x - p.x;
+      dragOffset.y = hit.y - p.y;
+      mainCanvas.style.cursor = "grabbing";
+      if(mainCanvas.setPointerCapture && e.pointerId !== undefined){
+        try{ mainCanvas.setPointerCapture(e.pointerId); } catch(_){}
+      }
+      if(typeof fieldStatus !== "undefined" && fieldStatus){
+        fieldStatus.className = "status adjusted";
+        fieldStatus.textContent = `Adjusting corner ${hit.uid} position — drag to refine polygon shape, or press "Finish Field" when done.`;
+      }
+    }
+  }, true);
+
+  mainCanvas.addEventListener("pointermove", function(e){
+    if(!draggingInitVertex) return;
+    if(!canDragInitialPoints()){
+      draggingInitVertex = null;
+      return;
+    }
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const p = getCanvasPoint(e);
+    const nx = p.x + dragOffset.x;
+    const ny = p.y + dragOffset.y;
+
+    draggingInitVertex.x = nx;
+    draggingInitVertex.y = ny;
+    draggingInitVertex.sketchX = nx;
+    draggingInitVertex.sketchY = ny;
+    draggingInitVertex.adjustedX = nx;
+    draggingInitVertex.adjustedY = ny;
+
+    if(typeof redraw === "function") redraw();
+  }, true);
+
+  function stopInitPointDrag(e){
+    if(!draggingInitVertex) return;
+    const movedUid = draggingInitVertex.uid;
+    draggingInitVertex = null;
+    mainCanvas.style.cursor = panSketchMode ? "grab" : (movePolygonMode ? "grab" : "crosshair");
+    if(typeof updatePointList === "function") updatePointList();
+    if(typeof redraw === "function") redraw();
+    if(typeof fieldStatus !== "undefined" && fieldStatus && canDragInitialPoints()){
+      fieldStatus.className = "status";
+      fieldStatus.textContent = `Updated ${movedUid}. Drag any corner (P1–P${boundaryCount}) to adjust shape, tap to add more corners, or press "Finish Field".`;
+    }
+  }
+
+  mainCanvas.addEventListener("pointerup", stopInitPointDrag, true);
+  mainCanvas.addEventListener("pointercancel", stopInitPointDrag, true);
+  window.addEventListener("pointerup", stopInitPointDrag, true);
+
+  // Also ensure finishBtn immediately terminates any active initial-point drag
+  const finBtn = document.getElementById("finishBtn");
+  if(finBtn){
+    finBtn.addEventListener("click", function(){
+      draggingInitVertex = null;
+    }, true);
+  }
+})();/* ==========================================================
+   DRAG BOUNDARY POINTS (P1, P2, ...) BEFORE TRIANGULATION STARTS
+   - Allows dragging P1, P2... before Finish Field AND after Finish Field
+     as long as triangulation has not started (triangles.length === 0
+     && selectedVertexUids.length === 0 && !triangulationComplete).
+   - If user taps without dragging (< 6px movement) after Finish Field,
+     passes the tap directly to handleTriangleVertexTap so triangulation
+     starts seamlessly on the first tap.
+   - Immediately disabled once triangulation starts.
+   ========================================================== */
+(function initBoundaryPointDraggingBeforeTriangulation(){
+  const mainCanvas = document.getElementById("canvas");
+  if(!mainCanvas) return;
+
+  let candidateVertex = null;
+  let isDragging = false;
+  let downWorldPt = { x: 0, y: 0 };
+  let dragOffset = { x: 0, y: 0 };
+
+  function isTriangulationStarted(){
+    return (
+      (typeof triangles !== "undefined" && Array.isArray(triangles) && triangles.length > 0) ||
+      (typeof selectedVertexUids !== "undefined" && Array.isArray(selectedVertexUids) && selectedVertexUids.length > 0) ||
+      (typeof triangulationComplete !== "undefined" && triangulationComplete === true)
+    );
+  }
+
+  function canDragBoundaryPoints(){
+    if(isTriangulationStarted()) return false;
+    if(typeof panSketchMode !== "undefined" && panSketchMode) return false;
+    if(typeof movePolygonMode !== "undefined" && movePolygonMode) return false;
+    const isDrawing = (typeof drawingField !== "undefined" && drawingField === true);
+    const isFinishedBeforeTri = (typeof fieldFinished !== "undefined" && fieldFinished === true && !shapeAdjusted);
+    return isDrawing || isFinishedBeforeTri;
+  }
+
+  function findBoundaryVertexAt(worldPt, tol = 22){
+    if(!Array.isArray(vertices)) return null;
+    let best = null;
+    let bestDist = Infinity;
+    for(const v of vertices){
+      if(v.kind !== "P") continue;
+      const d = Math.hypot(v.x - worldPt.x, v.y - worldPt.y);
+      if(d < bestDist){
+        bestDist = d;
+        best = v;
+      }
+    }
+    return bestDist <= tol ? best : null;
+  }
+
+  mainCanvas.addEventListener("pointerdown", function(e){
+    candidateVertex = null;
+    isDragging = false;
+
+    if(!canDragBoundaryPoints()) return;
+    if(e.pointerType === "touch" && e.isPrimary === false) return;
+
+    const p = getCanvasPoint(e);
+    const hit = findBoundaryVertexAt(p, 22);
+    if(hit){
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      candidateVertex = hit;
+      downWorldPt = { x: p.x, y: p.y };
+      dragOffset.x = hit.x - p.x;
+      dragOffset.y = hit.y - p.y;
+      if(mainCanvas.setPointerCapture && e.pointerId !== undefined){
+        try{ mainCanvas.setPointerCapture(e.pointerId); } catch(_){}
+      }
+    }
+  }, true);
+
+  mainCanvas.addEventListener("pointermove", function(e){
+    if(!candidateVertex) return;
+    if(!canDragBoundaryPoints()){
+      candidateVertex = null;
+      isDragging = false;
+      return;
+    }
+    const p = getCanvasPoint(e);
+    const movedDist = Math.hypot(p.x - downWorldPt.x, p.y - downWorldPt.y);
+
+    if(!isDragging && movedDist >= 6){
+      isDragging = true;
+      mainCanvas.style.cursor = "grabbing";
+      if(typeof fieldStatus !== "undefined" && fieldStatus){
+        fieldStatus.className = "status adjusted";
+        fieldStatus.textContent = `Dragging corner ${candidateVertex.uid} — adjust polygon shape before starting triangulation.`;
+      }
+    }
+
+    if(!isDragging) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+
+    const nx = p.x + dragOffset.x;
+    const ny = p.y + dragOffset.y;
+
+    candidateVertex.x = nx;
+    candidateVertex.y = ny;
+    candidateVertex.sketchX = nx;
+    candidateVertex.sketchY = ny;
+    candidateVertex.adjustedX = nx;
+    candidateVertex.adjustedY = ny;
+
+    if(typeof syncDivisionLinePointsFromAnchors === "function") syncDivisionLinePointsFromAnchors();
+    if(typeof redraw === "function") redraw();
+  }, true);
+
+  function finishPointerGesture(){
+    if(!candidateVertex) return;
+    const v = candidateVertex;
+    const wasDragging = isDragging;
+    candidateVertex = null;
+    isDragging = false;
+    mainCanvas.style.cursor = (typeof panSketchMode !== "undefined" && panSketchMode) ? "grab" : ((typeof movePolygonMode !== "undefined" && movePolygonMode) ? "grab" : "crosshair");
+
+    if(wasDragging){
+      if(typeof updatePointList === "function") updatePointList();
+      if(typeof redraw === "function") redraw();
+      if(typeof saveOrUpdateCurrentSlot === "function" && Array.isArray(vertices) && vertices.length > 0){
+        saveOrUpdateCurrentSlot(true);
+      }
+      if(typeof fieldStatus !== "undefined" && fieldStatus && canDragBoundaryPoints()){
+        fieldStatus.className = "status";
+        fieldStatus.textContent = `Updated ${v.uid}. Drag any corner (P1–P${boundaryCount}) or tap vertices to begin triangulation.`;
+      }
+    } else if(fieldFinished && !drawingField && !triangulationComplete && typeof handleTriangleVertexTap === "function"){
+      // Treat a quick tap (< 6px drag) after Finish Field as selecting this vertex for triangulation
+      handleTriangleVertexTap({ x: v.x, y: v.y });
+    }
+  }
+
+  mainCanvas.addEventListener("pointerup", finishPointerGesture, true);
+  mainCanvas.addEventListener("pointercancel", finishPointerGesture, true);
+  window.addEventListener("pointerup", finishPointerGesture, true);
+
+  const addTri = document.getElementById("addTriBtn");
+  if(addTri){
+    addTri.addEventListener("click", function(){
+      candidateVertex = null;
+      isDragging = false;
+    }, true);
+  }
+})();
+
+
+
+
+/* ==========================================================
+   BOUNDARY DRAWING INITIALIZATION & RELIABLE TAP PLACEMENT
+   - Enables boundary drawing automatically when starting fresh
+     (vertices.length === 0 && !fieldFinished && !drawingField)
+   - Ensures tapping on canvas places boundary corners P1, P2...
+     reliably unless panning, moving polygon, or dragging a corner.
+   ========================================================== */
+(function ensureBoundaryDrawingReady(){
+  const mainCanvas = document.getElementById("canvas");
+  if(!mainCanvas) return;
+
+  function enableDefaultBoundaryDrawIfFresh(){
+    if(
+      typeof vertices !== "undefined" && Array.isArray(vertices) && vertices.length === 0 &&
+      typeof fieldFinished !== "undefined" && fieldFinished === false &&
+      typeof drawingField !== "undefined" && drawingField === false
+    ){
+      drawingField = true;
+      if(typeof modeLabel !== "undefined" && modeLabel){
+        modeLabel.textContent = "Mode: Draw Field";
+        modeLabel.classList.add("active");
+      }
+      if(typeof fieldStatus !== "undefined" && fieldStatus && fieldStatus.textContent === "Start drawing the field boundary."){
+        fieldStatus.className = "status";
+        fieldStatus.textContent = `Sketch #${typeof currentSketchNum !== "undefined" ? currentSketchNum : 1}: Tap on the sketch to place boundary points P1, P2, P3…`;
+      }
+    }
+  }
+
+  enableDefaultBoundaryDrawIfFresh();
+  window.addEventListener("load", enableDefaultBoundaryDrawIfFresh);
+  setTimeout(enableDefaultBoundaryDrawIfFresh, 120);
+
+  // Also ensure startBtn & runSketchActionBtn reliably turn on drawingField
+  const stBtn = document.getElementById("startBtn");
+  if(stBtn){
+    stBtn.addEventListener("click", function(){
+      if(typeof resetCurrentWorkspace === "function"){
+        resetCurrentWorkspace(true);
+      } else {
+        drawingField = true;
+      }
+    }, false);
+  }
 })();
 
 </script>
