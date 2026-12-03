@@ -12562,6 +12562,160 @@ calculateQuadOneAngle();
   }
 })();
 
+
+/* ==========================================================
+   SHAPE AREA CALC — FEET & INCHES INPUTS + SQ FT & SQ IN AREA
+   - Automatically attaches synchronized Feet (ft) & Inches (in)
+     sub-inputs to every length field across all 12 shapes in
+     Tab 2 (Shape Area Calc), synced two-way with decimal ft.
+   - Displays Sq Ft & Sq In (1 sq ft = 144 sq in) in every shape's
+     area readout, unit sublines, and result cards.
+   ========================================================== */
+(function initShapeAreaFeetInchesSupport(){
+  const tab = document.getElementById("standaloneTab");
+  if(!tab) return;
+
+  // Format Sq Ft + Sq In cleanly (both total sq in and compound sq ft + sq in)
+  window.formatSqFtAndSqIn = function(sqft){
+    const val = Number(sqft);
+    if(!Number.isFinite(val) || val <= 0){
+      return "0.0000 sq ft (0.00 sq in)";
+    }
+    const wholeSqFt = Math.floor(val);
+    const remSqIn = (val - wholeSqFt) * 144;
+    const totalSqIn = val * 144;
+    return `${val.toFixed(4)} sq ft (${wholeSqFt} sq ft ${remSqIn.toFixed(2)} sq in • ${totalSqIn.toFixed(2)} total sq in)`;
+  };
+
+  // Enhance formatUnitSubline & areaUnitText to include Sq In alongside Marla, Kanal, Acre
+  const origFormatUnitSubline = window.formatUnitSubline;
+  window.formatUnitSubline = function(sqft){
+    const val = Number(sqft) || 0;
+    const wholeSqFt = Math.floor(Math.max(0, val));
+    const remSqIn = (Math.max(0, val) - wholeSqFt) * 144;
+    const totalSqIn = Math.max(0, val) * 144;
+    const base = typeof origFormatUnitSubline === "function"
+      ? origFormatUnitSubline(val)
+      : `${(val/272.25).toFixed(4)} Marla • ${(val/5445).toFixed(4)} Kanal • ${(val/43560).toFixed(4)} Acre`;
+    return `${wholeSqFt} sq ft ${remSqIn.toFixed(2)} sq in (${totalSqIn.toFixed(2)} sq in) • ${base}`;
+  };
+  window.areaUnitText = window.formatUnitSubline;
+
+  // Enhance setSimpleShapeResult for Rectangle, Square, Parallelogram, Rhombus, Trapezium, Regular Polygon, Coord Polygon
+  const origSetSimple = window.setSimpleShapeResult;
+  window.setSimpleShapeResult = function(id, area, defaultMsg){
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(area === null || !Number.isFinite(area) || area <= 0){
+      if(typeof origSetSimple === "function") origSetSimple(id, area, defaultMsg);
+      else el.innerHTML = defaultMsg || '<span class="bad">Enter valid positive values.</span>';
+      return;
+    }
+    el.innerHTML = `<b>Area:</b> ${window.formatSqFtAndSqIn(area)}<br><span style="font-size:12px;color:var(--text-muted)">${window.formatUnitSubline(area)}</span>`;
+  };
+
+  // Attach synchronized Feet (ft) & Inches (in) inputs under every length input in Shape Area Calc
+  const LENGTH_INPUT_IDS = [
+    "stSideA", "stSideB", "stSideC",
+    "qdA", "qdB", "qdC", "qdD", "qdP",
+    "q4sA", "q4sB", "q4sC", "q4sD",
+    "q1aA", "q1aB", "q1aC", "q1aD",
+    "qaA", "qaB", "qaC", "qaD",
+    "rcL", "rcW",
+    "sqSide",
+    "pgA", "pgB",
+    "rhSide",
+    "tzA", "tzB", "tzH",
+    "rpS"
+  ];
+
+  function decFtToParts(dec){
+    if(!Number.isFinite(dec) || dec <= 0) return { ft: "", inch: "" };
+    let f = Math.floor(dec);
+    let inc = (dec - f) * 12;
+    if(Math.abs(inc - 12) < 1e-4){
+      f += 1;
+      inc = 0;
+    }
+    return { ft: f, inch: Number(inc.toFixed(2)) };
+  }
+
+  LENGTH_INPUT_IDS.forEach(inpId => {
+    const mainInp = document.getElementById(inpId);
+    if(!mainInp || mainInp.dataset.ftInEnhanced === "1") return;
+    mainInp.dataset.ftInEnhanced = "1";
+    mainInp.placeholder = (mainInp.placeholder || "Decimal ft") + " (complete ft)";
+
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;gap:5px;align-items:center;margin-top:4px;";
+    row.innerHTML = `
+      <input type="number" class="scFtSub" min="0" step="1" placeholder="ft" title="Feet"
+        style="width:50%;padding:6px 7px;font-size:12.5px;border:1px solid var(--border-color);border-radius:6px;background:var(--input-bg);color:var(--input-text);">
+      <span style="font-size:11.5px;font-weight:700;color:var(--text-muted)">ft</span>
+      <input type="number" class="scInSub" min="0" max="11.999" step="0.01" placeholder="in" title="Inches"
+        style="width:50%;padding:6px 7px;font-size:12.5px;border:1px solid var(--border-color);border-radius:6px;background:var(--input-bg);color:var(--input-text);">
+      <span style="font-size:11.5px;font-weight:700;color:var(--text-muted)">in</span>
+    `;
+    mainInp.insertAdjacentElement("afterend", row);
+
+    const ftInp = row.querySelector(".scFtSub");
+    const inInp = row.querySelector(".scInSub");
+
+    // Sync complete ft -> ft & in
+    mainInp.addEventListener("input", function(){
+      if(mainInp.dataset.syncing === "1") return;
+      const v = parseFloat(mainInp.value);
+      if(Number.isFinite(v) && v > 0){
+        const p = decFtToParts(v);
+        ftInp.value = p.ft;
+        inInp.value = p.inch;
+      } else {
+        ftInp.value = "";
+        inInp.value = "";
+      }
+    });
+
+    // Sync ft & in -> complete ft and trigger shape recalculation
+    function syncFromFtIn(){
+      const f = parseFloat(ftInp.value);
+      const inc = parseFloat(inInp.value);
+      const hasF = ftInp.value !== "" && Number.isFinite(f) && f >= 0;
+      const hasI = inInp.value !== "" && Number.isFinite(inc) && inc >= 0;
+      mainInp.dataset.syncing = "1";
+      if(!hasF && !hasI){
+        mainInp.value = "";
+      } else {
+        const total = (hasF ? f : 0) + ((hasI ? inc : 0) / 12);
+        mainInp.value = total > 0 ? Number(total.toFixed(4)) : "";
+      }
+      mainInp.dispatchEvent(new Event("input", { bubbles: true }));
+      mainInp.dataset.syncing = "0";
+    }
+    ftInp.addEventListener("input", syncFromFtIn);
+    inInp.addEventListener("input", syncFromFtIn);
+  });
+
+  // Also clear ft & in sub-inputs whenever any Reset Default button inside #standaloneTab is clicked
+  tab.querySelectorAll("button").forEach(btn => {
+    if(btn.id && btn.id.endsWith("ClearBtn")){
+      btn.addEventListener("click", () => {
+        const pane = btn.closest(".scPane");
+        if(pane){
+          pane.querySelectorAll(".scFtSub, .scInSub").forEach(el => { el.value = ""; });
+        }
+      });
+    }
+  });
+
+  // Re-run initial renderers so default sublines immediately reflect sq ft & sq in
+  if(typeof calculateStandaloneTriangle === "function") calculateStandaloneTriangle();
+  if(typeof calculateQuadWithDiagonal === "function") calculateQuadWithDiagonal();
+  if(typeof calculateQuadFourSidesMax === "function") calculateQuadFourSidesMax();
+  if(typeof calculateQuadOneAngle === "function") calculateQuadOneAngle();
+  if(typeof calculateQuadAllAngles === "function") calculateQuadAllAngles();
+  if(typeof calcCommonShapes === "function") calcCommonShapes();
+})();
+
 </script>
 </body>
 </html>
