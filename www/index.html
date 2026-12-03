@@ -1893,6 +1893,7 @@ body.large-field-mode input, body.large-field-mode select{
     <button class="scTabBtn primary smallBtn" data-sc="scTriangle" type="button">Triangle</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scQuadDiag" type="button">Irregular quadrilateral — 4 sides + diagonal</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scQuadFourSides" type="button">Irregular quadrilateral — 4 sides only (Max / Brahmagupta)</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadAvgSides" type="button">Quadrilateral — 4 sides only (½(AB+DC) × ½(BC+AD) Approx.)</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scQuadOneAngle" type="button">Quadrilateral — 4 sides + 1 angle</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scQuadAngles" type="button">quadrilateral — 4 sides + 4 angles</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scRectangle" type="button">Rectangle</button>
@@ -1994,6 +1995,40 @@ body.large-field-mode input, body.large-field-mode select{
         <div class="title">Perimeter &amp; Semi-Perimeter (s)</div>
         <div class="bigVal" id="q4sSemiVal">s = —</div>
         <div class="subVal" id="q4sFeasibility">Enter 4 sides to check polygon closure</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2B2. QUADRILATERAL — 4 SIDES ONLY (TRADITIONAL / APPROXIMATE AVERAGE OPPOSITE SIDES) -->
+  <div id="scQuadAvgSides" class="scPane" style="display:none">
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral — 4 Sides Only (&frac12;(AB + DC) &times; &frac12;(BC + AD) Approx.)</h3>
+    <p class="note" style="margin-top:0">
+      Traditional patwari / field-approximation formula using the product of average opposite sides:
+      <b>Area<sub>approx</sub> = &frac12;(AB + DC) &times; &frac12;(BC + AD)</b>.
+      <br><span style="color:#b45309;font-weight:700">Note:</span> This formula is an approximation (exact only for rectangles; overestimates non-rectangular quadrilaterals). Included for reference alongside standard survey methods.
+    </p>
+    <div class="calcGrid">
+      <div class="fieldGroup"><label for="qAvgAB">Side AB (ft)</label><input type="number" id="qAvgAB" min="0" step="0.01" placeholder="e.g. 100"></div>
+      <div class="fieldGroup"><label for="qAvgBC">Side BC (ft)</label><input type="number" id="qAvgBC" min="0" step="0.01" placeholder="e.g. 120"></div>
+      <div class="fieldGroup"><label for="qAvgDC">Side DC / CD (ft)</label><input type="number" id="qAvgDC" min="0" step="0.01" placeholder="e.g. 90"></div>
+      <div class="fieldGroup"><label for="qAvgAD">Side AD / DA (ft)</label><input type="number" id="qAvgAD" min="0" step="0.01" placeholder="e.g. 110"></div>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <button id="qAvgCalcBtn" class="primary smallBtn" type="button">Calculate Approx. Area &amp; Sketch</button>
+      <button id="qAvgClearBtn" class="secondary smallBtn" type="button">Reset Default</button>
+    </div>
+    <div class="status" id="qAvgStatus">Default quadrilateral ABCD preview shown below. Enter 4 sides (AB, BC, DC, AD).</div>
+    <canvas id="quadAvgSidesCanvas" style="touch-action:none" width="760" height="320" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
+    <div class="resultRow">
+      <div class="resCard">
+        <div class="title">Approximate Area (&frac12;(AB+DC) &times; &frac12;(BC+AD))</div>
+        <div class="bigVal" id="qAvgSqft">0.0000 sq ft</div>
+        <div class="subVal" id="qAvgUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+      </div>
+      <div class="resCard kahan">
+        <div class="title">Average Opposite Sides Breakdown</div>
+        <div class="bigVal" id="qAvgMeansVal">—</div>
+        <div class="subVal" id="qAvgNote">Approx. formula (overestimates skewed plots)</div>
       </div>
     </div>
   </div>
@@ -5853,7 +5888,7 @@ function renderShapeSketch(canvasEl, opts){
 
 /* --- Shape Tab Switching --- */
 const scPaneIds = [
-  "scTriangle", "scQuadDiag", "scQuadFourSides", "scQuadOneAngle", "scQuadAngles", "scRectangle", "scSquare",
+  "scTriangle", "scQuadDiag", "scQuadFourSides", "scQuadAvgSides", "scQuadOneAngle", "scQuadAngles", "scRectangle", "scSquare",
   "scParallelogram", "scRhombus", "scTrapezium", "scRegularPoly", "scCoordPoly"
 ];
 
@@ -5861,6 +5896,7 @@ function redrawActiveShapeTab(activeId){
   if(activeId === "scTriangle") calculateStandaloneTriangle();
   else if(activeId === "scQuadDiag") calculateQuadWithDiagonal();
   else if(activeId === "scQuadFourSides") calculateQuadFourSidesMax();
+  else if(activeId === "scQuadAvgSides") calculateQuadAvgOppositeSides();
   else if(activeId === "scQuadOneAngle") calculateQuadOneAngle();
   else if(activeId === "scQuadAngles") calculateQuadAllAngles();
   else calcCommonShapes();
@@ -7732,7 +7768,7 @@ if(liteModeBtn){
    ========================================================== */
 (function initShapeHandZoom(){
   const SHAPE_CANVAS_IDS = [
-    "standaloneCanvas", "quadCanvas", "quadAnglesCanvas", "rectCanvas", "squareCanvas",
+    "standaloneCanvas", "quadCanvas", "quadFourSidesCanvas", "quadAvgSidesCanvas", "quadOneAngleCanvas", "quadAnglesCanvas", "rectCanvas", "squareCanvas",
     "paraCanvas", "rhombusCanvas", "trapCanvas", "regPolyCanvas", "coordPolyCanvas"
   ];
 
@@ -12619,6 +12655,7 @@ calculateQuadOneAngle();
     "stSideA", "stSideB", "stSideC",
     "qdA", "qdB", "qdC", "qdD", "qdP",
     "q4sA", "q4sB", "q4sC", "q4sD",
+    "qAvgAB", "qAvgBC", "qAvgDC", "qAvgAD",
     "q1aA", "q1aB", "q1aC", "q1aD",
     "qaA", "qaB", "qaC", "qaD",
     "rcL", "rcW",
@@ -12714,6 +12751,95 @@ calculateQuadOneAngle();
   if(typeof calculateQuadOneAngle === "function") calculateQuadOneAngle();
   if(typeof calculateQuadAllAngles === "function") calculateQuadAllAngles();
   if(typeof calcCommonShapes === "function") calcCommonShapes();
+})();
+
+
+/* ==========================================================
+   SHAPE AREA CALC — 4 SIDES ONLY: 1/2(AB + DC) * 1/2(BC + AD)
+   ========================================================== */
+function calculateQuadAvgOppositeSides(){
+  const abInp = document.getElementById("qAvgAB");
+  const bcInp = document.getElementById("qAvgBC");
+  const dcInp = document.getElementById("qAvgDC");
+  const adInp = document.getElementById("qAvgAD");
+  const canvasEl = document.getElementById("quadAvgSidesCanvas");
+  const statusEl = document.getElementById("qAvgStatus");
+  const sqftEl = document.getElementById("qAvgSqft");
+  const unitsEl = document.getElementById("qAvgUnits");
+  const meansEl = document.getElementById("qAvgMeansVal");
+  const noteEl = document.getElementById("qAvgNote");
+  if(!abInp || !canvasEl) return;
+
+  const ab = parseLength(abInp.value);
+  const bc = parseLength(bcInp.value);
+  const dc = parseLength(dcInp.value);
+  const ad = parseLength(adInp.value);
+
+  if(ab === null || bc === null || dc === null || ad === null){
+    statusEl.innerHTML = "Default quadrilateral ABCD preview shown below. Enter 4 side lengths (<b>AB, BC, DC, AD</b>) to compute <b>&frac12;(AB + DC) &times; &frac12;(BC + AD)</b>.";
+    sqftEl.textContent = "0.0000 sq ft";
+    unitsEl.textContent = formatUnitSubline(0);
+    meansEl.textContent = "—";
+    noteEl.textContent = "Approx. formula (exact only for rectangles)";
+    renderShapeSketch(canvasEl, {
+      isDefault: true,
+      points: [{x:0,y:0}, {x:120,y:0}, {x:135,y:-80}, {x:15,y:-90}],
+      cornerLabels: ["A", "B", "C", "D"],
+      sideLabels: [
+        ab ? `AB = ${ab} ft` : "AB",
+        bc ? `BC = ${bc} ft` : "BC",
+        dc ? `DC = ${dc} ft` : "DC",
+        ad ? `AD = ${ad} ft` : "AD"
+      ]
+    });
+    return;
+  }
+
+  const avg1 = 0.5 * (ab + dc);
+  const avg2 = 0.5 * (bc + ad);
+  const approxArea = avg1 * avg2;
+  const perim = ab + bc + dc + ad;
+
+  statusEl.innerHTML = `<span class="good">Approximate Area Calculated:</span> &frac12;(${ab} + ${dc}) &times; &frac12;(${bc} + ${ad}) = <b>${avg1.toFixed(2)} &times; ${avg2.toFixed(2)} = ${approxArea.toFixed(4)} sq ft</b> <span style="color:#b45309">(Approximation — not exact for non-rectangular plots)</span>.`;
+  sqftEl.textContent = `${approxArea.toFixed(4)} sq ft`;
+  unitsEl.textContent = formatUnitSubline(approxArea);
+  meansEl.textContent = `${avg1.toFixed(2)} ft × ${avg2.toFixed(2)} ft`;
+  noteEl.textContent = `Perimeter = ${perim.toFixed(2)} ft • Note: Overestimates skewed quadrilaterals`;
+
+  // Render proportional visual quadrilateral
+  const ptA = { x: 0, y: 0 };
+  const ptB = { x: ab, y: 0 };
+  const angB = 84 * Math.PI / 180;
+  const ptC = { x: ab + bc * Math.cos(Math.PI - angB), y: -bc * Math.sin(Math.PI - angB) };
+  const angA = 88 * Math.PI / 180;
+  const ptD = { x: ad * Math.cos(angA), y: -ad * Math.sin(angA) };
+
+  renderShapeSketch(canvasEl, {
+    isDefault: false,
+    points: [ptA, ptB, ptC, ptD],
+    cornerLabels: ["A", "B", "C", "D"],
+    sideLabels: [`AB = ${ab} ft`, `BC = ${bc} ft`, `DC = ${dc} ft`, `AD = ${ad} ft`]
+  });
+}
+
+(function bindQuadAvgSidesEvents(){
+  ["qAvgAB", "qAvgBC", "qAvgDC", "qAvgAD"].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener("input", calculateQuadAvgOppositeSides);
+  });
+  const calcBtn = document.getElementById("qAvgCalcBtn");
+  if(calcBtn) calcBtn.addEventListener("click", calculateQuadAvgOppositeSides);
+  const clearBtn = document.getElementById("qAvgClearBtn");
+  if(clearBtn) clearBtn.addEventListener("click", () => {
+    ["qAvgAB", "qAvgBC", "qAvgDC", "qAvgAD"].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.value = "";
+    });
+    const pane = document.getElementById("scQuadAvgSides");
+    if(pane) pane.querySelectorAll(".scFtSub, .scInSub").forEach(el => { el.value = ""; });
+    calculateQuadAvgOppositeSides();
+  });
+  calculateQuadAvgOppositeSides();
 })();
 
 </script>
