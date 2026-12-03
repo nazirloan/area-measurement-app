@@ -2490,6 +2490,7 @@ body.large-field-mode input, body.large-field-mode select{
   <div class="controls" style="margin-bottom:10px">
     <button type="button" id="prModePhotoBtn" class="primary smallBtn">1. Photo / Plan Image Reader</button>
     <button type="button" id="prModeNotesBtn" class="secondary smallBtn">2. Survey Notes &rarr; Draft Parser</button>
+    <button type="button" id="prModeSamplingBtn" class="secondary smallBtn">3. Circle / Rectangle Grid &amp; Monte Carlo Area</button>
   </div>
 
   <!-- PANE A: PHOTO / PLAN IMAGE READER -->
@@ -2566,6 +2567,112 @@ body.large-field-mode input, body.large-field-mode select{
       <button type="button" id="prApplyParsedDraftBtn" class="primary" disabled>
         Open Draft in Field Sketch &rarr;
       </button>
+    </div>
+  </div>
+
+  <!-- PANE C: CIRCLE / RECTANGLE GRID & MONTE CARLO AREA ESTIMATOR -->
+  <div id="prSamplingPane" style="display:none">
+    <div style="font-size:13.5px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">
+      Enclose Any Irregular Shape in a Known Circle or Rectangle (Grid &amp; Monte Carlo Sampling)
+    </div>
+    <p class="note" style="margin-top:0">
+      Enclose any traced photo boundary, imported Field Sketch, or custom freehand/traced shape inside a known <b>Reference Circle</b> (&pi;R&sup2;) or <b>Reference Rectangle</b> (W &times; H).
+      Area is estimated via <b>A&#770; = (k / N) &times; A<sub>enclosing</sub></b>, where <b>k</b> points/grid cells fall inside the shape out of <b>N</b> samples inside the enclosing figure.
+    </p>
+
+    <div class="fieldManagerBar" style="margin-top:0">
+      <button type="button" id="prSampDrawQuadBtn" class="warning smallBtn">4-Sided Shape (Enter Side Values)</button>
+      <button type="button" id="prSampUseTracedBtn" class="primary smallBtn">Use Traced Photo Corners</button>
+      <button type="button" id="prSampUseFieldBtn" class="accent smallBtn">Use Current Field Sketch</button>
+      <button type="button" id="prSampSampleBlobBtn" class="secondary smallBtn">Load Irregular Curved Plot</button>
+      <button type="button" id="prSampClearBtn" class="danger smallBtn">Clear Shape</button>
+    </div>
+
+    <!-- 4-Sided Shape with Side Values Panel inside Grid & Monte Carlo Area -->
+    <div id="prSampQuadBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg-subtle);border:1.5px solid var(--accent-primary)">
+      <div style="font-size:12.5px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">
+        Draw 4-Sided Quadrilateral (ABCD) by Side Values — Adjusts Shape &amp; Enclosing Circle/Rectangle Automatically
+      </div>
+      <div class="note" style="margin-top:0;margin-bottom:6px">
+        Enter the 4 side lengths <b>AB, BC, CD, DA</b> (and optional diagonal <b>AC</b> or angle <b>&ang;B</b>; if left blank, a well-proportioned quadrilateral is constructed from the 4 sides). The shape and enclosing Circle/Rectangle auto-scale to match your feet measurements.
+      </div>
+      <div class="advGrid2">
+        <div class="advField"><label for="prSampQAB">Side AB (ft)</label><input type="number" id="prSampQAB" min="0.1" step="0.01" value="120" placeholder="e.g. 120"></div>
+        <div class="advField"><label for="prSampQBC">Side BC (ft)</label><input type="number" id="prSampQBC" min="0.1" step="0.01" value="95" placeholder="e.g. 95"></div>
+        <div class="advField"><label for="prSampQCD">Side CD (ft)</label><input type="number" id="prSampQCD" min="0.1" step="0.01" value="110" placeholder="e.g. 110"></div>
+        <div class="advField"><label for="prSampQDA">Side DA (ft)</label><input type="number" id="prSampQDA" min="0.1" step="0.01" value="90" placeholder="e.g. 90"></div>
+        <div class="advField"><label for="prSampQDiag">Optional Diagonal AC (ft)</label><input type="number" id="prSampQDiag" min="0.1" step="0.01" placeholder="Auto if blank"></div>
+        <div class="advField"><label for="prSampQAngB">Optional Angle &ang;B (&deg;)</label><input type="number" id="prSampQAngB" min="1" max="179" step="0.1" placeholder="e.g. 85"></div>
+      </div>
+      <div class="controls" style="margin-top:8px">
+        <button type="button" id="prSampBuildQuadBtn" class="primary smallBtn">Draw &amp; Adjust 4-Sided Shape</button>
+        <button type="button" id="prSampCloseQuadBoxBtn" class="secondary smallBtn">Hide Panel</button>
+      </div>
+    </div>
+
+    <div class="advGrid2" style="margin-top:8px">
+      <div class="advField">
+        <label for="prSampEnclosingType">Enclosing Reference Shape</label>
+        <select id="prSampEnclosingType">
+          <option value="circle" selected>Reference Circle (Area = &pi;R&sup2;)</option>
+          <option value="rectangle">Reference Rectangle (Area = W &times; H)</option>
+        </select>
+      </div>
+      <div class="advField">
+        <label for="prSampMethod">Sampling Method</label>
+        <select id="prSampMethod">
+          <option value="both" selected>Both: Uniform Grid + Monte Carlo</option>
+          <option value="grid">Uniform Square Grid Only</option>
+          <option value="montecarlo">Monte Carlo Random Points Only</option>
+        </select>
+      </div>
+      <div class="advField" id="prSampCircleRadiusWrap">
+        <label for="prSampRadiusFt">Enclosing Circle Radius R (ft)</label>
+        <input type="number" id="prSampRadiusFt" min="0.1" step="0.1" value="100" placeholder="e.g. 100">
+      </div>
+      <div class="advField" id="prSampRectWWrap" style="display:none">
+        <label for="prSampRectWFt">Enclosing Rectangle Width W (ft)</label>
+        <input type="number" id="prSampRectWFt" min="0.1" step="0.1" value="200" placeholder="e.g. 200">
+      </div>
+      <div class="advField" id="prSampRectHWrap" style="display:none">
+        <label for="prSampRectHFt">Enclosing Rectangle Height H (ft)</label>
+        <input type="number" id="prSampRectHFt" min="0.1" step="0.1" value="160" placeholder="e.g. 160">
+      </div>
+      <div class="advField">
+        <label for="prSampGridStep">Grid Divisions (along diameter/width)</label>
+        <input type="number" id="prSampGridStep" min="8" max="90" step="2" value="28">
+      </div>
+      <div class="advField">
+        <label for="prSampMcCount">Monte Carlo Sample Points (N)</label>
+        <input type="number" id="prSampMcCount" min="100" max="50000" step="100" value="3000">
+      </div>
+    </div>
+
+    <div class="controls" style="margin-top:8px">
+      <button type="button" id="prSampAutoFitBtn" class="warning smallBtn">Auto-Fit Enclosing Shape Tightly</button>
+      <button type="button" id="prSampRunBtn" class="primary smallBtn">Run Grid &amp; Monte Carlo Estimate</button>
+      <button type="button" id="prSampReseedBtn" class="secondary smallBtn">New Random Seed</button>
+    </div>
+
+    <div class="status" id="prSampStatus" style="margin-top:8px">
+      Tap on the canvas below to trace any irregular boundary (or load from Photo Reader / Field Sketch), adjust the enclosing Circle or Rectangle, and run sampling.
+    </div>
+
+    <div class="canvasWrap" style="margin-top:8px">
+      <canvas id="prSamplingCanvas" width="960" height="540" style="display:block;width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>
+    </div>
+
+    <div class="resultRow" style="margin-top:10px">
+      <div class="resCard">
+        <div class="title">Uniform Grid Sampling Estimate</div>
+        <div class="bigVal" id="prSampGridArea">0.00 sq ft</div>
+        <div class="subVal" id="prSampGridSub">k / N = 0 / 0 cells inside • 0.0000 Marla • 0.0000 Kanal</div>
+      </div>
+      <div class="resCard kahan">
+        <div class="title">Monte Carlo Sampling Estimate</div>
+        <div class="bigVal" id="prSampMcArea">0.00 sq ft</div>
+        <div class="subVal" id="prSampMcSub">k / N = 0 / 0 dots inside • ±0.00 sq ft SE</div>
+      </div>
     </div>
   </div>
 
@@ -12840,6 +12947,703 @@ function calculateQuadAvgOppositeSides(){
     calculateQuadAvgOppositeSides();
   });
   calculateQuadAvgOppositeSides();
+})();
+
+
+/* ==========================================================
+   SKETCH & PHOTO/PLAN READER — PANE C:
+   CIRCLE / RECTANGLE GRID & MONTE CARLO AREA ESTIMATOR
+   ========================================================== */
+(function initPlanReaderGridAndMonteCarlo(){
+  const modePhotoBtn = document.getElementById("prModePhotoBtn");
+  const modeNotesBtn = document.getElementById("prModeNotesBtn");
+  const modeSamplingBtn = document.getElementById("prModeSamplingBtn");
+  const photoPane = document.getElementById("prPhotoPane");
+  const notesPane = document.getElementById("prNotesPane");
+  const samplingPane = document.getElementById("prSamplingPane");
+  const sampCanvas = document.getElementById("prSamplingCanvas");
+  if(!modeSamplingBtn || !samplingPane || !sampCanvas) return;
+
+  const sCtx = sampCanvas.getContext("2d");
+
+  function showPrPane(which){
+    if(modePhotoBtn) modePhotoBtn.className = (which === "photo") ? "primary smallBtn" : "secondary smallBtn";
+    if(modeNotesBtn) modeNotesBtn.className = (which === "notes") ? "primary smallBtn" : "secondary smallBtn";
+    if(modeSamplingBtn) modeSamplingBtn.className = (which === "sampling") ? "primary smallBtn" : "secondary smallBtn";
+    if(photoPane) photoPane.style.display = (which === "photo") ? "block" : "none";
+    if(notesPane) notesPane.style.display = (which === "notes") ? "block" : "none";
+    if(samplingPane) samplingPane.style.display = (which === "sampling") ? "block" : "none";
+    if(which === "sampling"){
+      if(targetPoly.length === 0) loadDefaultCurvedPlot();
+      runGridAndMonteCarlo();
+    }
+  }
+
+  if(modePhotoBtn) modePhotoBtn.addEventListener("click", () => showPrPane("photo"), true);
+  if(modeNotesBtn) modeNotesBtn.addEventListener("click", () => showPrPane("notes"), true);
+  modeSamplingBtn.addEventListener("click", () => showPrPane("sampling"));
+
+  const encTypeSel = document.getElementById("prSampEnclosingType");
+  const methodSel = document.getElementById("prSampMethod");
+  const radiusInp = document.getElementById("prSampRadiusFt");
+  const rectWInp = document.getElementById("prSampRectWFt");
+  const rectHInp = document.getElementById("prSampRectHFt");
+  const gridStepInp = document.getElementById("prSampGridStep");
+  const mcCountInp = document.getElementById("prSampMcCount");
+  const statusEl = document.getElementById("prSampStatus");
+
+  const radiusWrap = document.getElementById("prSampCircleRadiusWrap");
+  const rectWWrap = document.getElementById("prSampRectWWrap");
+  const rectHWrap = document.getElementById("prSampRectHWrap");
+
+  const gridAreaEl = document.getElementById("prSampGridArea");
+  const gridSubEl = document.getElementById("prSampGridSub");
+  const mcAreaEl = document.getElementById("prSampMcArea");
+  const mcSubEl = document.getElementById("prSampMcSub");
+
+  // Normalized coordinates in [-1, 1] relative to enclosing center (cx, cy)
+  // Enclosing circle has radius 1 in normalized space (corresponding to R ft);
+  // Enclosing rectangle spans [-1, 1] x [-1, 1] (corresponding to W ft x H ft).
+  let targetPoly = []; // [{ nx, ny }]
+  let targetCornerLabels = []; // e.g. ["A", "B", "C", "D"]
+  let targetSideLabels = [];   // e.g. ["AB = 120 ft", ...]
+  let gridSamples = []; // [{ nx, ny, inside }]
+  let mcSamples = [];   // [{ nx, ny, inside }]
+  let draggingVertexIdx = -1;
+
+  function pointInNormPoly(x, y, poly){
+    if(poly.length < 3) return false;
+    let inside = false;
+    for(let i = 0, j = poly.length - 1; i < poly.length; j = i++){
+      const xi = poly[i].nx, yi = poly[i].ny;
+      const xj = poly[j].nx, yj = poly[j].ny;
+      const intersect = ((yi > y) !== (yj > y)) &&
+        (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+      if(intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function normPolySignedArea(poly){
+    let a = 0;
+    for(let i = 0; i < poly.length; i++){
+      const j = (i + 1) % poly.length;
+      a += poly[i].nx * poly[j].ny - poly[j].nx * poly[i].ny;
+    }
+    return Math.abs(a) * 0.5;
+  }
+
+  function fitRawPointsIntoEnclosing(rawPts){
+    if(!rawPts || rawPts.length < 3) return;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    rawPts.forEach(p => {
+      if(p.x < minX) minX = p.x;
+      if(p.x > maxX) maxX = p.x;
+      if(p.y < minY) minY = p.y;
+      if(p.y > maxY) maxY = p.y;
+    });
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const encType = encTypeSel ? encTypeSel.value : "circle";
+
+    if(encType === "circle"){
+      let maxR = 1e-6;
+      rawPts.forEach(p => {
+        const r = Math.hypot(p.x - cx, p.y - cy);
+        if(r > maxR) maxR = r;
+      });
+      const scale = 0.84 / maxR; // fit snugly inside unit circle
+      targetPoly = rawPts.map(p => ({
+        nx: (p.x - cx) * scale,
+        ny: (p.y - cy) * scale
+      }));
+    } else {
+      const halfW = Math.max(1e-6, (maxX - minX) / 2);
+      const halfH = Math.max(1e-6, (maxY - minY) / 2);
+      targetPoly = rawPts.map(p => ({
+        nx: ((p.x - cx) / halfW) * 0.84,
+        ny: ((p.y - cy) / halfH) * 0.84
+      }));
+    }
+  }
+
+  function loadDefaultCurvedPlot(){
+    // Smooth organic kidney/curved plot with 28 boundary points
+    const pts = [];
+    const N = 28;
+    for(let i = 0; i < N; i++){
+      const th = (2 * Math.PI * i) / N;
+      const r = 0.62 + 0.16 * Math.cos(2 * th) + 0.09 * Math.sin(3 * th);
+      pts.push({ x: r * Math.cos(th), y: r * Math.sin(th) * 0.88 });
+    }
+    fitRawPointsIntoEnclosing(pts);
+  }
+
+  function syncEnclosingFieldVisibility(){
+    const isCircle = (encTypeSel?.value || "circle") === "circle";
+    if(radiusWrap) radiusWrap.style.display = isCircle ? "flex" : "none";
+    if(rectWWrap) rectWWrap.style.display = isCircle ? "none" : "flex";
+    if(rectHWrap) rectHWrap.style.display = isCircle ? "none" : "flex";
+  }
+
+  function getEnclosingAreaSqFt(){
+    const isCircle = (encTypeSel?.value || "circle") === "circle";
+    if(isCircle){
+      const R = Math.max(0.01, parseFloat(radiusInp?.value) || 100);
+      return Math.PI * R * R;
+    } else {
+      const W = Math.max(0.01, parseFloat(rectWInp?.value) || 200);
+      const H = Math.max(0.01, parseFloat(rectHInp?.value) || 160);
+      return W * H;
+    }
+  }
+
+  function runGridAndMonteCarlo(reseedMc = true){
+    syncEnclosingFieldVisibility();
+    const isCircle = (encTypeSel?.value || "circle") === "circle";
+    const mode = methodSel?.value || "both";
+    const encArea = getEnclosingAreaSqFt();
+
+    // 1. Uniform Square Grid Sampling
+    const divs = Math.max(6, Math.min(100, parseInt(gridStepInp?.value, 10) || 28));
+    const step = 2 / divs;
+    gridSamples = [];
+    let gridTotal = 0;
+    let gridInside = 0;
+
+    for(let ix = 0; ix < divs; ix++){
+      const nx = -1 + (ix + 0.5) * step;
+      for(let iy = 0; iy < divs; iy++){
+        const ny = -1 + (iy + 0.5) * step;
+        if(isCircle && (nx * nx + ny * ny > 1)) continue;
+        gridTotal++;
+        const inside = pointInNormPoly(nx, ny, targetPoly);
+        if(inside) gridInside++;
+        gridSamples.push({ nx, ny, inside, halfCell: step * 0.44 });
+      }
+    }
+
+    const gridEstArea = gridTotal > 0 ? (gridInside / gridTotal) * encArea : 0;
+
+    // 2. Monte Carlo Uniform Random Sampling inside Enclosing Circle or Rectangle
+    const mcN = Math.max(50, Math.min(50000, parseInt(mcCountInp?.value, 10) || 3000));
+    if(reseedMc || mcSamples.length !== mcN){
+      mcSamples = [];
+      while(mcSamples.length < mcN){
+        const rx = Math.random() * 2 - 1;
+        const ry = Math.random() * 2 - 1;
+        if(isCircle && (rx * rx + ry * ry > 1)) continue;
+        const inside = pointInNormPoly(rx, ry, targetPoly);
+        mcSamples.push({ nx: rx, ny: ry, inside });
+      }
+    } else {
+      mcSamples.forEach(pt => {
+        pt.inside = pointInNormPoly(pt.nx, pt.ny, targetPoly);
+      });
+    }
+
+    const mcInside = mcSamples.reduce((acc, pt) => acc + (pt.inside ? 1 : 0), 0);
+    const pHat = mcN > 0 ? mcInside / mcN : 0;
+    const mcEstArea = pHat * encArea;
+    const stdErr = mcN > 0 ? encArea * Math.sqrt(Math.max(0, pHat * (1 - pHat)) / mcN) : 0;
+
+    // Exact polygon area in enclosing units for comparison
+    const exactNormArea = normPolySignedArea(targetPoly);
+    const encNormArea = isCircle ? Math.PI : 4;
+    const exactPolyArea = (exactNormArea / encNormArea) * encArea;
+
+    // Update UI Readouts
+    const formatExtra = sq => {
+      const sqIn = sq * 144;
+      const marla = sq / 272.25;
+      const kanal = sq / 5445;
+      return `${sqIn.toFixed(0)} sq in • ${marla.toFixed(4)} Marla • ${kanal.toFixed(4)} Kanal`;
+    };
+
+    if(mode === "montecarlo"){
+      gridAreaEl.textContent = "Disabled (Monte Carlo mode)";
+      gridSubEl.textContent = "Switch Sampling Method to view Grid estimate";
+    } else {
+      gridAreaEl.textContent = `${gridEstArea.toFixed(2)} sq ft`;
+      gridSubEl.textContent = `k/N = ${gridInside}/${gridTotal} cells (${(gridTotal ? (gridInside/gridTotal)*100 : 0).toFixed(1)}%) • ${formatExtra(gridEstArea)}`;
+    }
+
+    if(mode === "grid"){
+      mcAreaEl.textContent = "Disabled (Grid mode)";
+      mcSubEl.textContent = "Switch Sampling Method to view Monte Carlo estimate";
+    } else {
+      mcAreaEl.textContent = `${mcEstArea.toFixed(2)} sq ft`;
+      mcSubEl.textContent = `k/N = ${mcInside}/${mcN} dots (±${stdErr.toFixed(2)} sq ft SE) • ${formatExtra(mcEstArea)}`;
+    }
+
+    const encLabel = isCircle
+      ? `Enclosing Circle (R = ${parseFloat(radiusInp?.value) || 100} ft, Area = ${encArea.toFixed(2)} sq ft)`
+      : `Enclosing Rectangle (${parseFloat(rectWInp?.value) || 200} × ${parseFloat(rectHInp?.value) || 160} ft, Area = ${encArea.toFixed(2)} sq ft)`;
+
+    if(statusEl){
+      statusEl.className = "status adjusted";
+      statusEl.innerHTML =
+        `<b>${encLabel}</b> &nbsp;|&nbsp; Exact Polygon Reference: <b>${exactPolyArea.toFixed(2)} sq ft</b>. ` +
+        `Drag vertices or tap on canvas to reshape boundary.`;
+    }
+
+    drawSamplingCanvas();
+  }
+
+  function getCanvasTransform(){
+    const W = sampCanvas.width;
+    const H = sampCanvas.height;
+    const isCircle = (encTypeSel?.value || "circle") === "circle";
+    const cx = W / 2;
+    const cy = H / 2;
+    if(isCircle){
+      const rPx = Math.min(W, H) * 0.42;
+      return { cx, cy, rx: rPx, ry: rPx };
+    } else {
+      const rw = Math.max(1, parseFloat(rectWInp?.value) || 200);
+      const rh = Math.max(1, parseFloat(rectHInp?.value) || 160);
+      const scale = Math.min((W * 0.82) / rw, (H * 0.82) / rh);
+      return { cx, cy, rx: (rw * scale) / 2, ry: (rh * scale) / 2 };
+    }
+  }
+
+  function drawSamplingCanvas(){
+    const W = sampCanvas.width;
+    const H = sampCanvas.height;
+    const isDark = document.body.classList.contains("dark-mode");
+    const isCircle = (encTypeSel?.value || "circle") === "circle";
+    const mode = methodSel?.value || "both";
+    const tf = getCanvasTransform();
+
+    sCtx.fillStyle = isDark ? "#0b1120" : "#f8fafc";
+    sCtx.fillRect(0, 0, W, H);
+
+    // Draw Enclosing Reference Circle or Rectangle
+    sCtx.save();
+    sCtx.beginPath();
+    if(isCircle){
+      sCtx.arc(tf.cx, tf.cy, tf.rx, 0, Math.PI * 2);
+    } else {
+      sCtx.rect(tf.cx - tf.rx, tf.cy - tf.ry, tf.rx * 2, tf.ry * 2);
+    }
+    sCtx.fillStyle = isDark ? "rgba(30, 41, 59, 0.45)" : "rgba(226, 232, 240, 0.55)";
+    sCtx.fill();
+    sCtx.lineWidth = 2.5;
+    sCtx.strokeStyle = "#2563eb";
+    sCtx.setLineDash([8, 5]);
+    sCtx.stroke();
+    sCtx.restore();
+
+    // Draw Grid Sampling Cells
+    if(mode === "both" || mode === "grid"){
+      gridSamples.forEach(cell => {
+        const px = tf.cx + cell.nx * tf.rx;
+        const py = tf.cy + cell.ny * tf.ry;
+        const cw = cell.halfCell * tf.rx * 2;
+        const ch = cell.halfCell * tf.ry * 2;
+        sCtx.fillStyle = cell.inside ? "rgba(16, 185, 129, 0.30)" : "rgba(148, 163, 184, 0.14)";
+        sCtx.strokeStyle = cell.inside ? "rgba(5, 150, 105, 0.55)" : "rgba(148, 163, 184, 0.35)";
+        sCtx.lineWidth = 0.8;
+        sCtx.fillRect(px - cw / 2, py - ch / 2, cw, ch);
+        sCtx.strokeRect(px - cw / 2, py - ch / 2, cw, ch);
+      });
+    }
+
+    // Draw Target Shape Polygon
+    if(targetPoly.length >= 2){
+      sCtx.save();
+      sCtx.beginPath();
+      targetPoly.forEach((pt, idx) => {
+        const px = tf.cx + pt.nx * tf.rx;
+        const py = tf.cy + pt.ny * tf.ry;
+        if(idx === 0) sCtx.moveTo(px, py);
+        else sCtx.lineTo(px, py);
+      });
+      if(targetPoly.length >= 3){
+        sCtx.closePath();
+        sCtx.fillStyle = "rgba(16, 185, 129, 0.16)";
+        sCtx.fill();
+      }
+      sCtx.strokeStyle = "#047857";
+      sCtx.lineWidth = 3;
+      sCtx.stroke();
+      sCtx.restore();
+    }
+
+    // Draw Monte Carlo Random Sample Dots (cap rendered dots at 4,000 for smooth 60fps canvas rendering)
+    if(mode === "both" || mode === "montecarlo"){
+      const drawLimit = Math.min(mcSamples.length, 4000);
+      for(let i = 0; i < drawLimit; i++){
+        const pt = mcSamples[i];
+        const px = tf.cx + pt.nx * tf.rx;
+        const py = tf.cy + pt.ny * tf.ry;
+        sCtx.beginPath();
+        sCtx.arc(px, py, 2.3, 0, Math.PI * 2);
+        sCtx.fillStyle = pt.inside ? "#059669" : "#dc2626";
+        sCtx.fill();
+      }
+    }
+
+    // Draw Side Value Labels (when side values are attached, e.g. 4-sided shape)
+    if(targetPoly.length >= 3 && targetSideLabels.length === targetPoly.length){
+      sCtx.save();
+      for(let i = 0; i < targetPoly.length; i++){
+        const j = (i + 1) % targetPoly.length;
+        const p1x = tf.cx + targetPoly[i].nx * tf.rx;
+        const p1y = tf.cy + targetPoly[i].ny * tf.ry;
+        const p2x = tf.cx + targetPoly[j].nx * tf.rx;
+        const p2y = tf.cy + targetPoly[j].ny * tf.ry;
+        const mx = (p1x + p2x) / 2;
+        const my = (p1y + p2y) / 2;
+        const dx = p2x - p1x;
+        const dy = p2y - p1y;
+        const len = Math.max(1, Math.hypot(dx, dy));
+        let nx = -dy / len;
+        let ny = dx / len;
+        if((mx - tf.cx) * nx + (my - tf.cy) * ny < 0){ nx = -nx; ny = -ny; }
+        const lx = mx + nx * 16;
+        const ly = my + ny * 16;
+        const lbl = targetSideLabels[i];
+        sCtx.font = "bold 11.5px Arial";
+        const tw = sCtx.measureText(lbl).width + 12;
+        sCtx.fillStyle = "rgba(255,255,255,0.95)";
+        sCtx.strokeStyle = "#047857";
+        sCtx.lineWidth = 1.4;
+        sCtx.fillRect(lx - tw / 2, ly - 10, tw, 20);
+        sCtx.strokeRect(lx - tw / 2, ly - 10, tw, 20);
+        sCtx.fillStyle = "#065f46";
+        sCtx.textAlign = "center";
+        sCtx.textBaseline = "middle";
+        sCtx.fillText(lbl, lx, ly);
+      }
+      sCtx.restore();
+    }
+
+    // Draw Draggable Boundary Handles & Corner IDs (A, B, C, D)
+    if(targetPoly.length <= 32){
+      targetPoly.forEach((pt, idx) => {
+        const px = tf.cx + pt.nx * tf.rx;
+        const py = tf.cy + pt.ny * tf.ry;
+        sCtx.beginPath();
+        sCtx.arc(px, py, 6, 0, Math.PI * 2);
+        sCtx.fillStyle = "#f59e0b";
+        sCtx.fill();
+        sCtx.strokeStyle = "#ffffff";
+        sCtx.lineWidth = 1.5;
+        sCtx.stroke();
+
+        if(targetCornerLabels[idx]){
+          const vx = px - tf.cx;
+          const vy = py - tf.cy;
+          const vLen = Math.max(1, Math.hypot(vx, vy));
+          const tx = px + (vx / vLen) * 16;
+          const ty = py + (vy / vLen) * 16;
+          sCtx.font = "bold 12.5px Arial";
+          sCtx.textAlign = "center";
+          sCtx.textBaseline = "middle";
+          sCtx.lineWidth = 3;
+          sCtx.strokeStyle = isDark ? "rgba(11,17,32,0.9)" : "rgba(255,255,255,0.95)";
+          sCtx.strokeText(targetCornerLabels[idx], tx, ty);
+          sCtx.fillStyle = isDark ? "#f8fafc" : "#174f3f";
+          sCtx.fillText(targetCornerLabels[idx], tx, ty);
+        }
+      });
+    }
+
+    // Legend Badge
+    sCtx.save();
+    sCtx.font = "bold 11.5px Arial";
+    sCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    sCtx.fillRect(10, 10, 325, 24);
+    sCtx.fillStyle = "#34d399";
+    sCtx.textAlign = "left";
+    sCtx.textBaseline = "middle";
+    sCtx.fillText("● Green = Inside Shape   ● Red = Outside (Inside Enclosing)", 18, 22);
+    sCtx.restore();
+  }
+
+  function getSampNormPt(e){
+    const rect = sampCanvas.getBoundingClientRect();
+    const cx = (e.touches && e.touches.length) ? e.touches[0].clientX : e.clientX;
+    const cy = (e.touches && e.touches.length) ? e.touches[0].clientY : e.clientY;
+    const px = (cx - rect.left) * (sampCanvas.width / rect.width);
+    const py = (cy - rect.top) * (sampCanvas.height / rect.height);
+    const tf = getCanvasTransform();
+    return {
+      px, py,
+      nx: Math.max(-0.98, Math.min(0.98, (px - tf.cx) / tf.rx)),
+      ny: Math.max(-0.98, Math.min(0.98, (py - tf.cy) / tf.ry))
+    };
+  }
+
+  sampCanvas.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    const pt = getSampNormPt(e);
+    const tf = getCanvasTransform();
+    const hitIdx = targetPoly.findIndex(v => {
+      const vx = tf.cx + v.nx * tf.rx;
+      const vy = tf.cy + v.ny * tf.ry;
+      return Math.hypot(vx - pt.px, vy - pt.py) <= 15;
+    });
+    if(hitIdx >= 0){
+      draggingVertexIdx = hitIdx;
+      sampCanvas.style.cursor = "grabbing";
+      return;
+    }
+    targetPoly.push({ nx: pt.nx, ny: pt.ny });
+    runGridAndMonteCarlo(false);
+  });
+
+  sampCanvas.addEventListener("pointermove", function(e){
+    if(draggingVertexIdx < 0) return;
+    e.preventDefault();
+    const pt = getSampNormPt(e);
+    targetPoly[draggingVertexIdx] = { nx: pt.nx, ny: pt.ny };
+    runGridAndMonteCarlo(false);
+  });
+
+  window.addEventListener("pointerup", function(){
+    if(draggingVertexIdx >= 0){
+      draggingVertexIdx = -1;
+      sampCanvas.style.cursor = "crosshair";
+    }
+  });
+
+  // Button & Input Bindings
+  document.getElementById("prSampUseTracedBtn")?.addEventListener("click", () => {
+    // Pull traced corners from Pane A if available
+    const prCanvas = document.getElementById("planReaderCanvas");
+    if(!prCanvas) return;
+    // Trigger a custom event or read main vertices fallback
+    if(typeof vertices !== "undefined" && vertices.length >= 3){
+      const pVerts = vertices.filter(v => v.kind === "P");
+      if(pVerts.length >= 3){
+        fitRawPointsIntoEnclosing(pVerts.map(v => ({ x: v.x, y: v.y })));
+        runGridAndMonteCarlo(true);
+        return;
+      }
+    }
+    alert("Trace at least 3 corners in Photo / Plan Image Reader or Field Sketch first.");
+  });
+
+  document.getElementById("prSampUseFieldBtn")?.addEventListener("click", () => {
+    if(typeof vertices !== "undefined"){
+      const pVerts = vertices.filter(v => v.kind === "P");
+      if(pVerts.length >= 3){
+        fitRawPointsIntoEnclosing(pVerts.map(v => ({ x: v.x, y: v.y })));
+        // If total calculated field area exists, scale enclosing radius/box to match
+        const sqft = parseFloat(document.getElementById("sqft")?.textContent || "0");
+        if(sqft > 0){
+          const normArea = normPolySignedArea(targetPoly);
+          const isCircle = (encTypeSel?.value || "circle") === "circle";
+          if(isCircle && normArea > 0.01){
+            const estR = Math.sqrt(sqft / normArea);
+            if(radiusInp) radiusInp.value = estR.toFixed(2);
+          } else if(!isCircle && normArea > 0.01){
+            const estSide = Math.sqrt((4 * sqft) / normArea);
+            if(rectWInp) rectWInp.value = estSide.toFixed(2);
+            if(rectHInp) rectHInp.value = estSide.toFixed(2);
+          }
+        }
+        runGridAndMonteCarlo(true);
+        return;
+      }
+    }
+    alert("Draw and finish a field boundary in Tab 1 (Field Sketch) first.");
+  });
+
+  document.getElementById("prSampSampleBlobBtn")?.addEventListener("click", () => {
+    loadDefaultCurvedPlot();
+    runGridAndMonteCarlo(true);
+  });
+
+  document.getElementById("prSampClearBtn")?.addEventListener("click", () => {
+    targetPoly = [];
+    runGridAndMonteCarlo(false);
+    if(statusEl){
+      statusEl.className = "status";
+      statusEl.textContent = "Shape cleared. Tap around the canvas to place boundary vertices inside the enclosing Circle or Rectangle.";
+    }
+  });
+
+  document.getElementById("prSampAutoFitBtn")?.addEventListener("click", () => {
+    if(targetPoly.length < 3) return;
+    fitRawPointsIntoEnclosing(targetPoly.map(p => ({ x: p.nx, y: p.ny })));
+    runGridAndMonteCarlo(true);
+  });
+
+  document.getElementById("prSampRunBtn")?.addEventListener("click", () => runGridAndMonteCarlo(true));
+  document.getElementById("prSampReseedBtn")?.addEventListener("click", () => runGridAndMonteCarlo(true));
+
+  // -----------------------------------------------------------------------
+  // 4-SIDED QUADRILATERAL BUILDER FROM SIDE VALUES (AB, BC, CD, DA)
+  // -----------------------------------------------------------------------
+  const quadBox = document.getElementById("prSampQuadBox");
+  const qAbInp = document.getElementById("prSampQAB");
+  const qBcInp = document.getElementById("prSampQBC");
+  const qCdInp = document.getElementById("prSampQCD");
+  const qDaInp = document.getElementById("prSampQDA");
+  const qDiagInp = document.getElementById("prSampQDiag");
+  const qAngBInp = document.getElementById("prSampQAngB");
+
+  function solveQuadrilateralFromSides(ab, bc, cd, da, optDiagAC, optAngBDeg){
+    // Determine diagonal AC (p) either from user diagonal, user angle B, or cyclic/balanced diagonal
+    let p = null;
+    if(Number.isFinite(optDiagAC) && optDiagAC > 0){
+      p = optDiagAC;
+    } else if(Number.isFinite(optAngBDeg) && optAngBDeg > 0 && optAngBDeg < 180){
+      const radB = optAngBDeg * Math.PI / 180;
+      p = Math.sqrt(Math.max(1e-6, ab * ab + bc * bc - 2 * ab * bc * Math.cos(radB)));
+    } else {
+      // Valid diagonal range: max(|ab - bc|, |cd - da|) < p < min(ab + bc, cd + da)
+      const pMin = Math.max(Math.abs(ab - bc), Math.abs(cd - da));
+      const pMax = Math.min(ab + bc, cd + da);
+      if(pMax <= pMin + 1e-6) return null;
+      // Cyclic quadrilateral diagonal formula (maximizes area & forms natural convex quadrilateral)
+      const num = (ab * cd + bc * da) * (ab * bc + cd * da);
+      const den = (ab * da + bc * cd);
+      const pCyclic = den > 1e-9 ? Math.sqrt(num / den) : (0.5 * (pMin + pMax));
+      p = Math.max(pMin + 0.05 * (pMax - pMin), Math.min(pMax - 0.05 * (pMax - pMin), pCyclic));
+    }
+
+    // Verify triangle inequalities for ΔABC (ab, bc, p) and ΔACD (cd, da, p)
+    if(ab + bc <= p || ab + p <= bc || bc + p <= ab) return null;
+    if(cd + da <= p || cd + p <= da || da + p <= cd) return null;
+
+    // Place A = (0, 0), C = (p, 0), B above AC, D below AC
+    const ptA = { x: 0, y: 0 };
+    const ptC = { x: p, y: 0 };
+
+    const cosA = Math.min(1, Math.max(-1, (ab * ab + p * p - bc * bc) / (2 * ab * p)));
+    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+    const ptB = { x: ab * cosA, y: -ab * sinA };
+
+    const cosC2 = Math.min(1, Math.max(-1, (cd * cd + p * p - da * da) / (2 * cd * p)));
+    const sinC2 = Math.sqrt(Math.max(0, 1 - cosC2 * cosC2));
+    const ptD = { x: p - cd * cosC2, y: cd * sinC2 };
+
+    return { points: [ptA, ptB, ptC, ptD], diagAC: p };
+  }
+
+  function buildAndAdjustFourSidedShape(){
+    const ab = parseFloat(qAbInp?.value);
+    const bc = parseFloat(qBcInp?.value);
+    const cd = parseFloat(qCdInp?.value);
+    const da = parseFloat(qDaInp?.value);
+    const diagAC = parseFloat(qDiagInp?.value);
+    const angB = parseFloat(qAngBInp?.value);
+
+    if(!Number.isFinite(ab) || ab <= 0 || !Number.isFinite(bc) || bc <= 0 ||
+       !Number.isFinite(cd) || cd <= 0 || !Number.isFinite(da) || da <= 0){
+      if(statusEl){
+        statusEl.className = "status warn";
+        statusEl.textContent = "Enter positive values (in ft) for all four sides: AB, BC, CD, and DA.";
+      }
+      return;
+    }
+
+    const solved = solveQuadrilateralFromSides(ab, bc, cd, da, diagAC, angB);
+    if(!solved){
+      if(statusEl){
+        statusEl.className = "status warn";
+        statusEl.textContent = "Invalid 4-side / diagonal / angle combination: the longest side must be less than the sum of the other three sides, and diagonal AC must close both triangles.";
+      }
+      return;
+    }
+
+    const pts = solved.points;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(pt => {
+      if(pt.x < minX) minX = pt.x;
+      if(pt.x > maxX) maxX = pt.x;
+      if(pt.y < minY) minY = pt.y;
+      if(pt.y > maxY) maxY = pt.y;
+    });
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+
+    const isCircle = (encTypeSel?.value || "circle") === "circle";
+    if(isCircle){
+      // Fit tightly inside reference circle with 14% margin and update Enclosing Radius R in feet
+      let maxR = 1e-6;
+      pts.forEach(pt => {
+        const r = Math.hypot(pt.x - cx, pt.y - cy);
+        if(r > maxR) maxR = r;
+      });
+      const encR = maxR / 0.86;
+      if(radiusInp) radiusInp.value = encR.toFixed(2);
+      targetPoly = pts.map(pt => ({
+        nx: (pt.x - cx) / encR,
+        ny: (pt.y - cy) / encR
+      }));
+    } else {
+      // Fit tightly inside reference rectangle with 14% margin and update Enclosing Width W & Height H in feet
+      const halfW = Math.max(1e-6, (maxX - minX) / 2);
+      const halfH = Math.max(1e-6, (maxY - minY) / 2);
+      const encHalfW = halfW / 0.86;
+      const encHalfH = halfH / 0.86;
+      if(rectWInp) rectWInp.value = (encHalfW * 2).toFixed(2);
+      if(rectHInp) rectHInp.value = (encHalfH * 2).toFixed(2);
+      targetPoly = pts.map(pt => ({
+        nx: (pt.x - cx) / encHalfW,
+        ny: (pt.y - cy) / encHalfH
+      }));
+    }
+
+    targetCornerLabels = ["A", "B", "C", "D"];
+    targetSideLabels = [
+      `AB = ${ab} ft`,
+      `BC = ${bc} ft`,
+      `CD = ${cd} ft`,
+      `DA = ${da} ft`
+    ];
+
+    runGridAndMonteCarlo(true);
+  }
+
+  document.getElementById("prSampDrawQuadBtn")?.addEventListener("click", () => {
+    if(quadBox){
+      quadBox.style.display = quadBox.style.display === "none" ? "block" : "none";
+      if(quadBox.style.display === "block"){
+        buildAndAdjustFourSidedShape();
+      }
+    }
+  });
+
+  document.getElementById("prSampCloseQuadBoxBtn")?.addEventListener("click", () => {
+    if(quadBox) quadBox.style.display = "none";
+  });
+
+  document.getElementById("prSampBuildQuadBtn")?.addEventListener("click", buildAndAdjustFourSidedShape);
+
+  [qAbInp, qBcInp, qCdInp, qDaInp, qDiagInp, qAngBInp].forEach(inp => {
+    if(inp) inp.addEventListener("input", buildAndAdjustFourSidedShape);
+  });
+
+  // Also re-fit 4-sided shape cleanly if user switches between Enclosing Circle and Enclosing Rectangle
+  encTypeSel?.addEventListener("change", () => {
+    if(targetCornerLabels.length === 4 && targetSideLabels.length === 4){
+      buildAndAdjustFourSidedShape();
+    } else {
+      runGridAndMonteCarlo(true);
+    }
+  });
+
+  // Clear side/corner labels when loading curved blob or clearing shape
+  document.getElementById("prSampSampleBlobBtn")?.addEventListener("click", () => {
+    targetCornerLabels = [];
+    targetSideLabels = [];
+  }, true);
+  document.getElementById("prSampClearBtn")?.addEventListener("click", () => {
+    targetCornerLabels = [];
+    targetSideLabels = [];
+  }, true);
+
+  [encTypeSel, methodSel, radiusInp, rectWInp, rectHInp, gridStepInp, mcCountInp].forEach(el => {
+    if(!el) return;
+    el.addEventListener("input", () => runGridAndMonteCarlo(false));
+    el.addEventListener("change", () => runGridAndMonteCarlo(true));
+  });
 })();
 
 </script>
