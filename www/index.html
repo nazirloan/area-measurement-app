@@ -2713,14 +2713,15 @@ body.large-field-mode input, body.large-field-mode select{
         Draw 4-Sided Quadrilateral (ABCD) by Side Values — Adjusts Shape &amp; Enclosing Circle/Rectangle Automatically
       </div>
       <div class="note" style="margin-top:0;margin-bottom:6px">
-        Enter the 4 side lengths <b>AB, BC, CD, DA</b> (and optional diagonal <b>AC</b> or angle <b>&ang;B</b>; if left blank, a well-proportioned quadrilateral is constructed from the 4 sides). The shape and enclosing Circle/Rectangle auto-scale to match your feet measurements.
+        Enter the 4 side lengths <b>AB, BC, CD, DA</b> (and optional diagonal <b>AC</b>, optional second diagonal <b>BD</b>, or angle <b>&ang;B</b>; if left blank, a well-proportioned quadrilateral is constructed from the 4 sides). The shape and enclosing Circle/Rectangle auto-scale to match your feet measurements.
       </div>
       <div class="advGrid2">
         <div class="advField"><label for="prSampQAB">Side AB (ft)</label><input type="number" id="prSampQAB" min="0.1" step="0.01" value="120" placeholder="e.g. 120"></div>
         <div class="advField"><label for="prSampQBC">Side BC (ft)</label><input type="number" id="prSampQBC" min="0.1" step="0.01" value="95" placeholder="e.g. 95"></div>
         <div class="advField"><label for="prSampQCD">Side CD (ft)</label><input type="number" id="prSampQCD" min="0.1" step="0.01" value="110" placeholder="e.g. 110"></div>
         <div class="advField"><label for="prSampQDA">Side DA (ft)</label><input type="number" id="prSampQDA" min="0.1" step="0.01" value="90" placeholder="e.g. 90"></div>
-        <div class="advField"><label for="prSampQDiag">Optional Diagonal AC (ft)</label><input type="number" id="prSampQDiag" min="0.1" step="0.01" placeholder="Auto if blank"></div>
+        <div class="advField"><label for="prSampQDiag">Optional Diagonal 1 — AC (ft)</label><input type="number" id="prSampQDiag" min="0.1" step="0.01" placeholder="Auto if blank"></div>
+        <div class="advField"><label for="prSampQDiag2">Optional Diagonal 2 — BD (ft)</label><input type="number" id="prSampQDiag2" min="0.1" step="0.01" placeholder="Auto if blank"></div>
         <div class="advField"><label for="prSampQAngB">Optional Angle &ang;B (&deg;)</label><input type="number" id="prSampQAngB" min="1" max="179" step="0.1" placeholder="e.g. 85"></div>
       </div>
       <div class="controls" style="margin-top:8px">
@@ -13644,33 +13645,87 @@ function calculateQuadAvgOppositeSides(){
   const qCdInp = document.getElementById("prSampQCD");
   const qDaInp = document.getElementById("prSampQDA");
   const qDiagInp = document.getElementById("prSampQDiag");
+  const qDiag2Inp = document.getElementById("prSampQDiag2");
   const qAngBInp = document.getElementById("prSampQAngB");
 
-  function solveQuadrilateralFromSides(ab, bc, cd, da, optDiagAC, optAngBDeg){
-    // Determine diagonal AC (p) either from user diagonal, user angle B, or cyclic/balanced diagonal
+  function solveQuadrilateralFromSides(ab, bc, cd, da, optDiagAC, optDiagBD, optAngBDeg){
+    const hasAC = Number.isFinite(optDiagAC) && optDiagAC > 0;
+    const hasBD = Number.isFinite(optDiagBD) && optDiagBD > 0;
+
+    // Case 1: Only second diagonal BD (q) is entered (without AC) -> build along BD = (0,0)->(q,0)
+    if(!hasAC && hasBD){
+      const q = optDiagBD;
+      if(ab + da <= q || ab + q <= da || da + q <= ab) return null;
+      if(bc + cd <= q || bc + q <= cd || cd + q <= bc) return null;
+
+      const ptB = { x: 0, y: 0 };
+      const ptD = { x: q, y: 0 };
+
+      const cosB1 = Math.min(1, Math.max(-1, (ab * ab + q * q - da * da) / (2 * ab * q)));
+      const sinB1 = Math.sqrt(Math.max(0, 1 - cosB1 * cosB1));
+      const ptA = { x: ab * cosB1, y: ab * sinB1 };
+
+      const cosB2 = Math.min(1, Math.max(-1, (bc * bc + q * q - cd * cd) / (2 * bc * q)));
+      const sinB2 = Math.sqrt(Math.max(0, 1 - cosB2 * cosB2));
+      const ptC = { x: bc * cosB2, y: -bc * sinB2 };
+
+      const pComputed = Math.hypot(ptC.x - ptA.x, ptC.y - ptA.y);
+      return { points: [ptA, ptB, ptC, ptD], diagAC: pComputed, diagBD: q };
+    }
+
+    // Case 2: Both diagonals AC (p) and BD (q) are entered -> verify closure & choose convex/non-convex orientation
+    if(hasAC && hasBD){
+      const p = optDiagAC;
+      const q = optDiagBD;
+      if(ab + bc <= p || ab + p <= bc || bc + p <= ab) return null;
+      if(cd + da <= p || cd + p <= da || da + p <= cd) return null;
+      if(ab + da <= q || ab + q <= da || da + q <= ab) return null;
+      if(bc + cd <= q || bc + q <= cd || cd + q <= bc) return null;
+
+      const diffSq = (bc * bc + da * da) - (ab * ab + cd * cd);
+      if(4 * p * p * q * q - diffSq * diffSq <= 0) return null;
+
+      const ptA = { x: 0, y: 0 };
+      const ptC = { x: p, y: 0 };
+
+      const cosA = Math.min(1, Math.max(-1, (ab * ab + p * p - bc * bc) / (2 * ab * p)));
+      const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+      const ptB = { x: ab * cosA, y: -ab * sinA };
+
+      const cosC2 = Math.min(1, Math.max(-1, (cd * cd + p * p - da * da) / (2 * cd * p)));
+      const sinC2 = Math.sqrt(Math.max(0, 1 - cosC2 * cosC2));
+      const ptD_opp = { x: p - cd * cosC2, y: cd * sinC2 };
+      const ptD_same = { x: p - cd * cosC2, y: -cd * sinC2 };
+
+      const errOpp = Math.abs(Math.hypot(ptB.x - ptD_opp.x, ptB.y - ptD_opp.y) - q);
+      const errSame = Math.abs(Math.hypot(ptB.x - ptD_same.x, ptB.y - ptD_same.y) - q);
+      const tol = Math.max(0.5, 0.03 * q);
+      if(Math.min(errOpp, errSame) > tol) return null;
+
+      const ptD = errOpp <= errSame ? ptD_opp : ptD_same;
+      return { points: [ptA, ptB, ptC, ptD], diagAC: p, diagBD: q };
+    }
+
+    // Case 3: Diagonal AC (p), Angle B, or Cyclic default
     let p = null;
-    if(Number.isFinite(optDiagAC) && optDiagAC > 0){
+    if(hasAC){
       p = optDiagAC;
     } else if(Number.isFinite(optAngBDeg) && optAngBDeg > 0 && optAngBDeg < 180){
       const radB = optAngBDeg * Math.PI / 180;
       p = Math.sqrt(Math.max(1e-6, ab * ab + bc * bc - 2 * ab * bc * Math.cos(radB)));
     } else {
-      // Valid diagonal range: max(|ab - bc|, |cd - da|) < p < min(ab + bc, cd + da)
       const pMin = Math.max(Math.abs(ab - bc), Math.abs(cd - da));
       const pMax = Math.min(ab + bc, cd + da);
       if(pMax <= pMin + 1e-6) return null;
-      // Cyclic quadrilateral diagonal formula (maximizes area & forms natural convex quadrilateral)
       const num = (ab * cd + bc * da) * (ab * bc + cd * da);
       const den = (ab * da + bc * cd);
       const pCyclic = den > 1e-9 ? Math.sqrt(num / den) : (0.5 * (pMin + pMax));
       p = Math.max(pMin + 0.05 * (pMax - pMin), Math.min(pMax - 0.05 * (pMax - pMin), pCyclic));
     }
 
-    // Verify triangle inequalities for ΔABC (ab, bc, p) and ΔACD (cd, da, p)
     if(ab + bc <= p || ab + p <= bc || bc + p <= ab) return null;
     if(cd + da <= p || cd + p <= da || da + p <= cd) return null;
 
-    // Place A = (0, 0), C = (p, 0), B above AC, D below AC
     const ptA = { x: 0, y: 0 };
     const ptC = { x: p, y: 0 };
 
@@ -13682,7 +13737,8 @@ function calculateQuadAvgOppositeSides(){
     const sinC2 = Math.sqrt(Math.max(0, 1 - cosC2 * cosC2));
     const ptD = { x: p - cd * cosC2, y: cd * sinC2 };
 
-    return { points: [ptA, ptB, ptC, ptD], diagAC: p };
+    const qComputed = Math.hypot(ptD.x - ptB.x, ptD.y - ptB.y);
+    return { points: [ptA, ptB, ptC, ptD], diagAC: p, diagBD: qComputed };
   }
 
   function buildAndAdjustFourSidedShape(){
@@ -13691,6 +13747,7 @@ function calculateQuadAvgOppositeSides(){
     const cd = parseFloat(qCdInp?.value);
     const da = parseFloat(qDaInp?.value);
     const diagAC = parseFloat(qDiagInp?.value);
+    const diagBD = parseFloat(qDiag2Inp?.value);
     const angB = parseFloat(qAngBInp?.value);
 
     if(!Number.isFinite(ab) || ab <= 0 || !Number.isFinite(bc) || bc <= 0 ||
@@ -13702,11 +13759,11 @@ function calculateQuadAvgOppositeSides(){
       return;
     }
 
-    const solved = solveQuadrilateralFromSides(ab, bc, cd, da, diagAC, angB);
+    const solved = solveQuadrilateralFromSides(ab, bc, cd, da, diagAC, diagBD, angB);
     if(!solved){
       if(statusEl){
         statusEl.className = "status warn";
-        statusEl.textContent = "Invalid 4-side / diagonal / angle combination: the longest side must be less than the sum of the other three sides, and diagonal AC must close both triangles.";
+        statusEl.textContent = "Invalid 4-side / diagonal / angle combination: ensure the sides and optional diagonals (AC, BD) satisfy triangle inequalities and form a closed quadrilateral.";
       }
       return;
     }
@@ -13776,7 +13833,7 @@ function calculateQuadAvgOppositeSides(){
 
   document.getElementById("prSampBuildQuadBtn")?.addEventListener("click", buildAndAdjustFourSidedShape);
 
-  [qAbInp, qBcInp, qCdInp, qDaInp, qDiagInp, qAngBInp].forEach(inp => {
+  [qAbInp, qBcInp, qCdInp, qDaInp, qDiagInp, qDiag2Inp, qAngBInp].forEach(inp => {
     if(inp) inp.addEventListener("input", buildAndAdjustFourSidedShape);
   });
 
