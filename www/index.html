@@ -1243,7 +1243,7 @@ body.large-field-mode input, body.large-field-mode select{
       </div>
       <div>
         <h1>Area Measurement</h1>
-        <p>Offline Field Survey • Triangulation &amp; True-Scale Geometry</p>
+        <p>Offline Field Survey â€¢ Triangulation &amp; True-Scale Geometry</p>
       </div>
     </div>
 
@@ -1285,9 +1285,9 @@ body.large-field-mode input, body.large-field-mode select{
       <option value="startBtn" selected>Start / Redraw Field</option>
       <option value="nextSketchBtn">New Field (+ Save Current)</option>
       <option value="fitActualViewBtn">Fit Sketch to Screen</option>
-      <option value="panSketchBtn">✋ Pan Sketch: OFF</option>
+      <option value="panSketchBtn">âœ‹ Pan Sketch: OFF</option>
       <option value="movePolygonBtn">Move Polygon: OFF</option>
-      <option value="freehandDrawBtn">✍️ Finger / S Pen Draw: OFF</option>
+      <option value="freehandDrawBtn">âœï¸ Finger / S Pen Draw: OFF</option>
     </select>
     <button type="button" id="runSketchActionBtn" class="primary smallBtn" title="Run Selected Sketch Action">Run</button>
   </div>
@@ -1304,13 +1304,13 @@ body.large-field-mode input, body.large-field-mode select{
   <button id="startBtn" class="primary">Start / Redraw Field</button>
   <button id="nextSketchBtn" class="warning">New Field (+ Save Current)</button>
   <button id="fitActualViewBtn" class="accent" type="button">Fit Sketch to Screen</button>
-  <button id="panSketchBtn" class="secondary" type="button">✋ Pan Sketch: OFF</button>
+  <button id="panSketchBtn" class="secondary" type="button">âœ‹ Pan Sketch: OFF</button>
   <button id="movePolygonBtn" class="secondary" type="button">Move Polygon: OFF</button>
 </div>
 
 <div class="controls">
-  <button id="freehandDrawBtn" class="secondary" type="button">✍️ Finger / S Pen Draw: OFF</button>
-  <button id="gpsBoundaryBtn" class="secondary" type="button">📍 GPS Boundary: OFF</button>
+  <button id="freehandDrawBtn" class="secondary" type="button">âœï¸ Finger / S Pen Draw: OFF</button>
+  <button id="gpsBoundaryBtn" class="secondary" type="button">ðŸ“ GPS Boundary: OFF</button>
   <button id="captureGpsPtBtn" class="accent" type="button" style="display:none">+ Add GPS Corner</button>
   <button id="clearBtn" class="danger">Clear Current</button>
 </div>
@@ -1330,7 +1330,7 @@ body.large-field-mode input, body.large-field-mode select{
 
 
 <div id="freehandToolbar" style="display:none;margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--bg-subtle);border:1.5px solid var(--accent-primary);flex-wrap:wrap;gap:8px;align-items:center">
-  <span style="font-size:12px;font-weight:800;color:var(--accent-primary)">✍️ Finger / S Pen Mode:</span>
+  <span style="font-size:12px;font-weight:800;color:var(--accent-primary)">âœï¸ Finger / S Pen Mode:</span>
   <select id="freehandSubMode" style="width:auto;min-width:195px;padding:6px 8px;font-size:12px;font-weight:700">
     <option value="boundary_snap" selected>Draw Field Boundary (Auto-Detect Corners)</option>
     <option value="ink_notes">Freehand Sketch Notes / Annotations</option>
@@ -1394,7 +1394,7 @@ body.large-field-mode input, body.large-field-mode select{
         <select id="advTargetVertex"><option value="LAST">Last Vertex</option></select>
       </div>
     </div>
-    <div class="status" id="advAccuracyStatus" style="margin-top:8px">Slope: 0&deg; (Horizontal = Measured) • Setback: 0 ft</div>
+    <div class="status" id="advAccuracyStatus" style="margin-top:8px">Slope: 0&deg; (Horizontal = Measured) â€¢ Setback: 0 ft</div>
   </div>
 
   <!-- Option 2: India & Kashmir Area Converter -->
@@ -1435,12 +1435,12 @@ body.large-field-mode input, body.large-field-mode select{
             <option value="bigha_pucca" data-sqft="27225">Bigha Pucca (27,225 sq ft)</option>
             <option value="bigha_kaccha" data-sqft="9075">Bigha Kaccha (9,075 sq ft)</option>
             <option value="biswa_pucca" data-sqft="1361.25">Biswa Pucca (1,361.25 sq ft)</option>
-            <option value="katha_bihar" data-sqft="1361.25">Katha — Bihar/UP (1,361.25 sq ft)</option>
-            <option value="katha_bengal" data-sqft="720">Katha — West Bengal (720 sq ft)</option>
-            <option value="guntha" data-sqft="1089">Guntha — MH/KA/GJ (1,089 sq ft)</option>
-            <option value="cent" data-sqft="435.6">Cent — South India (435.6 sq ft)</option>
-            <option value="ground" data-sqft="2400">Ground — Tamil Nadu (2,400 sq ft)</option>
-            <option value="lessa" data-sqft="144">Lessa — Assam (144 sq ft)</option>
+            <option value="katha_bihar" data-sqft="1361.25">Katha â€” Bihar/UP (1,361.25 sq ft)</option>
+            <option value="katha_bengal" data-sqft="720">Katha â€” West Bengal (720 sq ft)</option>
+            <option value="guntha" data-sqft="1089">Guntha â€” MH/KA/GJ (1,089 sq ft)</option>
+            <option value="cent" data-sqft="435.6">Cent â€” South India (435.6 sq ft)</option>
+            <option value="ground" data-sqft="2400">Ground â€” Tamil Nadu (2,400 sq ft)</option>
+            <option value="lessa" data-sqft="144">Lessa â€” Assam (144 sq ft)</option>
           </optgroup>
         </select>
       </div>
@@ -1568,7 +1568,7 @@ body.large-field-mode input, body.large-field-mode select{
   <div class="canvasOverlayTopRight">
     <div class="scaleBadge" id="scaleBadge">Mode: Rough Sketch (Not to Scale)</div>
     <div class="canvasActionRow">
-      <button id="zoomOutSketchBtn" class="secondary overlayBtn" type="button">− Zoom Out</button>
+      <button id="zoomOutSketchBtn" class="secondary overlayBtn" type="button">âˆ’ Zoom Out</button>
       <button id="zoomInSketchBtn" class="secondary overlayBtn" type="button">+ Zoom In</button>
       <button id="resetSketchZoomBtn" class="secondary overlayBtn" type="button">Reset Zoom</button>
       <button id="canvasFitScreenBtn" class="accent overlayBtn" type="button">Fit Sketch to Screen</button>
@@ -1583,14 +1583,14 @@ body.large-field-mode input, body.large-field-mode select{
     <div class="canvasAreaReadout" id="canvasAreaReadout">
       <div class="areaTitle">Total Field Area</div>
       <div class="areaMain" id="cvSqft">0.00 sq ft</div>
-      <div class="areaSub" id="cvUnits">0.0000 Marla • 0.0000 Kanal</div>
+      <div class="areaSub" id="cvUnits">0.0000 Marla â€¢ 0.0000 Kanal</div>
     </div>
   </div>
 
   <!-- Floating On-Sketch Side Value Editor (Complete Feet + Feet & Inches) -->
   <div class="sketchSideEditor" id="sketchSideEditor">
     <div class="edHeader" id="edDragHeader" title="Drag by hand to move popup">
-      <span><span id="edSideTitle">Side B1 (P1–P2)</span><span class="edDragHint">✋ Drag</span></span>
+      <span><span id="edSideTitle">Side B1 (P1â€“P2)</span><span class="edDragHint">âœ‹ Drag</span></span>
       <button type="button" class="edClose" id="edCloseBtn" title="Close">&times;</button>
     </div>
     <div class="edRow">
@@ -1617,7 +1617,7 @@ body.large-field-mode input, body.large-field-mode select{
   <!-- Multi-Side Triangle Read & Edit Popup (All 3 sides of tapped triangle) -->
   <div class="triSidesPopup" id="triSidesPopup">
     <div class="tpHeader" id="tpDragHeader" title="Drag by hand to move popup">
-      <span><span id="tpTitle">Triangle T1 (P1–P2–P3)</span><span class="tpDragHint">✋ Drag</span></span>
+      <span><span id="tpTitle">Triangle T1 (P1â€“P2â€“P3)</span><span class="tpDragHint">âœ‹ Drag</span></span>
       <button type="button" class="edClose" id="tpCloseBtn" title="Close">&times;</button>
     </div>
     <div class="tpSummary" id="tpAreaReadout">Enter all 3 side lengths to view Heron &amp; Kahan areas.</div>
@@ -1652,7 +1652,7 @@ body.large-field-mode input, body.large-field-mode select{
 <h2>2. Triangulation Status</h2>
 <div class="mode" id="modeLabel">Mode: Draw Field</div>
 <div class="status" id="triangleStatus">
-  Finish the field first. Tap existing corners (P1, P2…) or tap directly ON a main boundary line to snap new boundary vertices (A1, A2…).
+  Finish the field first. Tap existing corners (P1, P2â€¦) or tap directly ON a main boundary line to snap new boundary vertices (A1, A2â€¦).
 </div>
 </div>
 
@@ -1690,8 +1690,8 @@ body.large-field-mode input, body.large-field-mode select{
 <div class="card" id="sideRegisterCard">
 <h2>4. Unique Side Register</h2>
 <p class="note">
-  Each unique pair of vertices gets one side ID. Outer boundary segments between consecutive P-points are <b>B1, B2…</b>;
-  all internal chords/diagonals are <b>D1, D2…</b>. Shared sides keep one ID and one measurement across every triangle.
+  Each unique pair of vertices gets one side ID. Outer boundary segments between consecutive P-points are <b>B1, B2â€¦</b>;
+  all internal chords/diagonals are <b>D1, D2â€¦</b>. Shared sides keep one ID and one measurement across every triangle.
 </p>
 <div class="tableWrap">
 <table id="sideTable">
@@ -1730,7 +1730,7 @@ body.large-field-mode input, body.large-field-mode select{
 <div class="splitBox" id="fieldSplitBox">
   <h3 style="margin:0 0 4px;color:var(--accent-primary)">Split Field into Target Areas (Based on Measured Boundaries)</h3>
   <div class="note" style="margin-top:0">
-    After calculating total field area, enter target division parts below and click <b>Suggest Division</b>. Divisions are suggested using your measured boundary sides (B1, B2…), internal chords (D1, D2…), and triangle areas.
+    After calculating total field area, enter target division parts below and click <b>Suggest Division</b>. Divisions are suggested using your measured boundary sides (B1, B2â€¦), internal chords (D1, D2â€¦), and triangle areas.
   </div>
   <div id="splitInputsList">
     <div class="splitRow">
@@ -1833,7 +1833,7 @@ body.large-field-mode input, body.large-field-mode select{
       <button id="divRecalcExactSplitBtn" class="accent smallBtn" type="button">Auto-Align Exact Target Split Areas</button>
       <button id="divApplyEndpointValsBtn" class="primary smallBtn" type="button">Apply All Endpoint Values</button>
     </div>
-    <div class="divisionHandleHint">Enter exact distance in <b>feet</b> or <b>%</b> along any boundary side (B1, B2…) or drag the round handles on the sketch. Endpoints stay locked onto the field boundary in both Full Field View and Triangle View.</div>
+    <div class="divisionHandleHint">Enter exact distance in <b>feet</b> or <b>%</b> along any boundary side (B1, B2â€¦) or drag the round handles on the sketch. Endpoints stay locked onto the field boundary in both Full Field View and Triangle View.</div>
     <div id="divAreaPreserveReadout" class="note" style="margin-top:6px;font-weight:700;color:var(--text-main)"></div>
   </div>
   <div id="splitSuggestionOutput" class="splitResultCard" style="display:none"></div>
@@ -1859,7 +1859,7 @@ body.large-field-mode input, body.large-field-mode select{
     </div>
 
     <div class="controls" style="margin-top:8px">
-      <button type="button" id="optRunBtn" class="primary smallBtn">⚡ Optimize &amp; Place Strip Lines</button>
+      <button type="button" id="optRunBtn" class="primary smallBtn">âš¡ Optimize &amp; Place Strip Lines</button>
       <button type="button" id="optEqualizeSharesBtn" class="secondary smallBtn">Balance Shares Equally</button>
     </div>
 
@@ -1884,18 +1884,20 @@ body.large-field-mode input, body.large-field-mode select{
 <div id="standaloneTab" class="tabSection">
 <div class="container">
 <div class="card">
-  <h2>Shape Area Calc — Interactive True-Proportion Geometry</h2>
+  <h2>Shape Area Calc â€” Interactive True-Proportion Geometry</h2>
   <p class="note" style="margin-top:0">
-    Select a shape below. A default reference sketch with corner IDs (<b>A, B, C…</b>) and side IDs (<b>AB, BC…</b>) appears automatically; once you enter side lengths, angles, or coordinates, the sketch adjusts to true scale with your values labeled on every side.
+    Select a shape below. A default reference sketch with corner IDs (<b>A, B, Câ€¦</b>) and side IDs (<b>AB, BCâ€¦</b>) appears automatically; once you enter side lengths, angles, or coordinates, the sketch adjusts to true scale with your values labeled on every side.
   </p>
 
   <div class="controls" id="shapeCalcTabsBar" style="margin-bottom:10px;gap:5px">
     <button class="scTabBtn primary smallBtn" data-sc="scTriangle" type="button">Triangle</button>
-    <button class="scTabBtn secondary smallBtn" data-sc="scQuadDiag" type="button">Irregular quadrilateral — 4 sides + diagonal</button>
-    <button class="scTabBtn secondary smallBtn" data-sc="scQuadFourSides" type="button">Irregular quadrilateral — 4 sides only (Max / Brahmagupta)</button>
-    <button class="scTabBtn secondary smallBtn" data-sc="scQuadAvgSides" type="button">Quadrilateral — 4 sides only (½(AB+DC) × ½(BC+AD) Approx.)</button>
-    <button class="scTabBtn secondary smallBtn" data-sc="scQuadOneAngle" type="button">Quadrilateral — 4 sides + 1 angle</button>
-    <button class="scTabBtn secondary smallBtn" data-sc="scQuadAngles" type="button">quadrilateral — 4 sides + 4 angles</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadDiag" type="button">Irregular quadrilateral â€” 4 sides + diagonal</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadTwoDiags" type="button">Quadrilateral â€” 4 sides + 2 diagonals</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadDiagIntersect" type="button">Quadrilateral â€” 4 sides + 2 diagonals (Intersection &rarr; 4 Triangles)</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadFourSides" type="button">Irregular quadrilateral â€” 4 sides only (Max / Brahmagupta)</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadAvgSides" type="button">Quadrilateral â€” 4 sides only (Â½(AB+DC) Ã— Â½(BC+AD) Approx.)</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadOneAngle" type="button">Quadrilateral â€” 4 sides + 1 angle</button>
+    <button class="scTabBtn secondary smallBtn" data-sc="scQuadAngles" type="button">quadrilateral â€” 4 sides + 4 angles</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scRectangle" type="button">Rectangle</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scSquare" type="button">Square</button>
     <button class="scTabBtn secondary smallBtn" data-sc="scParallelogram" type="button">Parallelogram</button>
@@ -1907,7 +1909,7 @@ body.large-field-mode input, body.large-field-mode select{
 
   <!-- 1. TRIANGLE -->
   <div id="scTriangle" class="scPane">
-    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Triangle (3 Sides — Heron &amp; Kahan)</h3>
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Triangle (3 Sides â€” Heron &amp; Kahan)</h3>
     <div class="calcGrid">
       <div class="fieldGroup"><label for="stSideA">Side AB (a, ft)</label><input type="number" id="stSideA" min="0" step="0.01" placeholder="e.g. 120"></div>
       <div class="fieldGroup"><label for="stSideB">Side BC (b, ft)</label><input type="number" id="stSideB" min="0" step="0.01" placeholder="e.g. 145"></div>
@@ -1923,20 +1925,20 @@ body.large-field-mode input, body.large-field-mode select{
       <div class="resCard">
         <div class="title">Heron's Formula Area</div>
         <div class="bigVal" id="stHeronSqft">0.0000 sq ft</div>
-        <div class="subVal" id="stHeronUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+        <div class="subVal" id="stHeronUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
       </div>
       <div class="resCard kahan">
         <div class="title">Kahan's Formula Area (Stable)</div>
         <div class="bigVal" id="stKahanSqft">0.0000 sq ft</div>
-        <div class="subVal" id="stKahanUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+        <div class="subVal" id="stKahanUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
       </div>
     </div>
-    <div class="status" id="stExtraMetrics" style="margin-top:8px">Semi-perimeter (s): — | Perimeter: — | Angles (A, B, C): —</div>
+    <div class="status" id="stExtraMetrics" style="margin-top:8px">Semi-perimeter (s): â€” | Perimeter: â€” | Angles (A, B, C): â€”</div>
   </div>
 
-  <!-- 2. IRREGULAR QUADRILATERAL — 4 SIDES + DIAGONAL -->
+  <!-- 2. IRREGULAR QUADRILATERAL â€” 4 SIDES + DIAGONAL -->
   <div id="scQuadDiag" class="scPane" style="display:none">
-    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Irregular Quadrilateral — 4 Sides + Diagonal AC</h3>
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Irregular Quadrilateral â€” 4 Sides + Diagonal AC</h3>
     <p class="note" style="margin-top:0">Diagonal <b>AC (p)</b> divides quadrilateral <b>ABCD</b> into <b>&Delta;ABC</b> and <b>&Delta;ACD</b>.</p>
     <div class="calcGrid">
       <div class="fieldGroup"><label for="qdA">Side AB (a, ft)</label><input type="number" id="qdA" min="0" step="0.01" placeholder="e.g. 100"></div>
@@ -1953,22 +1955,96 @@ body.large-field-mode input, body.large-field-mode select{
     <canvas id="quadCanvas" style="touch-action:none" width="760" height="320" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
     <div class="resultRow">
       <div class="resCard">
-        <div class="title">Quad Area — Heron's Formula</div>
+        <div class="title">Quad Area â€” Heron's Formula</div>
         <div class="bigVal" id="qdHeronSqft">0.0000 sq ft</div>
-        <div class="subVal" id="qdHeronUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+        <div class="subVal" id="qdHeronUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
       </div>
       <div class="resCard kahan">
-        <div class="title">Quad Area — Kahan's Formula</div>
+        <div class="title">Quad Area â€” Kahan's Formula</div>
         <div class="bigVal" id="qdKahanSqft">0.0000 sq ft</div>
-        <div class="subVal" id="qdKahanUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+        <div class="subVal" id="qdKahanUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
       </div>
     </div>
-    <div class="status" id="qdBreakdown" style="margin-top:8px">&Delta;ABC: — | &Delta;ACD: —</div>
+    <div class="status" id="qdBreakdown" style="margin-top:8px">&Delta;ABC: â€” | &Delta;ACD: â€”</div>
   </div>
 
-  <!-- 2B. IRREGULAR QUADRILATERAL — 4 SIDES ONLY (BRAHMAGUPTA MAX AREA) -->
+  <!-- 2A2. QUADRILATERAL â€” 4 SIDES + 2 DIAGONALS (BRETSCHNEIDER DIAGONAL FORMULA) -->
+  <div id="scQuadTwoDiags" class="scPane" style="display:none">
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral â€” 4 Sides + 2 Diagonals (Exact Bretschneider Formula)</h3>
+    <p class="note" style="margin-top:0">
+      Uses the exact 4-sides &amp; 2-diagonals identity (Bretschneider / Coolidge diagonal formula):
+      <b>Area = &frac14; &radic;<span style="text-decoration:overline">4p&sup2;q&sup2; &minus; (b&sup2; + d&sup2; &minus; a&sup2; &minus; c&sup2;)&sup2;</span></b>,
+      where <b>a = AB, b = BC, c = CD, d = DA</b> are the four consecutive sides and <b>p = AC, q = BD</b> are the two diagonals.
+    </p>
+    <div class="calcGrid">
+      <div class="fieldGroup"><label for="q2dA">Side AB (a, ft)</label><input type="number" id="q2dA" min="0" step="0.01" placeholder="e.g. 100"></div>
+      <div class="fieldGroup"><label for="q2dB">Side BC (b, ft)</label><input type="number" id="q2dB" min="0" step="0.01" placeholder="e.g. 120"></div>
+      <div class="fieldGroup"><label for="q2dC">Side CD (c, ft)</label><input type="number" id="q2dC" min="0" step="0.01" placeholder="e.g. 90"></div>
+      <div class="fieldGroup"><label for="q2dD">Side DA (d, ft)</label><input type="number" id="q2dD" min="0" step="0.01" placeholder="e.g. 110"></div>
+      <div class="fieldGroup"><label for="q2dP">Diagonal AC (p, ft)</label><input type="number" id="q2dP" min="0" step="0.01" placeholder="e.g. 150"></div>
+      <div class="fieldGroup"><label for="q2dQ">Diagonal BD (q, ft)</label><input type="number" id="q2dQ" min="0" step="0.01" placeholder="e.g. 142"></div>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <button id="q2dCalcBtn" class="primary smallBtn" type="button">Calculate &amp; Adjust Sketch</button>
+      <button id="q2dClearBtn" class="secondary smallBtn" type="button">Reset Default</button>
+    </div>
+    <div class="status" id="q2dStatus">Default quadrilateral ABCD preview shown below. Enter 4 sides (AB, BC, CD, DA) and 2 diagonals (AC, BD).</div>
+    <canvas id="quadTwoDiagsCanvas" style="touch-action:none" width="760" height="320" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
+    <div class="resultRow">
+      <div class="resCard">
+        <div class="title">Exact Quadrilateral Area (Bretschneider)</div>
+        <div class="bigVal" id="q2dAreaSqft">0.0000 sq ft</div>
+        <div class="subVal" id="q2dUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
+      </div>
+      <div class="resCard kahan">
+        <div class="title">Geometric Closure &amp; Diagonal Check</div>
+        <div class="bigVal" id="q2dCheckVal">â€”</div>
+        <div class="subVal" id="q2dSubTri">Sub-triangles &amp; Cayley-Menger consistency check</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2A3. QUADRILATERAL â€” 4 SIDES + 2 DIAGONALS (DIAGONAL INTERSECTION -> 4 TRIANGLES) -->
+  <div id="scQuadDiagIntersect" class="scPane" style="display:none">
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral â€” 4 Sides + 2 Diagonals (Diagonal Intersection O &rarr; 4 Triangles)</h3>
+    <p class="note" style="margin-top:0">
+      Enter the 4 outer sides <b>AB (a), BC (b), CD (c), DA (d)</b> and both diagonals <b>AC (p), BD (q)</b>.
+      The method reconstructs vertices <b>A, B, C, D</b>, estimates the exact diagonal intersection point <b>O = AC &cap; BD</b>, computes the 4 sub-segments <b>AO, OC, BO, OD</b> (where <b>AO + OC = AC</b> and <b>BO + OD = BD</b>), splits the quadrilateral into <b>4 triangles (&Delta;AOB, &Delta;BOC, &Delta;COD, &Delta;DOA)</b>, and sums their individual triangle areas via <b>Kahan &amp; Heron</b> formulas.
+    </p>
+    <div class="calcGrid">
+      <div class="fieldGroup"><label for="qdiA">Side AB (a, ft)</label><input type="number" id="qdiA" min="0" step="0.01" placeholder="e.g. 100"></div>
+      <div class="fieldGroup"><label for="qdiB">Side BC (b, ft)</label><input type="number" id="qdiB" min="0" step="0.01" placeholder="e.g. 120"></div>
+      <div class="fieldGroup"><label for="qdiC">Side CD (c, ft)</label><input type="number" id="qdiC" min="0" step="0.01" placeholder="e.g. 90"></div>
+      <div class="fieldGroup"><label for="qdiD">Side DA (d, ft)</label><input type="number" id="qdiD" min="0" step="0.01" placeholder="e.g. 110"></div>
+      <div class="fieldGroup"><label for="qdiP">Diagonal AC (p, ft)</label><input type="number" id="qdiP" min="0" step="0.01" placeholder="e.g. 150"></div>
+      <div class="fieldGroup"><label for="qdiQ">Diagonal BD (q, ft)</label><input type="number" id="qdiQ" min="0" step="0.01" placeholder="e.g. 142"></div>
+    </div>
+    <div class="controls" style="margin-top:8px">
+      <button id="qdiCalcBtn" class="primary smallBtn" type="button">Estimate Intersection O &amp; Compute 4 Triangles</button>
+      <button id="qdiClearBtn" class="secondary smallBtn" type="button">Reset Default</button>
+    </div>
+    <div class="status" id="qdiStatus">Default quadrilateral ABCD with diagonal intersection O shown below. Enter 4 sides and 2 diagonals.</div>
+    <canvas id="quadDiagIntersectCanvas" style="touch-action:none" width="760" height="340" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
+    <div class="resultRow">
+      <div class="resCard">
+        <div class="title">Total Area (Sum of 4 Triangles â€” Kahan)</div>
+        <div class="bigVal" id="qdiTotalKahanSqft">0.0000 sq ft</div>
+        <div class="subVal" id="qdiTotalUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
+      </div>
+      <div class="resCard kahan">
+        <div class="title">Estimated Diagonal Intersection Segments (O)</div>
+        <div class="bigVal" id="qdiSegSummary">AO, OC | BO, OD</div>
+        <div class="subVal" id="qdiHeronCompare">Heron 4-Triangle Sum: â€” | Bretschneider Check: â€”</div>
+      </div>
+    </div>
+    <div class="status" id="qdiFourTriBreakdown" style="margin-top:8px;line-height:1.6">
+      <b>4 Sub-Triangles Breakdown:</b> Enter values above to view &Delta;AOB, &Delta;BOC, &Delta;COD, and &Delta;DOA.
+    </div>
+  </div>
+
+  <!-- 2B. IRREGULAR QUADRILATERAL â€” 4 SIDES ONLY (BRAHMAGUPTA MAX AREA) -->
   <div id="scQuadFourSides" class="scPane" style="display:none">
-    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Irregular Quadrilateral — 4 Sides Only (Brahmagupta's Maximum Area)</h3>
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Irregular Quadrilateral â€” 4 Sides Only (Brahmagupta's Maximum Area)</h3>
     <p class="note" style="margin-top:0">
       With only four sides <b>AB (a), BC (b), CD (c), DA (d)</b> known, a general quadrilateral is flexible. Brahmagupta's formula gives the <b>maximum possible area</b> (attained when inscribed in a circle):
       <b>Area<sub>max</sub> = &radic;((s &minus; a)(s &minus; b)(s &minus; c)(s &minus; d))</b>, where <b>s = (a + b + c + d) &divide; 2</b>.
@@ -1989,19 +2065,19 @@ body.large-field-mode input, body.large-field-mode select{
       <div class="resCard">
         <div class="title">Maximum Area (Brahmagupta's Formula)</div>
         <div class="bigVal" id="q4sMaxSqft">0.0000 sq ft</div>
-        <div class="subVal" id="q4sMaxUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+        <div class="subVal" id="q4sMaxUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
       </div>
       <div class="resCard kahan">
         <div class="title">Perimeter &amp; Semi-Perimeter (s)</div>
-        <div class="bigVal" id="q4sSemiVal">s = —</div>
+        <div class="bigVal" id="q4sSemiVal">s = â€”</div>
         <div class="subVal" id="q4sFeasibility">Enter 4 sides to check polygon closure</div>
       </div>
     </div>
   </div>
 
-  <!-- 2B2. QUADRILATERAL — 4 SIDES ONLY (TRADITIONAL / APPROXIMATE AVERAGE OPPOSITE SIDES) -->
+  <!-- 2B2. QUADRILATERAL â€” 4 SIDES ONLY (TRADITIONAL / APPROXIMATE AVERAGE OPPOSITE SIDES) -->
   <div id="scQuadAvgSides" class="scPane" style="display:none">
-    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral — 4 Sides Only (&frac12;(AB + DC) &times; &frac12;(BC + AD) Approx.)</h3>
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral â€” 4 Sides Only (&frac12;(AB + DC) &times; &frac12;(BC + AD) Approx.)</h3>
     <p class="note" style="margin-top:0">
       Traditional patwari / field-approximation formula using the product of average opposite sides:
       <b>Area<sub>approx</sub> = &frac12;(AB + DC) &times; &frac12;(BC + AD)</b>.
@@ -2023,19 +2099,19 @@ body.large-field-mode input, body.large-field-mode select{
       <div class="resCard">
         <div class="title">Approximate Area (&frac12;(AB+DC) &times; &frac12;(BC+AD))</div>
         <div class="bigVal" id="qAvgSqft">0.0000 sq ft</div>
-        <div class="subVal" id="qAvgUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+        <div class="subVal" id="qAvgUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
       </div>
       <div class="resCard kahan">
         <div class="title">Average Opposite Sides Breakdown</div>
-        <div class="bigVal" id="qAvgMeansVal">—</div>
+        <div class="bigVal" id="qAvgMeansVal">â€”</div>
         <div class="subVal" id="qAvgNote">Approx. formula (overestimates skewed plots)</div>
       </div>
     </div>
   </div>
 
-  <!-- 2C. QUADRILATERAL — 4 SIDES + 1 INTERIOR ANGLE -->
+  <!-- 2C. QUADRILATERAL â€” 4 SIDES + 1 INTERIOR ANGLE -->
   <div id="scQuadOneAngle" class="scPane" style="display:none">
-    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral — 4 Sides + 1 Interior Angle</h3>
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral â€” 4 Sides + 1 Interior Angle</h3>
     <p class="note" style="margin-top:0">
       Enter sides <b>AB (a), BC (b), CD (c), DA (d)</b> and one interior angle (default <b>&ang;B</b> between AB and BC). Diagonal <b>AC</b> splits the plot into <b>&Delta;ABC</b> (SAS: &frac12;ab&middot;sin B) and <b>&Delta;ACD</b> (Heron with AC, c, d).
     </p>
@@ -2056,19 +2132,19 @@ body.large-field-mode input, body.large-field-mode select{
       <div class="resCard">
         <div class="title">Total Quadrilateral Area</div>
         <div class="bigVal" id="q1aArea">0.0000 sq ft</div>
-        <div class="subVal" id="q1aUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div>
+        <div class="subVal" id="q1aUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div>
       </div>
       <div class="resCard kahan">
         <div class="title">Sub-Triangle &amp; Diagonal AC</div>
-        <div class="bigVal" id="q1aDiag">AC = —</div>
-        <div class="subVal" id="q1aBreakdown">&Delta;ABC: — | &Delta;ACD: —</div>
+        <div class="bigVal" id="q1aDiag">AC = â€”</div>
+        <div class="subVal" id="q1aBreakdown">&Delta;ABC: â€” | &Delta;ACD: â€”</div>
       </div>
     </div>
   </div>
 
-  <!-- 3. QUADRILATERAL — 4 SIDES + 4 ANGLES -->
+  <!-- 3. QUADRILATERAL â€” 4 SIDES + 4 ANGLES -->
   <div id="scQuadAngles" class="scPane" style="display:none">
-    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral — 4 Sides + 4 Interior Angles</h3>
+    <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Quadrilateral â€” 4 Sides + 4 Interior Angles</h3>
     <p class="note" style="margin-top:0">Corners <b>A, B, C, D</b> and sides <b>AB, BC, CD, DA</b>. Interior angles must sum to <b>360&deg;</b>.</p>
     <div class="calcGrid">
       <div class="fieldGroup"><label for="qaA">Side AB (ft)</label><input type="number" id="qaA" min="0" step="0.01" placeholder="e.g. 100"></div>
@@ -2087,8 +2163,8 @@ body.large-field-mode input, body.large-field-mode select{
     <div class="status" id="qaStatus">Default quadrilateral ABCD preview shown below. Enter 4 sides and 4 interior angles.</div>
     <canvas id="quadAnglesCanvas" style="touch-action:none" width="760" height="320" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
     <div class="resultRow">
-      <div class="resCard"><div class="title">Area</div><div class="bigVal" id="qaArea">0.0000 sq ft</div><div class="subVal" id="qaUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre</div></div>
-      <div class="resCard kahan"><div class="title">Consistency Check</div><div class="bigVal" id="qaCheck">—</div><div class="subVal" id="qaDiag">Diagonal AC: —</div></div>
+      <div class="resCard"><div class="title">Area</div><div class="bigVal" id="qaArea">0.0000 sq ft</div><div class="subVal" id="qaUnits">0.0000 Marla â€¢ 0.0000 Kanal â€¢ 0.0000 Acre</div></div>
+      <div class="resCard kahan"><div class="title">Consistency Check</div><div class="bigVal" id="qaCheck">â€”</div><div class="subVal" id="qaDiag">Diagonal AC: â€”</div></div>
     </div>
   </div>
 
@@ -2168,8 +2244,8 @@ body.large-field-mode input, body.large-field-mode select{
   <!-- 10. ANY POLYGON USING ORDERED X,Y COORDINATES -->
   <div id="scCoordPoly" class="scPane" style="display:none">
     <h3 style="margin:4px 0 6px;color:var(--accent-primary)">Any Polygon Using Ordered (X, Y) Coordinates</h3>
-    <p class="note" style="margin-top:0">Enter vertices as <b>x,y</b> pairs in boundary order separated by semicolons (e.g. <b>0,0; 120,0; 140,75; 50,110; -10,60</b>). Side IDs (AB, BC…) and computed side lengths appear automatically on the sketch.</p>
-    <div class="fieldGroup"><label for="polyCoords">Ordered Coordinates (x,y; x,y; … in ft)</label><input type="text" id="polyCoords" placeholder="0,0; 120,0; 140,75; 50,110; -10,60"></div>
+    <p class="note" style="margin-top:0">Enter vertices as <b>x,y</b> pairs in boundary order separated by semicolons (e.g. <b>0,0; 120,0; 140,75; 50,110; -10,60</b>). Side IDs (AB, BCâ€¦) and computed side lengths appear automatically on the sketch.</p>
+    <div class="fieldGroup"><label for="polyCoords">Ordered Coordinates (x,y; x,y; â€¦ in ft)</label><input type="text" id="polyCoords" placeholder="0,0; 120,0; 140,75; 50,110; -10,60"></div>
     <div class="controls" style="margin-top:8px"><button id="polyClearBtn" class="secondary smallBtn" type="button">Reset Default</button></div>
     <div class="status" id="polyResult">Default coordinate polygon preview shown below. Enter ordered X,Y coordinates to plot &amp; calculate.</div>
     <canvas id="coordPolyCanvas" style="touch-action:none" width="760" height="320" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
@@ -2189,21 +2265,22 @@ body.large-field-mode input, body.large-field-mode select{
   <p class="note">Select a shape category below to view formal definitions, practical land-surveying applications, side-based formulas, and angle-based formulas.</p>
 
   <div class="formulaSelector" id="formulaChips">
-    <button class="fChip active" data-target="all">All Shapes</button>
+    <button class="fChip active" data-target="all">All Shapes &amp; Methods</button>
     <button class="fChip" data-target="f-triangle">Triangles (Heron, Kahan, SAS)</button>
-    <button class="fChip" data-target="f-irreg-quad">Irregular Quadrilaterals</button>
+    <button class="fChip" data-target="f-irreg-quad">Irregular Quadrilaterals (1 &amp; 2 Diagonals, 4 Sides, 1 &amp; 4 Angles)</button>
     <button class="fChip" data-target="f-square">Square</button>
     <button class="fChip" data-target="f-rect">Rectangle</button>
     <button class="fChip" data-target="f-rhombus">Rhombus</button>
     <button class="fChip" data-target="f-trap">Trapezium</button>
     <button class="fChip" data-target="f-para">Parallelogram</button>
-    <button class="fChip" data-target="f-kite">Kite & Cyclic Quad</button>
-    <button class="fChip" data-target="f-circle">Circle & Sector</button>
+    <button class="fChip" data-target="f-kite">Kite &amp; Cyclic Quad</button>
+    <button class="fChip" data-target="f-poly">Regular &amp; Coordinate Polygons</button>
+    <button class="fChip" data-target="f-circle">Circle, Grid &amp; Monte Carlo Sampling</button>
   </div>
 
   <!-- 1. TRIANGLES -->
   <div class="formulaBox" data-cat="f-triangle">
-    <h3>1. Triangle — Heron's Formula (Three Sides Known)</h3>
+    <h3>1. Triangle â€” Heron's Formula (Three Sides Known)</h3>
     <div class="formulaDef">
       <b>Definition:</b> A closed three-sided polygon determined uniquely by the lengths of its three sides <i>a, b, c</i>.
     </div>
@@ -2219,7 +2296,7 @@ body.large-field-mode input, body.large-field-mode select{
   </div>
 
   <div class="formulaBox" data-cat="f-triangle">
-    <h3>2. Triangle — Kahan's Formula (Numerically Stable Three-Side Formula)</h3>
+    <h3>2. Triangle â€” Kahan's Formula (Numerically Stable Three-Side Formula)</h3>
     <div class="formulaDef">
       <b>Definition:</b> A rearranged, floating-point-safe formulation of Heron's formula introduced by numerical analyst William Kahan.
     </div>
@@ -2234,7 +2311,7 @@ body.large-field-mode input, body.large-field-mode select{
   </div>
 
   <div class="formulaBox" data-cat="f-triangle">
-    <h3>3. Triangle — Angle-Based (SAS) & Base-Altitude Formulas</h3>
+    <h3>3. Triangle â€” Angle-Based (SAS) & Base-Altitude Formulas</h3>
     <div class="formulaDef">
       <b>Definition:</b> Area expressed via two adjacent sides <i>a, b</i> and their included interior angle <i>&theta;</i>, or via a baseline and perpendicular offset height <i>h</i>.
     </div>
@@ -2244,31 +2321,47 @@ body.large-field-mode input, body.large-field-mode select{
     <div class="mathBlock">
       <b>SAS Formula:</b> &nbsp; Area = <span class="frac"><span>1</span><span>2</span></span> a &middot; b &middot; sin(&theta;)
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <b>Base–Height:</b> &nbsp; Area = <span class="frac"><span>1</span><span>2</span></span> &times; b &times; h
+      <b>Baseâ€“Height:</b> &nbsp; Area = <span class="frac"><span>1</span><span>2</span></span> &times; b &times; h
     </div>
   </div>
 
   <!-- 2. IRREGULAR QUADRILATERALS -->
   <div class="formulaBox" data-cat="f-irreg-quad">
-    <h3>4. Irregular Quadrilateral — 4 Sides Only (Brahmagupta Maximum Area) &amp; 4 Sides + 1 Angle</h3>
+    <h3>4. Irregular Quadrilateral â€” 4 Sides + 2 Diagonals, 1 Diagonal, 4 Sides Only &amp; Angle Formulas</h3>
     <div class="formulaDef">
-      <b>Definition:</b> A four-sided polygon with side lengths <i>a, b, c, d</i>. Because a flexible four-sided frame can change shape without changing side lengths, four sides alone determine a <b>maximum possible area</b> (when cyclic), while adding one interior angle (such as <b>&ang;B</b>) fixes diagonal <b>AC</b> and splits the quadrilateral into two triangles.
+      <b>Definition:</b> A four-sided polygon <b>ABCD</b> with consecutive side lengths <i>a = AB, b = BC, c = CD, d = DA</i> and diagonals <i>p = AC, q = BD</i>. Measuring both diagonals (<i>p, q</i>), one diagonal (<i>p</i>), one interior angle (&ang;B), or opposite angles (&alpha;, &gamma;) uniquely fixes the quadrilateral's exact area; when only four sides are known, Brahmagupta's formula yields the maximum cyclic area while the traditional average-opposite-sides formula provides a rectangular approximation.
     </div>
     <div class="formulaApp">
-      <b>Applications:</b> Used in preliminary land estimates when only four boundary lengths are recorded (Brahmagupta maximum area) or when four sides plus one corner angle are measured on site.
+      <b>Applications:</b> Core surveying formulas for four-corner plots: measuring all 4 sides and both diagonals (<b>Bretschneider 4-sides + 2-diagonals identity</b>) gives an exact, angle-free area with built-in diagonal closure verification; measuring 1 diagonal splits the plot into two Kahan/Heron triangles; measuring 4 sides + 1 corner angle solves SAS + Heron triangles.
     </div>
     <div class="mathBlock">
-      <b>Four Sides Only — Maximum Area (Brahmagupta's Formula):</b><br>
-      s = <span class="frac"><span>a + b + c + d</span><span>2</span></span><br>
+      <b>A. Four Sides + Two Diagonals (Exact Bretschneider / Coolidge Diagonal Formula):</b><br>
+      Area = <span class="frac"><span>1</span><span>4</span></span> &radic;<span class="sqrt">4p<sup>2</sup>q<sup>2</sup> &minus; (b<sup>2</sup> + d<sup>2</sup> &minus; a<sup>2</sup> &minus; c<sup>2</sup>)<sup>2</sup></span>
+      <div class="varList">where <b>a = AB, b = BC, c = CD, d = DA</b> are consecutive sides, and <b>p = AC, q = BD</b> are the two diagonals.</div><br>
+
+      <b>B. Four Sides + Two Diagonals via Intersection Point O = AC &cap; BD (4 Triangles):</b><br>
+      Estimate intersection point <b>O</b> splitting <b>AC = AO + OC</b> and <b>BD = BO + OD</b>, then sum the 4 sub-triangles:<br>
+      Area = Area(&Delta;AOB: a, AO, BO) + Area(&Delta;BOC: b, BO, OC) + Area(&Delta;COD: c, OC, OD) + Area(&Delta;DOA: d, OD, AO)<br><br>
+
+      <b>C. Four Sides + One Diagonal (p = AC Split into &Delta;ABC &amp; &Delta;ACD):</b><br>
+      Area = Area<sub>Kahan/Heron</sub>(a, b, p) + Area<sub>Kahan/Heron</sub>(c, d, p)<br><br>
+
+      <b>D. Four Sides Only â€” Maximum Possible Area (Brahmagupta's Cyclic Formula):</b><br>
+      s = <span class="frac"><span>a + b + c + d</span><span>2</span></span>, &nbsp;
       Area<sub>max</sub> = &radic;<span class="sqrt">(s &minus; a)(s &minus; b)(s &minus; c)(s &minus; d)</span><br><br>
-      <b>Four Sides + One Angle (&ang;B between a and b, Diagonal AC):</b><br>
+
+      <b>E. Four Sides Only â€” Traditional Average Opposite Sides (Approximation):</b><br>
+      Area<sub>approx</sub> = <span class="frac"><span>AB + DC</span><span>2</span></span> &times; <span class="frac"><span>BC + AD</span><span>2</span></span>
+      <div class="varList">Exact only for rectangles; overestimates skewed or non-rectangular plots.</div><br>
+
+      <b>F. Four Sides + One Angle (&ang;B between a and b, Diagonal AC):</b><br>
       AC = &radic;<span class="sqrt">a<sup>2</sup> + b<sup>2</sup> &minus; 2ab&middot;cos(&ang;B)</span>, &nbsp;
-      Area = <span class="frac"><span>1</span><span>2</span></span> a&middot;b&middot;sin(&ang;B) + Area<sub>Heron</sub>(AC, c, d)<br><br>
-      <b>Diagonal Split (Diagonal p):</b><br>
-      Area = Area(&Delta;<sub>1</sub>: a, b, p) + Area(&Delta;<sub>2</sub>: c, d, p)<br><br>
-      <b>Bretschneider's Formula (Opposite Angles &alpha;, &gamma;):</b><br>
+      Area = <span class="frac"><span>1</span><span>2</span></span> a&middot;b&middot;sin(&ang;B) + Area<sub>Kahan/Heron</sub>(AC, c, d)<br><br>
+
+      <b>G. Four Sides + Four Interior Angles (Bretschneider's Angle Formula, &alpha; = &ang;A, &gamma; = &ang;C):</b><br>
       &theta; = <span class="frac"><span>&alpha; + &gamma;</span><span>2</span></span>, &nbsp;
       Area = &radic;<span class="sqrt">(s &minus; a)(s &minus; b)(s &minus; c)(s &minus; d) &minus; a&middot;b&middot;c&middot;d &middot; cos<sup>2</sup>(&theta;)</span>
+      &nbsp;=&nbsp; <span class="frac"><span>1</span><span>2</span></span> a&middot;b&middot;sin(&ang;B) + <span class="frac"><span>1</span><span>2</span></span> c&middot;d&middot;sin(&ang;D)
     </div>
   </div>
 
@@ -2369,18 +2462,44 @@ body.large-field-mode input, body.large-field-mode select{
     </div>
   </div>
 
-  <!-- 9. CIRCLE & SECTOR -->
-  <div class="formulaBox" data-cat="f-circle">
-    <h3>11. Circle &amp; Circular Sector</h3>
+  <!-- 9. REGULAR POLYGON & COORDINATE POLYGON -->
+  <div class="formulaBox" data-cat="f-poly">
+    <h3>11. Regular Polygon &amp; Ordered (X, Y) Coordinate Polygon (Shoelace Formula)</h3>
     <div class="formulaDef">
-      <b>Definition:</b> A locus of points equidistant (radius <i>r</i>) from a center point; a sector is a wedge bounded by two radii and an arc of central angle <i>&theta;</i>.
+      <b>Definition:</b> A <b>Regular Polygon</b> has <i>n</i> equal sides of length <i>s</i> and equal interior angles. An <b>Ordered Coordinate Polygon</b> is defined by <i>n</i> boundary vertices <i>(x<sub>1</sub>, y<sub>1</sub>), (x<sub>2</sub>, y<sub>2</sub>), â€¦, (x<sub>n</sub>, y<sub>n</sub>)</i> traced in sequential order around the perimeter.
     </div>
     <div class="formulaApp">
-      <b>Applications:</b> Circular wells, water storage tanks, roundabouts, and curved road-bend plot boundaries.
+      <b>Applications:</b> Regular hexagonal/octagonal structures and GPS / total-station / traverse surveys where boundary corner coordinates <i>(X, Y)</i> are recorded in feet.
     </div>
     <div class="mathBlock">
-      <b>Full Circle:</b> &nbsp; Area = &pi; r<sup>2</sup> &nbsp;&nbsp;|&nbsp;&nbsp; Circumference = 2 &pi; r<br>
-      <b>Circular Sector (&theta; in degrees):</b> &nbsp; Area = <span class="frac"><span>&theta;</span><span>360&deg;</span></span> &times; &pi; r<sup>2</sup>
+      <b>Regular Polygon (n sides of length s):</b><br>
+      Area = <span class="frac"><span>n &middot; s<sup>2</sup></span><span>4 &middot; tan(&pi; / n)</span></span>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      Interior Angle = <span class="frac"><span>(n &minus; 2) &times; 180&deg;</span><span>n</span></span><br><br>
+      <b>Any Polygon from Ordered Coordinates (Gauss's Shoelace Formula):</b><br>
+      Area = <span class="frac"><span>1</span><span>2</span></span> &left;|&nbsp; &Sigma;<sub>i=1..n</sub> (x<sub>i</sub> y<sub>i+1</sub> &minus; x<sub>i+1</sub> y<sub>i</sub>) &nbsp;&right|
+      <div class="varList">where <b>(x<sub>n+1</sub>, y<sub>n+1</sub>) = (x<sub>1</sub>, y<sub>1</sub>)</b> closes the boundary loop.</div>
+    </div>
+  </div>
+
+  <!-- 10. CIRCLE, SECTOR, GRID & MONTE CARLO SAMPLING -->
+  <div class="formulaBox" data-cat="f-circle">
+    <h3>12. Circle, Circular Sector &amp; Enclosing Grid / Monte Carlo Area Estimation</h3>
+    <div class="formulaDef">
+      <b>Definition:</b> A <b>Circle</b> is the locus of points at radius <i>R</i> from a center point. In <b>Enclosing Grid &amp; Monte Carlo Area Estimation</b>, any irregular or curved plot is enclosed inside a known <b>Reference Circle</b> (<i>A<sub>enc</sub> = &pi;R<sup>2</sup></i>) or <b>Reference Rectangle</b> (<i>A<sub>enc</sub> = W &times; H</i>), and area is estimated from the fraction of uniform grid cells or random sample points falling inside the plot boundary.
+    </div>
+    <div class="formulaApp">
+      <b>Applications:</b> Circular wells/tanks, curved road-bend plots, and irregular pond/orchard/map boundaries traced from photos where analytical side decomposition is impractical.
+    </div>
+    <div class="mathBlock">
+      <b>Full Circle:</b> &nbsp; Area = &pi; R<sup>2</sup> &nbsp;&nbsp;|&nbsp;&nbsp; Circumference = 2 &pi; R<br>
+      <b>Circular Sector (&theta; in degrees):</b> &nbsp; Area = <span class="frac"><span>&theta;</span><span>360&deg;</span></span> &times; &pi; R<sup>2</sup><br><br>
+      <b>Enclosing Circle / Rectangle Grid &amp; Monte Carlo Estimator:</b><br>
+      A<sub>enclosing</sub> = &pi; R<sup>2</sup> &nbsp;(Circle) &nbsp;&nbsp;or&nbsp;&nbsp; W &times; H &nbsp;(Rectangle)<br>
+      Estimated Area &nbsp;A&#770; = <span class="frac"><span>k</span><span>N</span></span> &times; A<sub>enclosing</sub>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      Standard Error (SE) = A<sub>enclosing</sub> &radic;<span class="sqrt"><span class="frac"><span>(k/N)(1 &minus; k/N)</span><span>N</span></span></span>
+      <div class="varList">where <b>k</b> = grid cell centers or random sample points inside the plot boundary, and <b>N</b> = total samples inside the enclosing figure.</div>
     </div>
   </div>
 
@@ -2394,34 +2513,34 @@ body.large-field-mode input, body.large-field-mode select{
 <div id="howtoTab" class="tabSection">
 <div class="container">
 <div class="card">
-  <h2>How to Use This Application — Step-by-Step Guide</h2>
+  <h2>How to Use This Application â€” Step-by-Step Guide</h2>
   <div class="instructions">
     <div class="step">
-      <b>Step 1 — Draw the Field Boundary:</b><br>
-      Open <b>1. Field Sketch</b> and tap <b>Start / Redraw Field</b>. Tap/click around the outer corners of your land plot in order to place boundary points <b>P1, P2, P3, P4…</b> (or use <b>📍 GPS Boundary</b>). Use <b>Undo Point</b> if you misplace a corner, then press <b>Finish Field</b> once all outer corners are marked.
+      <b>Step 1 â€” Draw the Field Boundary:</b><br>
+      Open <b>1. Field Sketch</b> and tap <b>Start / Redraw Field</b>. Tap/click around the outer corners of your land plot in order to place boundary points <b>P1, P2, P3, P4â€¦</b> (or use <b>ðŸ“ GPS Boundary</b>). Use <b>Undo Point</b> if you misplace a corner, then press <b>Finish Field</b> once all outer corners are marked.
     </div>
     <div class="step">
-      <b>Step 2 — Divide the Field into Triangles:</b><br>
-      Tap any three vertices to form a triangle. You can select existing boundary points (<b>P1, P2…</b>), reuse previously created internal points (<b>A1, A2…</b>), or tap anywhere <b>inside/on</b> the field boundary to place a new vertex (<b>A1, A2…</b>). Points outside the polygon are blocked automatically. Press <b>Add Triangle</b>; once triangles cover 100% of the polygon, <b>Add Triangle</b> locks automatically.
+      <b>Step 2 â€” Divide the Field into Triangles:</b><br>
+      Tap any three vertices to form a triangle. You can select existing boundary points (<b>P1, P2â€¦</b>), reuse previously created internal points (<b>A1, A2â€¦</b>), or tap anywhere <b>inside/on</b> the field boundary to place a new vertex (<b>A1, A2â€¦</b>). Points outside the polygon are blocked automatically. Press <b>Add Triangle</b>; once triangles cover 100% of the polygon, <b>Add Triangle</b> locks automatically.
     </div>
     <div class="step">
-      <b>Step 3 — Enter Measured Side Lengths (in Feet):</b><br>
-      In <b>Section 3 (Triangle Measurement Table)</b> or directly on the sketch, enter the actual ground-measured length in feet (or feet &amp; inches) for each side (<b>B1, B2…</b> for boundary edges and <b>D1, D2…</b> for internal diagonals/chords). Shared sides auto-sync everywhere, and both <b>Heron's Area</b> and <b>Kahan's Area</b> compute instantly.
+      <b>Step 3 â€” Enter Measured Side Lengths (in Feet):</b><br>
+      In <b>Section 3 (Triangle Measurement Table)</b> or directly on the sketch, enter the actual ground-measured length in feet (or feet &amp; inches) for each side (<b>B1, B2â€¦</b> for boundary edges and <b>D1, D2â€¦</b> for internal diagonals/chords). Shared sides auto-sync everywhere, and both <b>Heron's Area</b> and <b>Kahan's Area</b> compute instantly.
     </div>
     <div class="step">
-      <b>Step 4 — Adjust Shape to True Scale &amp; Zoom Triangles:</b><br>
+      <b>Step 4 â€” Adjust Shape to True Scale &amp; Zoom Triangles:</b><br>
       After entering all triangle side lengths, click <b>Submit Sides &amp; Adjust Shape</b>. The sketch reshapes proportionally to match your measurements, color-coding every triangle and showing its area. Tap any triangle on the sketch (or use the zoom buttons) to zoom into a single triangle or return to <b>Full Field View</b>.
     </div>
     <div class="step">
-      <b>Step 5 — Lite Mode, Multiple Fields &amp; Exports:</b><br>
+      <b>Step 5 â€” Lite Mode, Multiple Fields &amp; Exports:</b><br>
       Toggle <b>Lite Mode</b> in the header for a focused boundary-and-triangulation workflow with side values entered on the sketch. Use <b>New Field (+ Save Current)</b> to save multiple plots offline, and use <b>Section 5</b> to export <b>PDF</b>, <b>JPG</b>, <b>CSV</b>, or <b>XLS</b>.
     </div>
     <div class="step">
-      <b>Step 6 — Shape Area Calc (Including 4-Side Brahmagupta &amp; 4-Side + 1-Angle):</b><br>
-      Use <b>2. Shape Area Calc</b> for standalone shapes with live sketches: <b>Irregular quadrilateral — 4 sides only (Max / Brahmagupta)</b> computes the maximum area <b>&radic;((s&minus;a)(s&minus;b)(s&minus;c)(s&minus;d))</b> where <b>s = (a+b+c+d)&divide;2</b>, while <b>Quadrilateral — 4 sides + 1 angle</b> splits the plot along diagonal <b>AC</b> using angle <b>&ang;B</b> and side lengths.
+      <b>Step 6 â€” Shape Area Calc (Including 4-Side Brahmagupta &amp; 4-Side + 1-Angle):</b><br>
+      Use <b>2. Shape Area Calc</b> for standalone shapes with live sketches: <b>Irregular quadrilateral â€” 4 sides only (Max / Brahmagupta)</b> computes the maximum area <b>&radic;((s&minus;a)(s&minus;b)(s&minus;c)(s&minus;d))</b> where <b>s = (a+b+c+d)&divide;2</b>, while <b>Quadrilateral â€” 4 sides + 1 angle</b> splits the plot along diagonal <b>AC</b> using angle <b>&ang;B</b> and side lengths.
     </div>
     <div class="step">
-      <b>Step 7 — Formulas Reference, Plan Reader &amp; Basic Calc:</b><br>
+      <b>Step 7 â€” Formulas Reference, Plan Reader &amp; Basic Calc:</b><br>
       Use <b>3. Shape Formulas</b> to review definitions, surveying applications, and side/angle/Brahmagupta/Bretschneider formulas, <b>5. Basic Calc</b> for quick arithmetic, and <b>6. Sketch &amp; Photo/Plan Reader</b> to import sketches or notes.
     </div>
   </div>
@@ -2484,7 +2603,7 @@ body.large-field-mode input, body.large-field-mode select{
 <div class="card">
   <h2>6. Sketch-to-Draft &amp; Photo / Plan Reader</h2>
   <p class="note" style="margin-top:0">
-    Convert a <b>photo of a hand-drawn sketch / revenue map / site plan</b> or <b>written survey notes</b> into a clean, ready-to-measure Field Sketch with automatic triangulation and calibrated side lengths—100% offline on your device.
+    Convert a <b>photo of a hand-drawn sketch / revenue map / site plan</b> or <b>written survey notes</b> into a clean, ready-to-measure Field Sketch with automatic triangulation and calibrated side lengthsâ€”100% offline on your device.
   </p>
 
   <div class="controls" style="margin-bottom:10px">
@@ -2497,11 +2616,11 @@ body.large-field-mode input, body.large-field-mode select{
   <div id="prPhotoPane">
     <div class="fieldManagerBar" style="margin-top:0">
       <label for="prImageInput" class="primary smallBtn" style="cursor:pointer;border-radius:8px;padding:8px 12px;font-weight:700;font-size:12.5px;margin:0;display:inline-block;">
-        📷 Upload / Take Photo of Sketch or Plan
+        ðŸ“· Upload / Take Photo of Sketch or Plan
       </label>
       <input type="file" id="prImageInput" accept="image/*" style="display:none">
-      <button type="button" id="prAutoDetectBtn" class="accent smallBtn" disabled>✨ Auto-Detect Boundary Corners</button>
-      <button type="button" id="prCalibrateScaleBtn" class="warning smallBtn" disabled>📏 Calibrate Scale Bar: OFF</button>
+      <button type="button" id="prAutoDetectBtn" class="accent smallBtn" disabled>âœ¨ Auto-Detect Boundary Corners</button>
+      <button type="button" id="prCalibrateScaleBtn" class="warning smallBtn" disabled>ðŸ“ Calibrate Scale Bar: OFF</button>
       <button type="button" id="prUndoCornerBtn" class="secondary smallBtn" disabled>Undo Last Corner</button>
       <button type="button" id="prClearCornersBtn" class="danger smallBtn" disabled>Clear Pins</button>
     </div>
@@ -2520,7 +2639,7 @@ body.large-field-mode input, body.large-field-mode select{
     </div>
 
     <div class="status" id="prPhotoStatus" style="margin-top:8px">
-      Upload a photo of a paper sketch, cadastral/revenue map, or plot plan to detect or trace boundary corners (<b>P1, P2, P3…</b>).
+      Upload a photo of a paper sketch, cadastral/revenue map, or plot plan to detect or trace boundary corners (<b>P1, P2, P3â€¦</b>).
     </div>
 
     <div class="canvasWrap" style="margin-top:8px">
@@ -2551,7 +2670,7 @@ body.large-field-mode input, body.large-field-mode select{
     <textarea id="prNotesInput" rows="5" style="width:100%;padding:10px;border:1.5px solid var(--border-color);border-radius:9px;background:var(--input-bg);color:var(--input-text);font-size:13.5px;font-family:inherit;line-height:1.5" placeholder="Example: 4 corners: B1 = 120 ft, B2 = 95 ft, B3 = 110 ft, B4 = 90 ft, diagonal D1 = 148 ft"></textarea>
 
     <div class="controls" style="margin-top:8px">
-      <button type="button" id="prParseNotesBtn" class="accent">✨ Parse Notes &amp; Generate Draft</button>
+      <button type="button" id="prParseNotesBtn" class="accent">âœ¨ Parse Notes &amp; Generate Draft</button>
       <button type="button" id="prLoadSampleNote1Btn" class="secondary smallBtn">Sample: 4-Side + Diagonal</button>
       <button type="button" id="prLoadSampleNote2Btn" class="secondary smallBtn">Sample: Compass Bearings</button>
       <button type="button" id="prLoadSampleNote3Btn" class="secondary smallBtn">Sample: 5-Corner Coordinates</button>
@@ -2591,7 +2710,7 @@ body.large-field-mode input, body.large-field-mode select{
     <!-- 4-Sided Shape with Side Values Panel inside Grid & Monte Carlo Area -->
     <div id="prSampQuadBox" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--bg-subtle);border:1.5px solid var(--accent-primary)">
       <div style="font-size:12.5px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">
-        Draw 4-Sided Quadrilateral (ABCD) by Side Values — Adjusts Shape &amp; Enclosing Circle/Rectangle Automatically
+        Draw 4-Sided Quadrilateral (ABCD) by Side Values â€” Adjusts Shape &amp; Enclosing Circle/Rectangle Automatically
       </div>
       <div class="note" style="margin-top:0;margin-bottom:6px">
         Enter the 4 side lengths <b>AB, BC, CD, DA</b> (and optional diagonal <b>AC</b> or angle <b>&ang;B</b>; if left blank, a well-proportioned quadrilateral is constructed from the 4 sides). The shape and enclosing Circle/Rectangle auto-scale to match your feet measurements.
@@ -2652,6 +2771,7 @@ body.large-field-mode input, body.large-field-mode select{
       <button type="button" id="prSampAutoFitBtn" class="warning smallBtn">Auto-Fit Enclosing Shape Tightly</button>
       <button type="button" id="prSampRunBtn" class="primary smallBtn">Run Grid &amp; Monte Carlo Estimate</button>
       <button type="button" id="prSampReseedBtn" class="secondary smallBtn">New Random Seed</button>
+      <button type="button" id="prSampUnlockDrawBtn" class="secondary smallBtn" style="display:none">Unlock Point Drawing</button>
     </div>
 
     <div class="status" id="prSampStatus" style="margin-top:8px">
@@ -2666,12 +2786,12 @@ body.large-field-mode input, body.large-field-mode select{
       <div class="resCard">
         <div class="title">Uniform Grid Sampling Estimate</div>
         <div class="bigVal" id="prSampGridArea">0.00 sq ft</div>
-        <div class="subVal" id="prSampGridSub">k / N = 0 / 0 cells inside • 0.0000 Marla • 0.0000 Kanal</div>
+        <div class="subVal" id="prSampGridSub">k / N = 0 / 0 cells inside â€¢ 0.0000 Marla â€¢ 0.0000 Kanal</div>
       </div>
       <div class="resCard kahan">
         <div class="title">Monte Carlo Sampling Estimate</div>
         <div class="bigVal" id="prSampMcArea">0.00 sq ft</div>
-        <div class="subVal" id="prSampMcSub">k / N = 0 / 0 dots inside • ±0.00 sq ft SE</div>
+        <div class="subVal" id="prSampMcSub">k / N = 0 / 0 dots inside â€¢ Â±0.00 sq ft SE</div>
       </div>
     </div>
   </div>
@@ -3194,7 +3314,7 @@ function openSketchSideEditor(side){
   }
   if(!side) return;
   activeEditingSideKey = side.key;
-  edSideTitle.textContent = `${side.id} (${side.u1} – ${side.u2})`;
+  edSideTitle.textContent = `${side.id} (${side.u1} â€“ ${side.u2})`;
   edCompleteFt.value = side.length !== "" ? side.length : "";
   edFeet.value = side.feetPart !== "" && side.feetPart !== undefined ? side.feetPart : "";
   edInches.value = side.inchPart !== "" && side.inchPart !== undefined ? side.inchPart : "";
@@ -3331,7 +3451,7 @@ const movePolygonBtn = document.getElementById("movePolygonBtn");
 
 function syncPanModeUI(){
   if(panSketchBtn){
-    panSketchBtn.textContent = panSketchMode ? "✋ Pan Sketch: ON" : "✋ Pan Sketch: OFF";
+    panSketchBtn.textContent = panSketchMode ? "âœ‹ Pan Sketch: ON" : "âœ‹ Pan Sketch: OFF";
     panSketchBtn.className = panSketchMode ? "warning" : "secondary";
   }
   if(!panSketchMode && !movePolygonMode){
@@ -3353,10 +3473,10 @@ panSketchBtn.addEventListener("click", function(){
   if(panSketchMode){
     canvas.style.cursor = "grab";
     fieldStatus.className = "status adjusted";
-    fieldStatus.textContent = "✋ Pan Sketch ON: Drag anywhere with one finger or mouse to pan the view (geometry & area stay unchanged).";
+    fieldStatus.textContent = "âœ‹ Pan Sketch ON: Drag anywhere with one finger or mouse to pan the view (geometry & area stay unchanged).";
   } else {
     fieldStatus.className = "status";
-    fieldStatus.textContent = "✋ Pan Sketch OFF.";
+    fieldStatus.textContent = "âœ‹ Pan Sketch OFF.";
   }
 });
 
@@ -3492,7 +3612,7 @@ canvas.addEventListener("pointerdown", function(e){
         openSketchSideEditor(tappedSide);
       } else {
         fieldStatus.className = "status warn";
-        fieldStatus.textContent = "Tap directly on any side line or side badge (B1, D1…) to enter its length.";
+        fieldStatus.textContent = "Tap directly on any side line or side badge (B1, D1â€¦) to enter its length.";
       }
       return;
     }
@@ -3778,7 +3898,7 @@ function restoreState(snap){
   }
 
   fieldStatus.className = shapeAdjusted ? "status adjusted" : "status";
-  fieldStatus.innerHTML = `Loaded <b>${snap.fieldName}</b> (${boundaryCount} boundary points, ${triangles.length} triangles). Edit any side length or triangle directly—changes auto-save.`;
+  fieldStatus.innerHTML = `Loaded <b>${snap.fieldName}</b> (${boundaryCount} boundary points, ${triangles.length} triangles). Edit any side length or triangle directlyâ€”changes auto-save.`;
   renderSavedSketchTabs();
   redraw();
 }
@@ -3810,7 +3930,7 @@ function renderSavedSketchTabs(){
     const marlaVal = (areaVal / 272.25).toFixed(2);
     const opt = document.createElement("option");
     opt.value = snap.uid;
-    opt.textContent = `${snap.fieldName} — ${areaVal.toFixed(1)} sq ft (${marlaVal} M)${isCurrent ? " [Active]" : ""}`;
+    opt.textContent = `${snap.fieldName} â€” ${areaVal.toFixed(1)} sq ft (${marlaVal} M)${isCurrent ? " [Active]" : ""}`;
     if(isCurrent) opt.selected = true;
     dd.appendChild(opt);
   });
@@ -3914,7 +4034,7 @@ finishBtn.addEventListener("click", function(){
 
   triangleStatus.className = "status";
   triangleStatus.textContent =
-    "Tap existing corners (P1, P2…) or tap directly ON a boundary line to place vertices (A1, A2…). Points inside or outside the boundary are blocked.";
+    "Tap existing corners (P1, P2â€¦) or tap directly ON a boundary line to place vertices (A1, A2â€¦). Points inside or outside the boundary are blocked.";
   fieldStatus.className = "status";
   fieldStatus.textContent =
     `Field boundary finished with ${boundaryCount} boundary points. Divide the polygon into triangles.`;
@@ -3996,7 +4116,7 @@ function handleTriangleVertexTap(p){
     if(!snapped){
       triangleStatus.className = "status warn";
       triangleStatus.textContent =
-        "Boundary-Only Mode: Tap directly on an existing corner (P1, P2…) or along a main boundary line—points inside or outside the boundary are blocked.";
+        "Boundary-Only Mode: Tap directly on an existing corner (P1, P2â€¦) or along a main boundary lineâ€”points inside or outside the boundary are blocked.";
       return;
     }
 
@@ -4029,7 +4149,7 @@ function handleTriangleVertexTap(p){
   }
 
   selectedVertexUids.push(target.uid);
-  const names = selectedVertexUids.join(" – ");
+  const names = selectedVertexUids.join(" â€“ ");
 
   if(selectedVertexUids.length < 3){
     triangleStatus.className = "status";
@@ -4057,7 +4177,7 @@ function handleTriangleVertexTap(p){
     if(Math.abs(cross(va, vb, vc)) < 1.0){
       triangleStatus.className = "status warn";
       triangleStatus.textContent =
-        "These three vertices are collinear. Selection cleared—pick non-collinear vertices.";
+        "These three vertices are collinear. Selection clearedâ€”pick non-collinear vertices.";
       selectedVertexUids = [];
       cleanupUnusedAuxVertices();
       updatePointList();
@@ -4145,7 +4265,7 @@ function addTriangleFromSelection(){
   if(existingDup){
     triangleStatus.className = "status warn";
     triangleStatus.innerHTML =
-      `<b>Duplicate Triangle Blocked:</b> Triangle <b>${selectedVertexUids.join("–")}</b> already exists as <b>${existingDup.id}</b>.`;
+      `<b>Duplicate Triangle Blocked:</b> Triangle <b>${selectedVertexUids.join("â€“")}</b> already exists as <b>${existingDup.id}</b>.`;
     selectedVertexUids = [];
     addTriBtn.disabled = true;
     cancelTriBtn.disabled = true;
@@ -4527,7 +4647,7 @@ function buildTriZoomChips(){
       btn.style.color = col.text;
     }
     const areaTxt = areas.kahan !== null ? ` (${areas.kahan.toFixed(1)} sq ft)` : "";
-    btn.textContent = `${t.id}: ${t.v.join("–")}${areaTxt}`;
+    btn.textContent = `${t.id}: ${t.v.join("â€“")}${areaTxt}`;
     btn.addEventListener("click", () => {
       applyAdjustedViewport(isSel ? null : t.id);
     });
@@ -4545,7 +4665,7 @@ function handleAdjustedTriangleTap(p){
       const areas = getTriangleAreas(t);
       fieldStatus.className = "status adjusted";
       fieldStatus.innerHTML = nextZoom
-        ? `Zoomed into <b>${t.id}</b> (${t.v.join("–")}) — Kahan Area: <b>${areas.kahan.toFixed(2)} sq ft</b> | Heron Area: <b>${areas.heron.toFixed(2)} sq ft</b>. Tap again or click "Full Field View" to zoom out.`
+        ? `Zoomed into <b>${t.id}</b> (${t.v.join("â€“")}) â€” Kahan Area: <b>${areas.kahan.toFixed(2)} sq ft</b> | Heron Area: <b>${areas.heron.toFixed(2)} sq ft</b>. Tap again or click "Full Field View" to zoom out.`
         : `Showing full adjusted field view.`;
       return;
     }
@@ -4563,7 +4683,7 @@ function adjustFieldGeometryToMeasuredSides(){
     const res = getTriangleAreas(t);
     if(res.kahan === null){
       fieldStatus.className = "status warn";
-      fieldStatus.innerHTML = `<span class="bad">Cannot adjust shape:</span> Triangle <b>${t.id}</b> (${t.v.join("–")}) does not have 3 valid side lengths satisfying the triangle inequality.`;
+      fieldStatus.innerHTML = `<span class="bad">Cannot adjust shape:</span> Triangle <b>${t.id}</b> (${t.v.join("â€“")}) does not have 3 valid side lengths satisfying the triangle inequality.`;
       return;
     }
   }
@@ -4628,7 +4748,7 @@ function adjustFieldGeometryToMeasuredSides(){
         const cands = circleIntersections(posA.x, posA.y, rA, posB.x, posB.y, rB);
         if(!cands){
           fieldStatus.className = "status warn";
-          fieldStatus.innerHTML = `<span class="bad">Geometric mismatch in ${t.id}:</span> Side lengths (${rA} ft, ${rB} ft) cannot meet across ${kA}–${kB}.`;
+          fieldStatus.innerHTML = `<span class="bad">Geometric mismatch in ${t.id}:</span> Side lengths (${rA} ft, ${rB} ft) cannot meet across ${kA}â€“${kB}.`;
           return;
         }
 
@@ -4889,16 +5009,16 @@ function updateCalculatedCellsAndRegisters(){
       .join(", ");
 
     const ftInDisp = (s.length === "")
-      ? "—"
+      ? "â€”"
       : `${s.feetPart !== "" ? s.feetPart : 0}' ${s.inchPart !== "" ? Number(s.inchPart).toFixed(2) : "0"}"`;
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><b>${s.id}</b></td>
       <td>${s.type}</td>
-      <td>${s.u1} – ${s.u2}</td>
-      <td>${s.length === "" ? "—" : Number(s.length).toFixed(3) + " ft"}</td>
+      <td>${s.u1} â€“ ${s.u2}</td>
+      <td>${s.length === "" ? "â€”" : Number(s.length).toFixed(3) + " ft"}</td>
       <td>${ftInDisp}</td>
-      <td>${usedBy || "—"}</td>
+      <td>${usedBy || "â€”"}</td>
     `;
     sideTableBody.appendChild(tr);
   });
@@ -4931,7 +5051,7 @@ function updateCalculatedCellsAndRegisters(){
   } else {
     measureStatus.innerHTML =
       `<b>${validCount}/${triangles.length}</b> triangle(s) have valid measurements. ` +
-      `Total Area — Kahan: <b>${totalKahan.toFixed(2)} sq ft</b> | Heron: <b>${totalHeron.toFixed(2)} sq ft</b>.` +
+      `Total Area â€” Kahan: <b>${totalKahan.toFixed(2)} sq ft</b> | Heron: <b>${totalHeron.toFixed(2)} sq ft</b>.` +
       (allValid ? ` Ready! Click <b>Submit Sides & Adjust Shape</b>.` : "");
   }
 
@@ -4988,7 +5108,7 @@ function updateTotals(totalKahanSqFt, totalHeronSqFt){
   const cvSqft = document.getElementById("cvSqft");
   const cvUnits = document.getElementById("cvUnits");
   if(cvSqft) cvSqft.textContent = `${totalKahanSqFt.toFixed(2)} sq ft`;
-  if(cvUnits) cvUnits.textContent = `${marlaVal} Marla • ${kanalVal} Kanal`;
+  if(cvUnits) cvUnits.textContent = `${marlaVal} Marla â€¢ ${kanalVal} Kanal`;
 }
 
 /* ==========================================================
@@ -5006,10 +5126,10 @@ function updatePointList(){
 
   let html = "";
   if(pVerts.length > 0){
-    html += `<h3>Boundary Points</h3>` + pVerts.map(v => `<b>${v.uid}</b>`).join(" • ");
+    html += `<h3>Boundary Points</h3>` + pVerts.map(v => `<b>${v.uid}</b>`).join(" â€¢ ");
   }
   if(aVerts.length > 0){
-    html += `<h3>Added Triangle Vertices</h3>` + aVerts.map(v => `<b>${v.uid}</b>`).join(" • ");
+    html += `<h3>Added Triangle Vertices</h3>` + aVerts.map(v => `<b>${v.uid}</b>`).join(" â€¢ ");
   }
   pointList.innerHTML = html;
 }
@@ -5533,7 +5653,7 @@ function renderEntireSketchForExport(){
   eCtx.fillRect(0, canvas.height, expCanvas.width, 76);
   eCtx.fillStyle = "#ffffff";
   eCtx.font = "bold 17px Arial";
-  eCtx.fillText(`Area Measurement — ${fieldNameInput.value.trim() || ('Field ' + currentSketchNum)} (${shapeAdjusted ? "True-to-Scale Adjusted" : "Field Layout"})`, 22, canvas.height + 29);
+  eCtx.fillText(`Area Measurement â€” ${fieldNameInput.value.trim() || ('Field ' + currentSketchNum)} (${shapeAdjusted ? "True-to-Scale Adjusted" : "Field Layout"})`, 22, canvas.height + 29);
 
   const sqftTxt = document.getElementById("sqft").textContent;
   const heronTxt = document.getElementById("heronSqft").textContent;
@@ -5660,7 +5780,7 @@ document.getElementById("exportXlsBtn").addEventListener("click", async function
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
     <head><meta charset="UTF-8"></head>
     <body>
-      <h3>Field Survey Report — ${fieldNameInput.value.trim() || ('Field ' + currentSketchNum)}</h3>
+      <h3>Field Survey Report â€” ${fieldNameInput.value.trim() || ('Field ' + currentSketchNum)}</h3>
       <table border="1">
         <tr><th>Triangle</th><th>V1</th><th>V2</th><th>V3</th><th>Side 1</th><th>Length (ft)</th><th>Side 2</th><th>Length (ft)</th><th>Side 3</th><th>Length (ft)</th><th>Heron Area (sq ft)</th><th>Kahan Area (sq ft)</th></tr>
         ${triRows}
@@ -5799,14 +5919,14 @@ document.getElementById("exportPdfBtn").addEventListener("click", async function
 });
 
 /* ==========================================================
-   TAB 2: SHAPE AREA CALC — UNIVERSAL POLYGON SKETCH & 10 SHAPE CALCULATORS
+   TAB 2: SHAPE AREA CALC â€” UNIVERSAL POLYGON SKETCH & 10 SHAPE CALCULATORS
    ========================================================== */
 
 function formatUnitSubline(sqft){
   const marla = (sqft / 272.25).toFixed(4);
   const kanal = (sqft / 5445).toFixed(4);
   const acre = (sqft / 43560).toFixed(4);
-  return `${marla} Marla • ${kanal} Kanal • ${acre} Acre`;
+  return `${marla} Marla â€¢ ${kanal} Kanal â€¢ ${acre} Acre`;
 }
 
 function areaUnitText(area){
@@ -5995,13 +6115,15 @@ function renderShapeSketch(canvasEl, opts){
 
 /* --- Shape Tab Switching --- */
 const scPaneIds = [
-  "scTriangle", "scQuadDiag", "scQuadFourSides", "scQuadAvgSides", "scQuadOneAngle", "scQuadAngles", "scRectangle", "scSquare",
+  "scTriangle", "scQuadDiag", "scQuadTwoDiags", "scQuadDiagIntersect", "scQuadFourSides", "scQuadAvgSides", "scQuadOneAngle", "scQuadAngles", "scRectangle", "scSquare",
   "scParallelogram", "scRhombus", "scTrapezium", "scRegularPoly", "scCoordPoly"
 ];
 
 function redrawActiveShapeTab(activeId){
   if(activeId === "scTriangle") calculateStandaloneTriangle();
   else if(activeId === "scQuadDiag") calculateQuadWithDiagonal();
+  else if(activeId === "scQuadTwoDiags") calculateQuadTwoDiagonals();
+  else if(activeId === "scQuadDiagIntersect") calculateQuadDiagIntersectionFourTriangles();
   else if(activeId === "scQuadFourSides") calculateQuadFourSidesMax();
   else if(activeId === "scQuadAvgSides") calculateQuadAvgOppositeSides();
   else if(activeId === "scQuadOneAngle") calculateQuadOneAngle();
@@ -6078,7 +6200,7 @@ function calculateStandaloneTriangle(){
     stHeronUnits.textContent = formatUnitSubline(0);
     stKahanSqft.textContent = "0.0000 sq ft";
     stKahanUnits.textContent = formatUnitSubline(0);
-    stExtraMetrics.textContent = "Semi-perimeter (s): — | Perimeter: — | Angles (A, B, C): —";
+    stExtraMetrics.textContent = "Semi-perimeter (s): â€” | Perimeter: â€” | Angles (A, B, C): â€”";
     drawStandaloneTriangle(a, b, c);
     return;
   }
@@ -6197,7 +6319,7 @@ function calculateQuadWithDiagonal(){
     qdKahanSqft.textContent = "0.0000 sq ft";
     qdHeronUnits.textContent = formatUnitSubline(0);
     qdKahanUnits.textContent = formatUnitSubline(0);
-    qdBreakdown.textContent = "ΔABC: — | ΔACD: —";
+    qdBreakdown.textContent = "Î”ABC: â€” | Î”ACD: â€”";
     drawQuadSketch(a, b, c, d, p);
     return;
   }
@@ -6264,17 +6386,17 @@ function calculateQuadAllAngles(){
     status.textContent = "Default quadrilateral ABCD preview shown below. Enter four sides and four interior angles.";
     areaEl.textContent = "0.0000 sq ft";
     unitsEl.textContent = areaUnitText(0);
-    checkEl.textContent = "—";
-    diagEl.textContent = "Diagonal AC: —";
+    checkEl.textContent = "â€”";
+    diagEl.textContent = "Diagonal AC: â€”";
     renderShapeSketch(quadAnglesCanvas, {
       isDefault: true,
       points: [{x:0,y:0}, {x:130,y:0}, {x:115,y:-85}, {x:15,y:-95}],
       cornerLabels: ["A", "B", "C", "D"],
       cornerTexts: [
-        Number.isFinite(A) ? `A (${A}°)` : "A",
-        Number.isFinite(B) ? `B (${B}°)` : "B",
-        Number.isFinite(C) ? `C (${C}°)` : "C",
-        Number.isFinite(D) ? `D (${D}°)` : "D"
+        Number.isFinite(A) ? `A (${A}Â°)` : "A",
+        Number.isFinite(B) ? `B (${B}Â°)` : "B",
+        Number.isFinite(C) ? `C (${C}Â°)` : "C",
+        Number.isFinite(D) ? `D (${D}Â°)` : "D"
       ],
       sideLabels: [
         Number.isFinite(a) && a > 0 ? `AB = ${a} ft` : "AB",
@@ -6314,7 +6436,7 @@ function calculateQuadAllAngles(){
     isDefault: false,
     points: [ptA, ptB, ptC, ptD],
     cornerLabels: ["A", "B", "C", "D"],
-    cornerTexts: [`A (${A}°)`, `B (${B}°)`, `C (${C}°)`, `D (${D}°)`],
+    cornerTexts: [`A (${A}Â°)`, `B (${B}Â°)`, `C (${C}Â°)`, `D (${D}Â°)`],
     sideLabels: [`AB = ${a} ft`, `BC = ${b} ft`, `CD = ${c} ft`, `DA = ${d} ft`]
   });
 
@@ -6383,7 +6505,7 @@ function calcCommonShapes(){
     isDefault: !pgValid,
     points: [{x:0,y:0}, {x:pBase,y:0}, {x:pBase+pDx,y:-pDy}, {x:pDx,y:-pDy}],
     cornerLabels: ["A", "B", "C", "D"],
-    cornerTexts: [pgValid ? `A (${pgAng}°)` : "A", "B", "C", "D"],
+    cornerTexts: [pgValid ? `A (${pgAng}Â°)` : "A", "B", "C", "D"],
     sideLabels: [
       Number.isFinite(pgA) && pgA > 0 ? `AB = ${pgA} ft` : "AB (Base)",
       Number.isFinite(pgB) && pgB > 0 ? `BC = ${pgB} ft` : "BC (Side)",
@@ -6403,7 +6525,7 @@ function calcCommonShapes(){
     isDefault: !rhValid,
     points: [{x:0,y:0}, {x:rSide,y:0}, {x:rSide+rDx,y:-rDy}, {x:rDx,y:-rDy}],
     cornerLabels: ["A", "B", "C", "D"],
-    cornerTexts: [rhValid ? `A (${rhAng}°)` : "A", "B", "C", "D"],
+    cornerTexts: [rhValid ? `A (${rhAng}Â°)` : "A", "B", "C", "D"],
     sideLabels: (Number.isFinite(rhS) && rhS > 0)
       ? [`AB = ${rhS} ft`, `BC = ${rhS} ft`, `CD = ${rhS} ft`, `DA = ${rhS} ft`]
       : ["AB (s)", "BC (s)", "CD (s)", "DA (s)"]
@@ -6427,9 +6549,9 @@ function calcCommonShapes(){
     cornerLabels: ["A", "B", "C", "D"],
     sideLabels: [
       Number.isFinite(tzA) && tzA > 0 ? `AB = ${tzA} ft` : "AB (a)",
-      tzValid ? `BC ≈ ${legBC.toFixed(1)} ft` : "BC",
+      tzValid ? `BC â‰ˆ ${legBC.toFixed(1)} ft` : "BC",
       Number.isFinite(tzB) && tzB > 0 ? `CD = ${tzB} ft` : "CD (b)",
-      tzValid ? `DA ≈ ${legDA.toFixed(1)} ft` : "DA"
+      tzValid ? `DA â‰ˆ ${legDA.toFixed(1)} ft` : "DA"
     ],
     extraLines: [{
       from: tPtD, to: footH,
@@ -6716,7 +6838,7 @@ suggestDivisionBtn.addEventListener("click", function(){
     if(primarySide && primaryLen){
       const linDist = (primaryLen * share).toFixed(2);
       const sqrtDist = (primaryLen * Math.sqrt(Math.min(1, share))).toFixed(2);
-      boundaryHint = ` &rarr; Along <b>${primarySide.id}</b> (${primarySide.u1}–${primarySide.u2}, ${primaryLen} ft): linear strip <b>~${linDist} ft</b> (or from corner: <b>~${sqrtDist} ft</b>)`;
+      boundaryHint = ` &rarr; Along <b>${primarySide.id}</b> (${primarySide.u1}â€“${primarySide.u2}, ${primaryLen} ft): linear strip <b>~${linDist} ft</b> (or from corner: <b>~${sqrtDist} ft</b>)`;
     }
 
     const matchingTri = triangles.find(t => {
@@ -6729,7 +6851,7 @@ suggestDivisionBtn.addEventListener("click", function(){
   });
 
   if(measuredSides.length > 0){
-    const sideSummary = measuredSides.map(s => `${s.id} (${s.u1}–${s.u2}): ${Number(s.length).toFixed(2)} ft`).join(", ");
+    const sideSummary = measuredSides.map(s => `${s.id} (${s.u1}â€“${s.u2}): ${Number(s.length).toFixed(2)} ft`).join(", ");
     html += `<div class="note">Based on measured boundaries/chords: ${sideSummary}.</div>`;
   }
 
@@ -6857,7 +6979,7 @@ function populateDivisionSideOptions(){
     const opt = document.createElement("option");
     opt.value = k;
     const lenTxt = parseLength(s.length) !== null ? ` (${Number(s.length).toFixed(1)} ft)` : "";
-    opt.textContent = `${s.id}: ${s.u1}–${s.u2}${lenTxt}`;
+    opt.textContent = `${s.id}: ${s.u1}â€“${s.u2}${lenTxt}`;
     if(prevSelected.has(k)) opt.selected = true;
     divSideSelect.appendChild(opt);
   });
@@ -6970,7 +7092,7 @@ function updateDivisionAreaReadout(){
   const ends = suggestedDivisionPlan.lineEnds[lineIdx] || { f1: 0.5, f2: 0.5 };
   const selectedSides = getSelectedDivisionSides();
   const refTxt = selectedSides.length
-    ? selectedSides.map(s => `<b>${s.id}</b> (${s.u1}–${s.u2})`).join(", ")
+    ? selectedSides.map(s => `<b>${s.id}</b> (${s.u1}â€“${s.u2})`).join(", ")
     : "Automatic measured side";
   divAreaPreserveReadout.innerHTML =
     `<b>Reference side:</b> ${refTxt} &nbsp;|&nbsp; ` +
@@ -7295,7 +7417,7 @@ function renderSplitBottomBar(){
   const bar = document.getElementById("canvasSplitBottomBar");
   if(!bar) return;
   if(!suggestedDivisionPlan || !Array.isArray(suggestedDivisionPlan.parts) || suggestedDivisionPlan.parts.length === 0){
-    bar.innerHTML = `<span class="canvasSplitBottomTitle">Split Portion Areas:</span><span style="font-size:11.5px;color:#cbd5e1">No field division active yet — use <b>Split Fill &amp; Font</b> tab or <b>Suggest Division</b> to split and view each portion's area here.</span>`;
+    bar.innerHTML = `<span class="canvasSplitBottomTitle">Split Portion Areas:</span><span style="font-size:11.5px;color:#cbd5e1">No field division active yet â€” use <b>Split Fill &amp; Font</b> tab or <b>Suggest Division</b> to split and view each portion's area here.</span>`;
     bar.classList.add("visible");
     return;
   }
@@ -7311,7 +7433,7 @@ function renderSplitBottomBar(){
     return `<span class="canvasSplitPartChip" style="border-left-color:${accentHex};background:${bgTint};font-family:${st.fontFamily};font-size:${st.fontSize}px">
       <strong>${p.name}:</strong>
       <span class="spValMain">${sqft.toFixed(2)} sq ft</span>
-      <span class="spValSub">(${marla} Marla • ${kanal} Kanal • ${pct}%)</span>
+      <span class="spValSub">(${marla} Marla â€¢ ${kanal} Kanal â€¢ ${pct}%)</span>
     </span>`;
   }).join("");
   bar.innerHTML = `<span class="canvasSplitBottomTitle">Split Portion Areas:</span>${chips}`;
@@ -7565,7 +7687,7 @@ function drawBoundarySplitLengthLabels(){
       center.x/=poly.length; center.y/=poly.length;
       if((center.x-mx)*nx+(center.y-my)*ny<0){nx=-nx;ny=-ny;}
 
-      const label=`${partId}  •  ${lengthText}`;
+      const label=`${partId}  â€¢  ${lengthText}`;
       ctx.font='bold 11px Arial';
       const tw=Math.max(76,ctx.measureText(label).width+16), th=24;
       const lx=mx+nx*16, ly=my+ny*16;
@@ -7627,7 +7749,7 @@ function drawSuggestedDivisionOnSketch(){
     [lp.a,lp.b].forEach(pt=>{ctx.beginPath();ctx.arc(pt.x,pt.y,9,0,Math.PI*2);ctx.fillStyle=col.stroke;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();});
     const mx=(lp.a.x+lp.b.x)/2,my=(lp.a.y+lp.b.y)/2;
     const estFt=estimateDivisionLineFeet(lp.a.x,lp.a.y,lp.b.x,lp.b.y);
-    const label=`L${i+1}  ${Number.isFinite(estFt)?estFt.toFixed(1):'—'} ft`;
+    const label=`L${i+1}  ${Number.isFinite(estFt)?estFt.toFixed(1):'â€”'} ft`;
     ctx.font='bold 12px Arial'; const tw=ctx.measureText(label).width+16;
     ctx.fillStyle='rgba(255,255,255,.98)';ctx.strokeStyle=col.stroke;ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(mx-tw/2,my-12,tw,24,6);ctx.fill();ctx.stroke();
@@ -7711,9 +7833,9 @@ function startGpsWatch(){
         ts: Date.now()
       };
       if(gpsBoundaryActive){
-        const accStr = Number.isFinite(latestGpsFix.acc) ? `±${latestGpsFix.acc.toFixed(1)}m` : "";
+        const accStr = Number.isFinite(latestGpsFix.acc) ? `Â±${latestGpsFix.acc.toFixed(1)}m` : "";
         fieldStatus.className = "status adjusted";
-        fieldStatus.innerHTML = `📍 GPS Ready (${latestGpsFix.lat.toFixed(6)}, ${latestGpsFix.lon.toFixed(6)} ${accStr}). Walk to a corner and tap <b>+ Add GPS Corner</b>.`;
+        fieldStatus.innerHTML = `ðŸ“ GPS Ready (${latestGpsFix.lat.toFixed(6)}, ${latestGpsFix.lon.toFixed(6)} ${accStr}). Walk to a corner and tap <b>+ Add GPS Corner</b>.`;
       }
     },
     err => {
@@ -7751,7 +7873,7 @@ async function addGpsBoundaryCorner(){
 
   captureGpsPtBtn.disabled = true;
   fieldStatus.className = "status";
-  fieldStatus.textContent = "📍 Fetching GPS coordinates for this corner...";
+  fieldStatus.textContent = "ðŸ“ Fetching GPS coordinates for this corner...";
 
   try{
     const fix = await getCurrentMobileGpsFix(12000);
@@ -7774,10 +7896,10 @@ async function addGpsBoundaryCorner(){
     const currentUid = "P" + boundaryCount;
     gpsPointsMeta.push({ uid: currentUid, lat: fix.lat, lon: fix.lon, acc: fix.acc });
 
-    const accTxt = Number.isFinite(fix.acc) ? `±${fix.acc.toFixed(1)} m` : "";
+    const accTxt = Number.isFinite(fix.acc) ? `Â±${fix.acc.toFixed(1)} m` : "";
     fieldStatus.className = "status adjusted";
     fieldStatus.innerHTML =
-      `📍 Captured <b>${currentUid}</b> at (${fix.lat.toFixed(6)}, ${fix.lon.toFixed(6)}) ${accTxt}. ` +
+      `ðŸ“ Captured <b>${currentUid}</b> at (${fix.lat.toFixed(6)}, ${fix.lon.toFixed(6)}) ${accTxt}. ` +
       (boundaryCount >= 3
         ? `Tap <b>+ Add GPS Corner</b> for more corners or press <b>Finish Field</b>.`
         : `Move to next corner and tap <b>+ Add GPS Corner</b>.`);
@@ -7792,7 +7914,7 @@ async function addGpsBoundaryCorner(){
 gpsBoundaryBtn.addEventListener("click", async function(){
   gpsBoundaryActive = !gpsBoundaryActive;
   if(gpsBoundaryActive){
-    this.textContent = "📍 GPS Boundary: ON";
+    this.textContent = "ðŸ“ GPS Boundary: ON";
     this.className = "warning";
     captureGpsPtBtn.style.display = "inline-block";
     captureGpsPtBtn.disabled = false;
@@ -7808,14 +7930,14 @@ gpsBoundaryBtn.addEventListener("click", async function(){
 
     startGpsWatch();
     fieldStatus.className = "status adjusted";
-    fieldStatus.innerHTML = `📍 <b>GPS Boundary Mode ON:</b> Stand at a field corner and tap <b>+ Add GPS Corner</b> to plot boundary points P1, P2, P3…`;
+    fieldStatus.innerHTML = `ðŸ“ <b>GPS Boundary Mode ON:</b> Stand at a field corner and tap <b>+ Add GPS Corner</b> to plot boundary points P1, P2, P3â€¦`;
   } else {
-    this.textContent = "📍 GPS Boundary: OFF";
+    this.textContent = "ðŸ“ GPS Boundary: OFF";
     this.className = "secondary";
     captureGpsPtBtn.style.display = "none";
     stopGpsWatch();
     fieldStatus.className = "status";
-    fieldStatus.textContent = "📍 GPS Boundary Mode OFF.";
+    fieldStatus.textContent = "ðŸ“ GPS Boundary Mode OFF.";
   }
 });
 
@@ -7848,7 +7970,7 @@ function applyLiteMode(enabled){
       sketchEditSidesBtn.disabled = false;
       sketchEditSidesBtn.textContent = "Side Entry Active";
       sketchEditSidesBtn.className = "primary overlayBtn";
-      modeLabel.textContent = "Mode: Lite — Enter Side Values on Sketch";
+      modeLabel.textContent = "Mode: Lite â€” Enter Side Values on Sketch";
       fieldStatus.className = "status adjusted";
       fieldStatus.textContent = "Lite Mode: Tap any side on the sketch to enter its length and calculate area.";
     }
@@ -7871,11 +7993,11 @@ if(liteModeBtn){
 
 
 /* ==========================================================
-   SHAPE AREA CALC — HAND ZOOM, PAN & PINCH/DRAG FOR ALL SHAPES
+   SHAPE AREA CALC â€” HAND ZOOM, PAN & PINCH/DRAG FOR ALL SHAPES
    ========================================================== */
 (function initShapeHandZoom(){
   const SHAPE_CANVAS_IDS = [
-    "standaloneCanvas", "quadCanvas", "quadFourSidesCanvas", "quadAvgSidesCanvas", "quadOneAngleCanvas", "quadAnglesCanvas", "rectCanvas", "squareCanvas",
+    "standaloneCanvas", "quadCanvas", "quadTwoDiagsCanvas", "quadDiagIntersectCanvas", "quadFourSidesCanvas", "quadAvgSidesCanvas", "quadOneAngleCanvas", "quadAnglesCanvas", "rectCanvas", "squareCanvas",
     "paraCanvas", "rhombusCanvas", "trapCanvas", "regPolyCanvas", "coordPolyCanvas"
   ];
 
@@ -7894,7 +8016,7 @@ if(liteModeBtn){
   function updateBadge(id){
     const st = getState(id);
     if(st.badgeEl){
-      st.badgeEl.textContent = `✋ Hand Zoom: ${Math.round(st.scale * 100)}% (Drag to pan • Pinch/buttons to zoom)`;
+      st.badgeEl.textContent = `âœ‹ Hand Zoom: ${Math.round(st.scale * 100)}% (Drag to pan â€¢ Pinch/buttons to zoom)`;
     }
   }
 
@@ -7984,13 +8106,13 @@ if(liteModeBtn){
     bar.className = "shapeZoomBar";
     const badgeSpan = document.createElement("span");
     badgeSpan.className = "szBadge";
-    badgeSpan.textContent = "✋ Hand Zoom: 100% (Drag to pan • Pinch/buttons to zoom)";
+    badgeSpan.textContent = "âœ‹ Hand Zoom: 100% (Drag to pan â€¢ Pinch/buttons to zoom)";
     getState(id).badgeEl = badgeSpan;
 
     const zoomOutBtn = document.createElement("button");
     zoomOutBtn.type = "button";
     zoomOutBtn.className = "secondary";
-    zoomOutBtn.textContent = "− Zoom Out";
+    zoomOutBtn.textContent = "âˆ’ Zoom Out";
     zoomOutBtn.addEventListener("click", () => {
       const st = getState(id);
       setShapeZoom(id, st.scale - 0.25, undefined, undefined, canvasEl);
@@ -8116,7 +8238,7 @@ if(liteModeBtn){
 
 
 /* ==========================================================
-   MAIN FIELD SKETCH — HAND ZOOM (PINCH, 2-FINGER PAN & DOUBLE-TAP)
+   MAIN FIELD SKETCH â€” HAND ZOOM (PINCH, 2-FINGER PAN & DOUBLE-TAP)
    ========================================================== */
 (function initMainFieldHandZoom(){
   const mainCanvas = document.getElementById("canvas");
@@ -8152,7 +8274,7 @@ if(liteModeBtn){
     if(!sb) return;
     const pct = Math.round((sketchZoom || 1) * 100);
     if(pct !== 100 && !sb.textContent.includes("%")){
-      sb.textContent = `${sb.textContent} • ${pct}%`;
+      sb.textContent = `${sb.textContent} â€¢ ${pct}%`;
     }
   }
 
@@ -8407,7 +8529,7 @@ if(liteModeBtn){
 
     const accEl = document.getElementById("advAccuracyStatus");
     if(accEl){
-      accEl.innerHTML = `Measured Area: <b>${baseSqFt.toFixed(2)} sq ft</b> • Slope (${slopeDeg.toFixed(1)}&deg;) Horizontal Area: <b>${horizSqFt.toFixed(2)} sq ft</b> • Setback Margin: <b>${setbackFt.toFixed(2)} ft</b>`;
+      accEl.innerHTML = `Measured Area: <b>${baseSqFt.toFixed(2)} sq ft</b> â€¢ Slope (${slopeDeg.toFixed(1)}&deg;) Horizontal Area: <b>${horizSqFt.toFixed(2)} sq ft</b> â€¢ Setback Margin: <b>${setbackFt.toFixed(2)} ft</b>`;
     }
 
     const karam = Math.max(0.5, parseFloat(advKaramFt?.value) || 5.5);
@@ -8798,7 +8920,7 @@ if(liteModeBtn){
       const row = document.createElement("div");
       row.className = "skSideNameRow";
       const lbl = document.createElement("span");
-      lbl.textContent = `${s.id} (${s.u1}–${s.u2})`;
+      lbl.textContent = `${s.id} (${s.u1}â€“${s.u2})`;
       const inp = document.createElement("input");
       inp.type = "text";
       inp.maxLength = 32;
@@ -9080,7 +9202,7 @@ function buildSideSelectOptionsHTML(poly, selectedIdx){
     const side = getMeasuredBoundarySide(i);
     const fullFt = measuredBoundaryFullFeet(i);
     const idTxt = side ? side.id : `B${i + 1}`;
-    const uTxt = `${poly[i].uid}–${poly[(i + 1) % poly.length].uid}`;
+    const uTxt = `${poly[i].uid}â€“${poly[(i + 1) % poly.length].uid}`;
     const lenTxt = fullFt !== null ? ` (${fullFt.toFixed(1)} ft)` : "";
     const selAttr = (i === selectedIdx) ? " selected" : "";
     opts += `<option value="${i}"${selAttr}>${idTxt} [${uTxt}]${lenTxt}</option>`;
@@ -9120,7 +9242,7 @@ function renderAllDivisionLineEndpointCards(){
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:8px">
             <div style="padding:6px 8px;border-radius:7px;background:var(--bg-card);border:1px solid var(--border-color)">
-              <div style="font-size:11px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">L${idx + 1} — Endpoint 1 Position (on Boundary)</div>
+              <div style="font-size:11px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">L${idx + 1} â€” Endpoint 1 Position (on Boundary)</div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
                 <label style="font-size:11px;font-weight:700">Side:</label>
                 <select class="dlEndSide" data-line="${idx}" data-end="a" style="width:112px;padding:4px 6px;font-size:11.5px"></select>
@@ -9136,7 +9258,7 @@ function renderAllDivisionLineEndpointCards(){
             </div>
 
             <div style="padding:6px 8px;border-radius:7px;background:var(--bg-card);border:1px solid var(--border-color)">
-              <div style="font-size:11px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">L${idx + 1} — Endpoint 2 Position (on Boundary)</div>
+              <div style="font-size:11px;font-weight:800;color:var(--accent-primary);margin-bottom:4px">L${idx + 1} â€” Endpoint 2 Position (on Boundary)</div>
               <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">
                 <label style="font-size:11px;font-weight:700">Side:</label>
                 <select class="dlEndSide" data-line="${idx}" data-end="b" style="width:112px;padding:4px 6px;font-size:11.5px"></select>
@@ -9484,7 +9606,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2;
         const pxLen = Math.hypot(b.x - a.x, b.y - a.y);
-        const ftTxt = feetPerCanvasPx ? ` • ${(pxLen * feetPerCanvasPx).toFixed(1)} ft` : "";
+        const ftTxt = feetPerCanvasPx ? ` â€¢ ${(pxLen * feetPerCanvasPx).toFixed(1)} ft` : "";
         const lbl = `B${i + 1}${ftTxt}`;
         prCtx.font = "bold 11.5px Arial";
         const tw = prCtx.measureText(lbl).width + 10;
@@ -9567,7 +9689,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       updatePhotoButtons();
       if(calibPts.length === 2){
         calibrateMode = false;
-        prCalibrateScaleBtn.textContent = "📏 Calibrate Scale Bar: OFF";
+        prCalibrateScaleBtn.textContent = "ðŸ“ Calibrate Scale Bar: OFF";
         prCalibrateScaleBtn.className = "warning smallBtn";
         prPhotoStatus.className = "status adjusted";
         prPhotoStatus.textContent = "Two calibration points set! Enter the Known Ref Distance (ft) above to scale all boundary sides.";
@@ -9635,12 +9757,12 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
     calibrateMode = !calibrateMode;
     if(calibrateMode){
       calibPts = [];
-      this.textContent = "📏 Tap 2 Reference Points...";
+      this.textContent = "ðŸ“ Tap 2 Reference Points...";
       this.className = "primary smallBtn";
       prPhotoStatus.className = "status adjusted";
       prPhotoStatus.textContent = "Scale Calibration ON: Tap the start and end points of a known side/scale bar on the image.";
     } else {
-      this.textContent = "📏 Calibrate Scale Bar: OFF";
+      this.textContent = "ðŸ“ Calibrate Scale Bar: OFF";
       this.className = "warning smallBtn";
     }
     drawPlanReaderCanvas();
@@ -9708,7 +9830,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
 
     if(edgePts.length < 20){
       prPhotoStatus.className = "status warn";
-      prPhotoStatus.textContent = "Few edges detected—try increasing Corner Sensitivity or tap corners directly on the sketch.";
+      prPhotoStatus.textContent = "Few edges detectedâ€”try increasing Corner Sensitivity or tap corners directly on the sketch.";
       return;
     }
 
@@ -9779,7 +9901,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
     updatePhotoButtons();
     drawPlanReaderCanvas();
     prPhotoStatus.className = "status adjusted";
-    prPhotoStatus.innerHTML = `✨ Detected <b>${tracedCorners.length} boundary corners</b> (P1–P${tracedCorners.length}). Drag any pin to refine if needed, or click <b>Send Boundary &amp; Lengths to Field Sketch</b>.`;
+    prPhotoStatus.innerHTML = `âœ¨ Detected <b>${tracedCorners.length} boundary corners</b> (P1â€“P${tracedCorners.length}). Drag any pin to refine if needed, or click <b>Send Boundary &amp; Lengths to Field Sketch</b>.`;
   });
 
   // Transfer traced or parsed polygon into Main Field Sketch (Tab 1) with optional Auto-Triangulation
@@ -9868,7 +9990,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
 
     fieldStatus.className = "status adjusted";
     fieldStatus.innerHTML =
-      `✨ Imported <b>${boundaryCount}-corner field</b>` +
+      `âœ¨ Imported <b>${boundaryCount}-corner field</b>` +
       (triangles.length ? ` with <b>${triangles.length} auto-triangulated sections</b>` : "") +
       `. Verify or enter side lengths in feet and click <b>Submit Sides &amp; Adjust Shape</b>.`;
   }
@@ -10089,7 +10211,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       const lenTxt = fullFt !== null ? ` (${fullFt.toFixed(1)} ft)` : "";
       const opt = document.createElement("option");
       opt.value = String(i);
-      opt.textContent = `${idTxt}: ${poly[i].uid}–${poly[(i + 1) % poly.length].uid}${lenTxt}`;
+      opt.textContent = `${idTxt}: ${poly[i].uid}â€“${poly[(i + 1) % poly.length].uid}${lenTxt}`;
       frontageSel.appendChild(opt);
     }
     if(poly.length === 0){
@@ -10246,7 +10368,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
     const frontSide = typeof getMeasuredBoundarySide === "function" ? getMeasuredBoundarySide(frontIdx) : null;
     const frontId = frontSide ? frontSide.id : `B${frontIdx + 1}`;
 
-    let rowsHtml = `<b>Optimized Strip Plan</b> (Frontage: <b>${frontId}</b> • Strategy: <b>${strategySel.options[strategySel.selectedIndex].text}</b>):<br>`;
+    let rowsHtml = `<b>Optimized Strip Plan</b> (Frontage: <b>${frontId}</b> â€¢ Strategy: <b>${strategySel.options[strategySel.selectedIndex].text}</b>):<br>`;
     parts.forEach((p, idx) => {
       const pct = (p.share * 100).toFixed(1);
       const marla = (p.sqft / 272.25).toFixed(3);
@@ -10255,7 +10377,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
             ? `Frontage: <b>${(frontFullFt / parts.length).toFixed(2)} ft</b> (equal)`
             : `Frontage share: <b>${(frontFullFt * p.share).toFixed(2)} ft</b>`)
         : "";
-      rowsHtml += `<div><b>${idx + 1}. ${p.name}:</b> <b>${p.sqft.toFixed(2)} sq ft</b> (${marla} Marla, <b>${pct}%</b>)${frontWidthTxt ? " • " + frontWidthTxt : ""}</div>`;
+      rowsHtml += `<div><b>${idx + 1}. ${p.name}:</b> <b>${p.sqft.toFixed(2)} sq ft</b> (${marla} Marla, <b>${pct}%</b>)${frontWidthTxt ? " â€¢ " + frontWidthTxt : ""}</div>`;
     });
 
     optOut.style.display = "block";
@@ -10328,10 +10450,10 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       const mode = subModeSel.value;
       if(mode === "ink_notes"){
         fieldStatus.className = "status adjusted";
-        fieldStatus.innerHTML = "✍️ <b>S Pen / Finger Ink Mode:</b> Draw freehand notes, trees, roads, or arrows directly on the sketch.";
+        fieldStatus.innerHTML = "âœï¸ <b>S Pen / Finger Ink Mode:</b> Draw freehand notes, trees, roads, or arrows directly on the sketch.";
       } else {
         fieldStatus.className = "status adjusted";
-        fieldStatus.innerHTML = "✍️ <b>Multi-Stroke Boundary Mode:</b> Draw one or multiple strokes around the field—corners accumulate until you press <b>Finish Boundary</b> (triangulation stays off until you start it).";
+        fieldStatus.innerHTML = "âœï¸ <b>Multi-Stroke Boundary Mode:</b> Draw one or multiple strokes around the fieldâ€”corners accumulate until you press <b>Finish Boundary</b> (triangulation stays off until you start it).";
       }
       if(typeof redraw === "function") redraw();
     });
@@ -10343,7 +10465,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
     activePointerId = null;
     activeStrokePoints = [];
 
-    freehandBtn.textContent = freehandActive ? "✍️ Finger / S Pen Draw: ON" : "✍️ Finger / S Pen Draw: OFF";
+    freehandBtn.textContent = freehandActive ? "âœï¸ Finger / S Pen Draw: ON" : "âœï¸ Finger / S Pen Draw: OFF";
     freehandBtn.className = freehandActive ? "warning" : "secondary";
     if(toolbar) toolbar.style.display = freehandActive ? "flex" : "none";
     updateSubModeUI();
@@ -10362,15 +10484,15 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       const mode = subModeSel ? subModeSel.value : "boundary_snap";
       if(mode === "boundary_snap"){
         fieldStatus.className = "status adjusted";
-        fieldStatus.innerHTML = "✍️ <b>Multi-Stroke Boundary Mode:</b> Draw as many strokes as needed to trace the boundary—press <b>Finish Boundary</b> when done (no auto-triangulation).";
+        fieldStatus.innerHTML = "âœï¸ <b>Multi-Stroke Boundary Mode:</b> Draw as many strokes as needed to trace the boundaryâ€”press <b>Finish Boundary</b> when done (no auto-triangulation).";
       } else {
         fieldStatus.className = "status adjusted";
-        fieldStatus.innerHTML = "✍️ <b>S Pen / Finger Ink Mode:</b> Draw freehand notes, trees, roads, or arrows on the sketch.";
+        fieldStatus.innerHTML = "âœï¸ <b>S Pen / Finger Ink Mode:</b> Draw freehand notes, trees, roads, or arrows on the sketch.";
       }
     } else {
       mainCanvas.style.cursor = "crosshair";
       fieldStatus.className = "status";
-      fieldStatus.textContent = "✍️ Finger / S Pen Draw OFF.";
+      fieldStatus.textContent = "âœï¸ Finger / S Pen Draw OFF.";
     }
     if(typeof redraw === "function") redraw();
   }
@@ -10492,10 +10614,10 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       }
       if(typeof triangleStatus !== "undefined" && triangleStatus){
         triangleStatus.className = "status";
-        triangleStatus.textContent = "Boundary finished! Triangulation is not yet enabled—select 3 vertices to form triangles.";
+        triangleStatus.textContent = "Boundary finished! Triangulation is not yet enabledâ€”select 3 vertices to form triangles.";
       }
       fieldStatus.className = "status adjusted";
-      fieldStatus.innerHTML = `✍️ Boundary finalized with <b>${boundaryCount} corners</b> (P1–P${boundaryCount}). Triangulation is ready to begin manually (no auto-triangulation).`;
+      fieldStatus.innerHTML = `âœï¸ Boundary finalized with <b>${boundaryCount} corners</b> (P1â€“P${boundaryCount}). Triangulation is ready to begin manually (no auto-triangulation).`;
     } else {
       drawingField = true;
       fieldFinished = false;
@@ -10503,7 +10625,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       if(typeof undoPointBtn !== "undefined" && undoPointBtn) undoPointBtn.disabled = boundaryCount === 0;
       if(typeof updatePointList === "function") updatePointList();
       fieldStatus.className = "status";
-      fieldStatus.innerHTML = `✍️ Captured <b>${pendingBoundaryStrokes.length}</b> boundary stroke(s) (${boundaryCount} corner(s) detected). Draw more strokes or press <b>Finish Boundary</b>.`;
+      fieldStatus.innerHTML = `âœï¸ Captured <b>${pendingBoundaryStrokes.length}</b> boundary stroke(s) (${boundaryCount} corner(s) detected). Draw more strokes or press <b>Finish Boundary</b>.`;
     }
 
     if(typeof redraw === "function") redraw();
@@ -10700,9 +10822,9 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       tpAreaReadout.className = "tpSummary";
       tpAreaReadout.innerHTML =
         `<b>Kahan Area:</b> ${areas.kahan.toFixed(2)} sq ft &nbsp;|&nbsp; <b>Heron:</b> ${areas.heron.toFixed(2)} sq ft<br>` +
-        `<span style="color:var(--text-muted)">${m} Marla • ${k} Kanal</span>`;
+        `<span style="color:var(--text-muted)">${m} Marla â€¢ ${k} Kanal</span>`;
     } else {
-      tpAreaReadout.innerHTML = `Enter or verify all 3 side lengths below (<b>${tri.v.join("–")}</b>) to read &amp; enter values.`;
+      tpAreaReadout.innerHTML = `Enter or verify all 3 side lengths below (<b>${tri.v.join("â€“")}</b>) to read &amp; enter values.`;
     }
   }
 
@@ -10717,7 +10839,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       [tri.v[2], tri.v[0]]
     ];
 
-    tpTitle.textContent = `${tri.id} (${tri.v.join("–")}) — All 3 Sides`;
+    tpTitle.textContent = `${tri.id} (${tri.v.join("â€“")}) â€” All 3 Sides`;
     tpSidesList.innerHTML = "";
 
     pairs.forEach(([uA, uB]) => {
@@ -10734,7 +10856,7 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       block.className = "tpSideBlock";
       block.innerHTML = `
         <div class="tpSideTop">
-          <span>${s.id} (${s.u1}–${s.u2}) <span style="font-size:10.5px;color:var(--text-muted)">[${s.type}]</span></span>
+          <span>${s.id} (${s.u1}â€“${s.u2}) <span style="font-size:10.5px;color:var(--text-muted)">[${s.type}]</span></span>
           <span class="tpCurRead" data-side-read="${s.key}" style="font-size:11px;color:var(--accent-primary)">${curRead}</span>
         </div>
         <div class="tpRowSplit">
@@ -10944,11 +11066,11 @@ calcCommonShapes();
     if(fhBtn){
       fhBtn.disabled = locked;
       if(locked){
-        fhBtn.textContent = "✍️ Finger / S Pen Draw: Locked";
+        fhBtn.textContent = "âœï¸ Finger / S Pen Draw: Locked";
         fhBtn.className = "secondary";
         fhBtn.title = "Hand strokes are disabled after triangulation";
       } else if(fhBtn.textContent.includes("Locked")){
-        fhBtn.textContent = "✍️ Finger / S Pen Draw: OFF";
+        fhBtn.textContent = "âœï¸ Finger / S Pen Draw: OFF";
         fhBtn.title = "";
       }
     }
@@ -10960,8 +11082,8 @@ calcCommonShapes();
       if(opt){
         opt.disabled = locked;
         opt.textContent = locked
-          ? "✍️ Finger / S Pen Draw: Disabled (Triangulated)"
-          : (fhBtn ? fhBtn.textContent.trim() : "✍️ Finger / S Pen Draw: OFF");
+          ? "âœï¸ Finger / S Pen Draw: Disabled (Triangulated)"
+          : (fhBtn ? fhBtn.textContent.trim() : "âœï¸ Finger / S Pen Draw: OFF");
       }
     }
     // Also cancel any active single-finger pan/draw stroke once triangulated
@@ -11127,9 +11249,9 @@ calcCommonShapes();
   rotateBar.className = "splitRow";
   rotateBar.style.cssText = "margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--bg-subtle);border:1.5px solid var(--accent-primary);display:none;";
   rotateBar.innerHTML = `
-    <button type="button" id="toggleRotateSplitBtn" class="secondary smallBtn" style="margin:0">🔄 Rotate Sketch by Hand: OFF</button>
-    <button type="button" id="rotLeft15Btn" class="secondary smallBtn" style="margin:0" title="Rotate 15° Counter-Clockwise">↺ 15°</button>
-    <button type="button" id="rotRight15Btn" class="secondary smallBtn" style="margin:0" title="Rotate 15° Clockwise">↻ 15°</button>
+    <button type="button" id="toggleRotateSplitBtn" class="secondary smallBtn" style="margin:0">ðŸ”„ Rotate Sketch by Hand: OFF</button>
+    <button type="button" id="rotLeft15Btn" class="secondary smallBtn" style="margin:0" title="Rotate 15Â° Counter-Clockwise">â†º 15Â°</button>
+    <button type="button" id="rotRight15Btn" class="secondary smallBtn" style="margin:0" title="Rotate 15Â° Clockwise">â†» 15Â°</button>
     <span style="font-size:11.5px;color:var(--text-muted);font-weight:700">Tip: Drag with 1 finger (when Rotate ON) or twist with 2 fingers on the split sketch.</span>
   `;
   if(alignPanel){
@@ -11145,7 +11267,7 @@ calcCommonShapes();
     overlayRotBtn.id = "overlayRotateSplitBtn";
     overlayRotBtn.className = "secondary overlayBtn";
     overlayRotBtn.style.display = "none";
-    overlayRotBtn.textContent = "🔄 Rotate Sketch: OFF";
+    overlayRotBtn.textContent = "ðŸ”„ Rotate Sketch: OFF";
     actionRow.appendChild(overlayRotBtn);
   }
 
@@ -11159,11 +11281,11 @@ calcCommonShapes();
     }
     const toggleBtn = document.getElementById("toggleRotateSplitBtn");
     if(toggleBtn){
-      toggleBtn.textContent = rotateSketchMode ? "🔄 Rotate Sketch by Hand: ON (Drag)" : "🔄 Rotate Sketch by Hand: OFF";
+      toggleBtn.textContent = rotateSketchMode ? "ðŸ”„ Rotate Sketch by Hand: ON (Drag)" : "ðŸ”„ Rotate Sketch by Hand: OFF";
       toggleBtn.className = rotateSketchMode ? "warning smallBtn" : "secondary smallBtn";
     }
     if(overlayRotBtn){
-      overlayRotBtn.textContent = rotateSketchMode ? "🔄 Rotate Sketch: ON" : "🔄 Rotate Sketch: OFF";
+      overlayRotBtn.textContent = rotateSketchMode ? "ðŸ”„ Rotate Sketch: ON" : "ðŸ”„ Rotate Sketch: OFF";
       overlayRotBtn.className = rotateSketchMode ? "warning overlayBtn" : "secondary overlayBtn";
     }
   }
@@ -11185,7 +11307,7 @@ calcCommonShapes();
       mainCanvas.style.cursor = "grab";
       if(typeof fieldStatus !== "undefined" && fieldStatus){
         fieldStatus.className = "status adjusted";
-        fieldStatus.textContent = "🔄 Rotate Sketch ON: Drag with one finger/mouse (or twist with two fingers) to rotate the split sketch while preserving all areas and measurements.";
+        fieldStatus.textContent = "ðŸ”„ Rotate Sketch ON: Drag with one finger/mouse (or twist with two fingers) to rotate the split sketch while preserving all areas and measurements.";
       }
     } else {
       mainCanvas.style.cursor = "crosshair";
@@ -11320,7 +11442,7 @@ calcCommonShapes();
     tableEnableBtn.id = "toggleSideLockTableBtn";
     tableEnableBtn.className = "warning smallBtn";
     tableEnableBtn.style.display = "none";
-    tableEnableBtn.textContent = "🔓 Enable Side Value Entry";
+    tableEnableBtn.textContent = "ðŸ”“ Enable Side Value Entry";
     tableHeaderBtns.insertBefore(tableEnableBtn, tableHeaderBtns.firstChild);
   }
 
@@ -11332,7 +11454,7 @@ calcCommonShapes();
     splitEnableBtn.id = "toggleSideLockSplitBtn";
     splitEnableBtn.className = "warning smallBtn";
     splitEnableBtn.style.display = "none";
-    splitEnableBtn.textContent = "🔓 Enable Side Value Entry";
+    splitEnableBtn.textContent = "ðŸ”“ Enable Side Value Entry";
     splitCtrlRow.appendChild(splitEnableBtn);
   }
 
@@ -11348,7 +11470,7 @@ calcCommonShapes();
       tbl.querySelectorAll("input.compInput, input.ftInput, input.inInput").forEach(inp => {
         inp.disabled = sideEntryLockedAfterSplit;
         inp.style.opacity = sideEntryLockedAfterSplit ? "0.6" : "1";
-        inp.title = sideEntryLockedAfterSplit ? "Disabled after splitting — click 'Enable Side Value Entry' to re-enter" : "";
+        inp.title = sideEntryLockedAfterSplit ? "Disabled after splitting â€” click 'Enable Side Value Entry' to re-enter" : "";
       });
     }
 
@@ -11389,10 +11511,10 @@ calcCommonShapes();
       if(!btn) return;
       btn.style.display = splitActive ? "inline-block" : "none";
       if(sideEntryLockedAfterSplit){
-        btn.textContent = "🔓 Enable Side Value Entry";
+        btn.textContent = "ðŸ”“ Enable Side Value Entry";
         btn.className = "warning smallBtn";
       } else {
-        btn.textContent = "🔒 Lock Side Value Entry";
+        btn.textContent = "ðŸ”’ Lock Side Value Entry";
         btn.className = "secondary smallBtn";
       }
     });
@@ -11481,7 +11603,7 @@ calcCommonShapes();
     openTriListPopupBtn.id = "openTriSidesListBtn";
     openTriListPopupBtn.className = "accent overlayBtn";
     openTriListPopupBtn.disabled = true;
-    openTriListPopupBtn.textContent = "📋 Triangle Side List";
+    openTriListPopupBtn.textContent = "ðŸ“‹ Triangle Side List";
     actionRow.insertBefore(openTriListPopupBtn, document.getElementById("canvasAdjustBtn") || null);
   }
 
@@ -11576,10 +11698,10 @@ calcCommonShapes();
     // Triangle selector header so user can also switch between triangles directly in the popup
     let selectorHtml = "";
     if(triangles.length > 1){
-      const opts = triangles.map(t => `<option value="${t.id}" ${t.id === tri.id ? "selected" : ""}>${t.id} (${t.v.join("–")})</option>`).join("");
+      const opts = triangles.map(t => `<option value="${t.id}" ${t.id === tri.id ? "selected" : ""}>${t.id} (${t.v.join("â€“")})</option>`).join("");
       selectorHtml = `<select id="tpTriSwitchSel" style="width:auto;padding:3px 6px;font-size:11.5px;font-weight:800;margin-left:6px">${opts}</select>`;
     }
-    tpTitle.innerHTML = `Triangle ${tri.id} (${tri.v.join("–")})${selectorHtml}`;
+    tpTitle.innerHTML = `Triangle ${tri.id} (${tri.v.join("â€“")})${selectorHtml}`;
 
     const switchSel = document.getElementById("tpTriSwitchSel");
     if(switchSel){
@@ -11594,7 +11716,7 @@ calcCommonShapes();
     // Render a clean list containing the names of the 3 sides of the triangle along with value entry
     tpSidesList.innerHTML = triSides.map((s, idx) => {
       const customLbl = (s.customName || "").trim();
-      const sideNameDisplay = `${s.id} (${s.u1}–${s.u2})${customLbl ? " • " + customLbl : ""}`;
+      const sideNameDisplay = `${s.id} (${s.u1}â€“${s.u2})${customLbl ? " â€¢ " + customLbl : ""}`;
       const compVal = s.length !== "" ? s.length : "";
       const ftVal = (s.feetPart !== "" && s.feetPart !== undefined) ? s.feetPart : "";
       const inVal = (s.inchPart !== "" && s.inchPart !== undefined) ? s.inchPart : "";
@@ -11743,7 +11865,7 @@ calcCommonShapes();
 
   box.innerHTML = `
     <div id="ftInBoxHead" style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--accent-primary);margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--border-color);cursor:grab;">
-      <span id="ftInBoxTitle">Side • ft &amp; in</span>
+      <span id="ftInBoxTitle">Side â€¢ ft &amp; in</span>
       <button type="button" id="ftInBoxClose" style="background:transparent;color:var(--text-muted);border:0;padding:0 4px;font-size:15px;font-weight:800;line-height:1;min-height:0;margin:0;cursor:pointer;" title="Close">&times;</button>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
@@ -11800,7 +11922,7 @@ calcCommonShapes();
     if(optChk && !optChk.checked) return;
 
     currentKey = side.key;
-    titleEl.textContent = `${side.id} (${side.u1}–${side.u2}) • ft & in`;
+    titleEl.textContent = `${side.id} (${side.u1}â€“${side.u2}) â€¢ ft & in`;
     ftInp.value = (side.feetPart !== "" && side.feetPart !== undefined) ? side.feetPart : "";
     inInp.value = (side.inchPart !== "" && side.inchPart !== undefined) ? side.inchPart : "";
 
@@ -12213,7 +12335,7 @@ calcCommonShapes();
 
 
 
-/* --- 2B. IRREGULAR QUADRILATERAL — 4 SIDES ONLY (BRAHMAGUPTA MAX AREA) --- */
+/* --- 2B. IRREGULAR QUADRILATERAL â€” 4 SIDES ONLY (BRAHMAGUPTA MAX AREA) --- */
 const q4sA = document.getElementById("q4sA");
 const q4sB = document.getElementById("q4sB");
 const q4sC = document.getElementById("q4sC");
@@ -12238,7 +12360,7 @@ function calculateQuadFourSidesMax(){
     q4sStatus.innerHTML = "Default quadrilateral ABCD preview shown below. Enter 4 side lengths (<b>a, b, c, d</b>) to compute maximum area via Brahmagupta's formula.";
     q4sMaxSqft.textContent = "0.0000 sq ft";
     q4sMaxUnits.textContent = formatUnitSubline(0);
-    q4sSemiVal.textContent = "s = —";
+    q4sSemiVal.textContent = "s = â€”";
     q4sFeasibility.textContent = "Enter 4 sides to check polygon closure";
     renderShapeSketch(quadFourSidesCanvas, {
       isDefault: true,
@@ -12273,7 +12395,7 @@ function calculateQuadFourSidesMax(){
   q4sMaxSqft.textContent = `${maxArea.toFixed(4)} sq ft`;
   q4sMaxUnits.textContent = formatUnitSubline(maxArea);
   q4sSemiVal.textContent = `s = ${s.toFixed(2)} ft`;
-  q4sFeasibility.textContent = `Perimeter = ${perim.toFixed(2)} ft • Attained in cyclic (inscribed) state`;
+  q4sFeasibility.textContent = `Perimeter = ${perim.toFixed(2)} ft â€¢ Attained in cyclic (inscribed) state`;
 
   // Sketch a well-proportioned convex cyclic-like quad for visual display
   const ptA = { x: 0, y: 0 };
@@ -12291,7 +12413,7 @@ function calculateQuadFourSidesMax(){
   });
 }
 
-/* --- 2C. QUADRILATERAL — 4 SIDES + 1 INTERIOR ANGLE --- */
+/* --- 2C. QUADRILATERAL â€” 4 SIDES + 1 INTERIOR ANGLE --- */
 const q1aA = document.getElementById("q1aA");
 const q1aB = document.getElementById("q1aB");
 const q1aC = document.getElementById("q1aC");
@@ -12319,14 +12441,14 @@ function calculateQuadOneAngle(){
     q1aStatus.innerHTML = "Default quadrilateral ABCD preview shown below. Enter 4 sides (<b>AB, BC, CD, DA</b>) and interior angle <b>&ang;B</b>.";
     q1aArea.textContent = "0.0000 sq ft";
     q1aUnits.textContent = formatUnitSubline(0);
-    q1aDiag.textContent = "AC = —";
-    q1aBreakdown.textContent = "ΔABC: — | ΔACD: —";
+    q1aDiag.textContent = "AC = â€”";
+    q1aBreakdown.textContent = "Î”ABC: â€” | Î”ACD: â€”";
     const defA = {x:0,y:0}, defB = {x:120,y:0}, defC = {x:105,y:-80}, defD = {x:10,y:-90};
     renderShapeSketch(quadOneAngleCanvas, {
       isDefault: true,
       points: [defA, defB, defC, defD],
       cornerLabels: ["A", "B", "C", "D"],
-      cornerTexts: ["A", hasAng ? `B (${angDeg}°)` : "B", "C", "D"],
+      cornerTexts: ["A", hasAng ? `B (${angDeg}Â°)` : "B", "C", "D"],
       sideLabels: [
         a ? `AB = ${a} ft` : "AB (a)",
         b ? `BC = ${b} ft` : "BC (b)",
@@ -12372,7 +12494,7 @@ function calculateQuadOneAngle(){
     isDefault: false,
     points: [ptA, ptB, ptC, ptD],
     cornerLabels: ["A", "B", "C", "D"],
-    cornerTexts: ["A", `B (${angDeg}°)`, "C", "D"],
+    cornerTexts: ["A", `B (${angDeg}Â°)`, "C", "D"],
     sideLabels: [`AB = ${a} ft`, `BC = ${b} ft`, `CD = ${c} ft`, `DA = ${d} ft`],
     extraLines: [{ from: ptA, to: ptC, label: `AC = ${diagAC.toFixed(1)} ft`, color: "#b45309", dash: [6, 4] }]
   });
@@ -12458,7 +12580,7 @@ calculateQuadOneAngle();
       }
       if(typeof fieldStatus !== "undefined" && fieldStatus){
         fieldStatus.className = "status adjusted";
-        fieldStatus.textContent = `Adjusting corner ${hit.uid} position — drag to refine polygon shape, or press "Finish Field" when done.`;
+        fieldStatus.textContent = `Adjusting corner ${hit.uid} position â€” drag to refine polygon shape, or press "Finish Field" when done.`;
       }
     }
   }, true);
@@ -12494,7 +12616,7 @@ calculateQuadOneAngle();
     if(typeof redraw === "function") redraw();
     if(typeof fieldStatus !== "undefined" && fieldStatus && canDragInitialPoints()){
       fieldStatus.className = "status";
-      fieldStatus.textContent = `Updated ${movedUid}. Drag any corner (P1–P${boundaryCount}) to adjust shape, tap to add more corners, or press "Finish Field".`;
+      fieldStatus.textContent = `Updated ${movedUid}. Drag any corner (P1â€“P${boundaryCount}) to adjust shape, tap to add more corners, or press "Finish Field".`;
     }
   }
 
@@ -12597,7 +12719,7 @@ calculateQuadOneAngle();
       mainCanvas.style.cursor = "grabbing";
       if(typeof fieldStatus !== "undefined" && fieldStatus){
         fieldStatus.className = "status adjusted";
-        fieldStatus.textContent = `Dragging corner ${candidateVertex.uid} — adjust polygon shape before starting triangulation.`;
+        fieldStatus.textContent = `Dragging corner ${candidateVertex.uid} â€” adjust polygon shape before starting triangulation.`;
       }
     }
 
@@ -12635,7 +12757,7 @@ calculateQuadOneAngle();
       }
       if(typeof fieldStatus !== "undefined" && fieldStatus && canDragBoundaryPoints()){
         fieldStatus.className = "status";
-        fieldStatus.textContent = `Updated ${v.uid}. Drag any corner (P1–P${boundaryCount}) or tap vertices to begin triangulation.`;
+        fieldStatus.textContent = `Updated ${v.uid}. Drag any corner (P1â€“P${boundaryCount}) or tap vertices to begin triangulation.`;
       }
     } else if(fieldFinished && !drawingField && !triangulationComplete && typeof handleTriangleVertexTap === "function"){
       // Treat a quick tap (< 6px drag) after Finish Field as selecting this vertex for triangulation
@@ -12683,7 +12805,7 @@ calculateQuadOneAngle();
       }
       if(typeof fieldStatus !== "undefined" && fieldStatus && fieldStatus.textContent === "Start drawing the field boundary."){
         fieldStatus.className = "status";
-        fieldStatus.textContent = `Sketch #${typeof currentSketchNum !== "undefined" ? currentSketchNum : 1}: Tap on the sketch to place boundary points P1, P2, P3…`;
+        fieldStatus.textContent = `Sketch #${typeof currentSketchNum !== "undefined" ? currentSketchNum : 1}: Tap on the sketch to place boundary points P1, P2, P3â€¦`;
       }
     }
   }
@@ -12707,7 +12829,7 @@ calculateQuadOneAngle();
 
 
 /* ==========================================================
-   SHAPE AREA CALC — FEET & INCHES INPUTS + SQ FT & SQ IN AREA
+   SHAPE AREA CALC â€” FEET & INCHES INPUTS + SQ FT & SQ IN AREA
    - Automatically attaches synchronized Feet (ft) & Inches (in)
      sub-inputs to every length field across all 12 shapes in
      Tab 2 (Shape Area Calc), synced two-way with decimal ft.
@@ -12727,7 +12849,7 @@ calculateQuadOneAngle();
     const wholeSqFt = Math.floor(val);
     const remSqIn = (val - wholeSqFt) * 144;
     const totalSqIn = val * 144;
-    return `${val.toFixed(4)} sq ft (${wholeSqFt} sq ft ${remSqIn.toFixed(2)} sq in • ${totalSqIn.toFixed(2)} total sq in)`;
+    return `${val.toFixed(4)} sq ft (${wholeSqFt} sq ft ${remSqIn.toFixed(2)} sq in â€¢ ${totalSqIn.toFixed(2)} total sq in)`;
   };
 
   // Enhance formatUnitSubline & areaUnitText to include Sq In alongside Marla, Kanal, Acre
@@ -12739,8 +12861,8 @@ calculateQuadOneAngle();
     const totalSqIn = Math.max(0, val) * 144;
     const base = typeof origFormatUnitSubline === "function"
       ? origFormatUnitSubline(val)
-      : `${(val/272.25).toFixed(4)} Marla • ${(val/5445).toFixed(4)} Kanal • ${(val/43560).toFixed(4)} Acre`;
-    return `${wholeSqFt} sq ft ${remSqIn.toFixed(2)} sq in (${totalSqIn.toFixed(2)} sq in) • ${base}`;
+      : `${(val/272.25).toFixed(4)} Marla â€¢ ${(val/5445).toFixed(4)} Kanal â€¢ ${(val/43560).toFixed(4)} Acre`;
+    return `${wholeSqFt} sq ft ${remSqIn.toFixed(2)} sq in (${totalSqIn.toFixed(2)} sq in) â€¢ ${base}`;
   };
   window.areaUnitText = window.formatUnitSubline;
 
@@ -12761,6 +12883,8 @@ calculateQuadOneAngle();
   const LENGTH_INPUT_IDS = [
     "stSideA", "stSideB", "stSideC",
     "qdA", "qdB", "qdC", "qdD", "qdP",
+    "q2dA", "q2dB", "q2dC", "q2dD", "q2dP", "q2dQ",
+    "qdiA", "qdiB", "qdiC", "qdiD", "qdiP", "qdiQ",
     "q4sA", "q4sB", "q4sC", "q4sD",
     "qAvgAB", "qAvgBC", "qAvgDC", "qAvgAD",
     "q1aA", "q1aB", "q1aC", "q1aD",
@@ -12862,7 +12986,7 @@ calculateQuadOneAngle();
 
 
 /* ==========================================================
-   SHAPE AREA CALC — 4 SIDES ONLY: 1/2(AB + DC) * 1/2(BC + AD)
+   SHAPE AREA CALC â€” 4 SIDES ONLY: 1/2(AB + DC) * 1/2(BC + AD)
    ========================================================== */
 function calculateQuadAvgOppositeSides(){
   const abInp = document.getElementById("qAvgAB");
@@ -12886,7 +13010,7 @@ function calculateQuadAvgOppositeSides(){
     statusEl.innerHTML = "Default quadrilateral ABCD preview shown below. Enter 4 side lengths (<b>AB, BC, DC, AD</b>) to compute <b>&frac12;(AB + DC) &times; &frac12;(BC + AD)</b>.";
     sqftEl.textContent = "0.0000 sq ft";
     unitsEl.textContent = formatUnitSubline(0);
-    meansEl.textContent = "—";
+    meansEl.textContent = "â€”";
     noteEl.textContent = "Approx. formula (exact only for rectangles)";
     renderShapeSketch(canvasEl, {
       isDefault: true,
@@ -12907,11 +13031,11 @@ function calculateQuadAvgOppositeSides(){
   const approxArea = avg1 * avg2;
   const perim = ab + bc + dc + ad;
 
-  statusEl.innerHTML = `<span class="good">Approximate Area Calculated:</span> &frac12;(${ab} + ${dc}) &times; &frac12;(${bc} + ${ad}) = <b>${avg1.toFixed(2)} &times; ${avg2.toFixed(2)} = ${approxArea.toFixed(4)} sq ft</b> <span style="color:#b45309">(Approximation — not exact for non-rectangular plots)</span>.`;
+  statusEl.innerHTML = `<span class="good">Approximate Area Calculated:</span> &frac12;(${ab} + ${dc}) &times; &frac12;(${bc} + ${ad}) = <b>${avg1.toFixed(2)} &times; ${avg2.toFixed(2)} = ${approxArea.toFixed(4)} sq ft</b> <span style="color:#b45309">(Approximation â€” not exact for non-rectangular plots)</span>.`;
   sqftEl.textContent = `${approxArea.toFixed(4)} sq ft`;
   unitsEl.textContent = formatUnitSubline(approxArea);
-  meansEl.textContent = `${avg1.toFixed(2)} ft × ${avg2.toFixed(2)} ft`;
-  noteEl.textContent = `Perimeter = ${perim.toFixed(2)} ft • Note: Overestimates skewed quadrilaterals`;
+  meansEl.textContent = `${avg1.toFixed(2)} ft Ã— ${avg2.toFixed(2)} ft`;
+  noteEl.textContent = `Perimeter = ${perim.toFixed(2)} ft â€¢ Note: Overestimates skewed quadrilaterals`;
 
   // Render proportional visual quadrilateral
   const ptA = { x: 0, y: 0 };
@@ -12951,7 +13075,7 @@ function calculateQuadAvgOppositeSides(){
 
 
 /* ==========================================================
-   SKETCH & PHOTO/PLAN READER — PANE C:
+   SKETCH & PHOTO/PLAN READER â€” PANE C:
    CIRCLE / RECTANGLE GRID & MONTE CARLO AREA ESTIMATOR
    ========================================================== */
 (function initPlanReaderGridAndMonteCarlo(){
@@ -13007,6 +13131,18 @@ function calculateQuadAvgOppositeSides(){
   let targetPoly = []; // [{ nx, ny }]
   let targetCornerLabels = []; // e.g. ["A", "B", "C", "D"]
   let targetSideLabels = [];   // e.g. ["AB = 120 ft", ...]
+  let pointDrawingLocked = false;
+  const unlockDrawBtn = document.getElementById("prSampUnlockDrawBtn");
+
+  function setPointDrawingLocked(locked){
+    pointDrawingLocked = Boolean(locked);
+    if(sampCanvas){
+      sampCanvas.style.cursor = pointDrawingLocked ? "default" : "crosshair";
+    }
+    if(unlockDrawBtn){
+      unlockDrawBtn.style.display = pointDrawingLocked ? "inline-block" : "none";
+    }
+  }
   let gridSamples = []; // [{ nx, ny, inside }]
   let mcSamples = [];   // [{ nx, ny, inside }]
   let draggingVertexIdx = -1;
@@ -13157,7 +13293,7 @@ function calculateQuadAvgOppositeSides(){
       const sqIn = sq * 144;
       const marla = sq / 272.25;
       const kanal = sq / 5445;
-      return `${sqIn.toFixed(0)} sq in • ${marla.toFixed(4)} Marla • ${kanal.toFixed(4)} Kanal`;
+      return `${sqIn.toFixed(0)} sq in â€¢ ${marla.toFixed(4)} Marla â€¢ ${kanal.toFixed(4)} Kanal`;
     };
 
     if(mode === "montecarlo"){
@@ -13165,7 +13301,7 @@ function calculateQuadAvgOppositeSides(){
       gridSubEl.textContent = "Switch Sampling Method to view Grid estimate";
     } else {
       gridAreaEl.textContent = `${gridEstArea.toFixed(2)} sq ft`;
-      gridSubEl.textContent = `k/N = ${gridInside}/${gridTotal} cells (${(gridTotal ? (gridInside/gridTotal)*100 : 0).toFixed(1)}%) • ${formatExtra(gridEstArea)}`;
+      gridSubEl.textContent = `k/N = ${gridInside}/${gridTotal} cells (${(gridTotal ? (gridInside/gridTotal)*100 : 0).toFixed(1)}%) â€¢ ${formatExtra(gridEstArea)}`;
     }
 
     if(mode === "grid"){
@@ -13173,12 +13309,12 @@ function calculateQuadAvgOppositeSides(){
       mcSubEl.textContent = "Switch Sampling Method to view Monte Carlo estimate";
     } else {
       mcAreaEl.textContent = `${mcEstArea.toFixed(2)} sq ft`;
-      mcSubEl.textContent = `k/N = ${mcInside}/${mcN} dots (±${stdErr.toFixed(2)} sq ft SE) • ${formatExtra(mcEstArea)}`;
+      mcSubEl.textContent = `k/N = ${mcInside}/${mcN} dots (Â±${stdErr.toFixed(2)} sq ft SE) â€¢ ${formatExtra(mcEstArea)}`;
     }
 
     const encLabel = isCircle
       ? `Enclosing Circle (R = ${parseFloat(radiusInp?.value) || 100} ft, Area = ${encArea.toFixed(2)} sq ft)`
-      : `Enclosing Rectangle (${parseFloat(rectWInp?.value) || 200} × ${parseFloat(rectHInp?.value) || 160} ft, Area = ${encArea.toFixed(2)} sq ft)`;
+      : `Enclosing Rectangle (${parseFloat(rectWInp?.value) || 200} Ã— ${parseFloat(rectHInp?.value) || 160} ft, Area = ${encArea.toFixed(2)} sq ft)`;
 
     if(statusEl){
       statusEl.className = "status adjusted";
@@ -13358,7 +13494,7 @@ function calculateQuadAvgOppositeSides(){
     sCtx.fillStyle = "#34d399";
     sCtx.textAlign = "left";
     sCtx.textBaseline = "middle";
-    sCtx.fillText("● Green = Inside Shape   ● Red = Outside (Inside Enclosing)", 18, 22);
+    sCtx.fillText("â— Green = Inside Shape   â— Red = Outside (Inside Enclosing)", 18, 22);
     sCtx.restore();
   }
 
@@ -13378,6 +13514,13 @@ function calculateQuadAvgOppositeSides(){
 
   sampCanvas.addEventListener("pointerdown", function(e){
     e.preventDefault();
+    if(pointDrawingLocked){
+      if(statusEl){
+        statusEl.className = "status warn";
+        statusEl.innerHTML = "Point drawing is <b>locked</b> after applying calculations. Click <b>Unlock Point Drawing</b> or <b>Clear Shape</b> to edit points.";
+      }
+      return;
+    }
     const pt = getSampNormPt(e);
     const tf = getCanvasTransform();
     const hitIdx = targetPoly.findIndex(v => {
@@ -13395,7 +13538,7 @@ function calculateQuadAvgOppositeSides(){
   });
 
   sampCanvas.addEventListener("pointermove", function(e){
-    if(draggingVertexIdx < 0) return;
+    if(pointDrawingLocked || draggingVertexIdx < 0) return;
     e.preventDefault();
     const pt = getSampNormPt(e);
     targetPoly[draggingVertexIdx] = { nx: pt.nx, ny: pt.ny };
@@ -13455,10 +13598,13 @@ function calculateQuadAvgOppositeSides(){
   document.getElementById("prSampSampleBlobBtn")?.addEventListener("click", () => {
     loadDefaultCurvedPlot();
     runGridAndMonteCarlo(true);
+    setPointDrawingLocked(true);
+    if(statusEl) statusEl.innerHTML += " &bull; <b>Point drawing locked.</b>";
   });
 
   document.getElementById("prSampClearBtn")?.addEventListener("click", () => {
     targetPoly = [];
+    setPointDrawingLocked(false);
     runGridAndMonteCarlo(false);
     if(statusEl){
       statusEl.className = "status";
@@ -13472,8 +13618,22 @@ function calculateQuadAvgOppositeSides(){
     runGridAndMonteCarlo(true);
   });
 
-  document.getElementById("prSampRunBtn")?.addEventListener("click", () => runGridAndMonteCarlo(true));
-  document.getElementById("prSampReseedBtn")?.addEventListener("click", () => runGridAndMonteCarlo(true));
+  document.getElementById("prSampRunBtn")?.addEventListener("click", () => {
+    runGridAndMonteCarlo(true);
+    setPointDrawingLocked(true);
+    if(statusEl) statusEl.innerHTML += " &bull; <b>Point drawing locked.</b>";
+  });
+  document.getElementById("prSampReseedBtn")?.addEventListener("click", () => {
+    runGridAndMonteCarlo(true);
+    setPointDrawingLocked(true);
+  });
+  unlockDrawBtn?.addEventListener("click", () => {
+    setPointDrawingLocked(false);
+    if(statusEl){
+      statusEl.className = "status";
+      statusEl.textContent = "Point drawing unlocked. Tap on canvas to add points or drag existing vertices.";
+    }
+  });
 
   // -----------------------------------------------------------------------
   // 4-SIDED QUADRILATERAL BUILDER FROM SIDE VALUES (AB, BC, CD, DA)
@@ -13506,7 +13666,7 @@ function calculateQuadAvgOppositeSides(){
       p = Math.max(pMin + 0.05 * (pMax - pMin), Math.min(pMax - 0.05 * (pMax - pMin), pCyclic));
     }
 
-    // Verify triangle inequalities for ΔABC (ab, bc, p) and ΔACD (cd, da, p)
+    // Verify triangle inequalities for Î”ABC (ab, bc, p) and Î”ACD (cd, da, p)
     if(ab + bc <= p || ab + p <= bc || bc + p <= ab) return null;
     if(cd + da <= p || cd + p <= da || da + p <= cd) return null;
 
@@ -13644,6 +13804,431 @@ function calculateQuadAvgOppositeSides(){
     el.addEventListener("input", () => runGridAndMonteCarlo(false));
     el.addEventListener("change", () => runGridAndMonteCarlo(true));
   });
+})();
+
+
+/* ==========================================================
+   SHAPE AREA CALC â€” 4 SIDES + 2 DIAGONALS (BRETSCHNEIDER)
+   ========================================================== */
+function calculateQuadTwoDiagonals(){
+  const aInp = document.getElementById("q2dA");
+  const bInp = document.getElementById("q2dB");
+  const cInp = document.getElementById("q2dC");
+  const dInp = document.getElementById("q2dD");
+  const pInp = document.getElementById("q2dP");
+  const qInp = document.getElementById("q2dQ");
+  const canvasEl = document.getElementById("quadTwoDiagsCanvas");
+  const statusEl = document.getElementById("q2dStatus");
+  const areaEl = document.getElementById("q2dAreaSqft");
+  const unitsEl = document.getElementById("q2dUnits");
+  const checkEl = document.getElementById("q2dCheckVal");
+  const subTriEl = document.getElementById("q2dSubTri");
+  if(!aInp || !canvasEl) return;
+
+  const a = parseLength(aInp.value);
+  const b = parseLength(bInp.value);
+  const c = parseLength(cInp.value);
+  const d = parseLength(dInp.value);
+  const p = parseLength(pInp.value);
+  const q = parseLength(qInp.value);
+
+  if(a === null || b === null || c === null || d === null || p === null || q === null){
+    statusEl.innerHTML = "Default quadrilateral ABCD preview shown below. Enter 4 sides (<b>AB, BC, CD, DA</b>) and 2 diagonals (<b>AC, BD</b>).";
+    areaEl.textContent = "0.0000 sq ft";
+    unitsEl.textContent = formatUnitSubline(0);
+    checkEl.textContent = "â€”";
+    subTriEl.textContent = "Sub-triangles & Cayley-Menger consistency check";
+    const defA = {x: 0, y: 0}, defB = {x: 115, y: -68}, defC = {x: 170, y: 0}, defD = {x: 62, y: 74};
+    renderShapeSketch(canvasEl, {
+      isDefault: true,
+      points: [defA, defB, defC, defD],
+      cornerLabels: ["A", "B", "C", "D"],
+      sideLabels: [
+        a ? `AB = ${a} ft` : "AB (a)",
+        b ? `BC = ${b} ft` : "BC (b)",
+        c ? `CD = ${c} ft` : "CD (c)",
+        d ? `DA = ${d} ft` : "DA (d)"
+      ],
+      extraLines: [
+        { from: defA, to: defC, label: p ? `AC = ${p} ft` : "AC (p)", color: "#b45309", dash: [7, 5] },
+        { from: defB, to: defD, label: q ? `BD = ${q} ft` : "BD (q)", color: "#1d4ed8", dash: [5, 5] }
+      ]
+    });
+    return;
+  }
+
+  // Exact Bretschneider / Coolidge 4-sides + 2-diagonals formula:
+  // Area = 1/4 * sqrt( 4*p^2*q^2 - (b^2 + d^2 - a^2 - c^2)^2 )
+  const diffSq = (b * b + d * d) - (a * a + c * c);
+  const radicand = 4 * p * p * q * q - diffSq * diffSq;
+
+  // Also verify triangle inequalities along both diagonals AC (p) and BD (q)
+  const kABC = kahanArea(a, b, p);
+  const kACD = kahanArea(c, d, p);
+  const kABD = kahanArea(a, d, q);
+  const kBCD = kahanArea(b, c, q);
+
+  if(radicand <= 0 || kABC === null || kACD === null || kABD === null || kBCD === null){
+    statusEl.innerHTML = `<span class="bad">Invalid Side / Diagonal Combination:</span> The entered 4 sides and 2 diagonals cannot form a closed planar quadrilateral.`;
+    areaEl.textContent = "Invalid";
+    unitsEl.textContent = formatUnitSubline(0);
+    checkEl.innerHTML = `<span class="bad">Inconsistent</span>`;
+    subTriEl.textContent = "Check that both diagonals satisfy triangle inequalities with the sides.";
+    return;
+  }
+
+  const exactArea = 0.25 * Math.sqrt(radicand);
+  const sumSplitAC = kABC + kACD;
+  const sumSplitBD = kABD + kBCD;
+
+  // Reconstruct true-proportion vertices A, B, C, D using diagonal AC = p along +X
+  // Choose B above AC and D on whichever side of AC makes |BD| match entered q most closely
+  const ptA = { x: 0, y: 0 };
+  const ptC = { x: p, y: 0 };
+
+  const cosA = Math.min(1, Math.max(-1, (a * a + p * p - b * b) / (2 * a * p)));
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+  const ptB = { x: a * cosA, y: -a * sinA };
+
+  const cosC2 = Math.min(1, Math.max(-1, (c * c + p * p - d * d) / (2 * c * p)));
+  const sinC2 = Math.sqrt(Math.max(0, 1 - cosC2 * cosC2));
+  const ptD_opp = { x: p - c * cosC2, y: c * sinC2 };   // convex (opposite side of AC from B)
+  const ptD_same = { x: p - c * cosC2, y: -c * sinC2 }; // non-convex (same side of AC as B)
+
+  const errOpp = Math.abs(Math.hypot(ptB.x - ptD_opp.x, ptB.y - ptD_opp.y) - q);
+  const errSame = Math.abs(Math.hypot(ptB.x - ptD_same.x, ptB.y - ptD_same.y) - q);
+  const isConvex = errOpp <= errSame;
+  const ptD = isConvex ? ptD_opp : ptD_same;
+  const geomBD = Math.hypot(ptB.x - ptD.x, ptB.y - ptD.y);
+  const closureErr = Math.abs(geomBD - q);
+
+  const areaFromTris = isConvex ? sumSplitAC : Math.abs(kABC - kACD);
+
+  statusEl.innerHTML = `<span class="good">Exact Area Calculated (${isConvex ? "Convex" : "Non-Convex"} Quadrilateral):</span> <b>${exactArea.toFixed(4)} sq ft</b> using Bretschneider's 4-sides &amp; 2-diagonals formula.`;
+  areaEl.textContent = `${exactArea.toFixed(4)} sq ft`;
+  unitsEl.textContent = formatUnitSubline(exactArea);
+
+  if(closureErr <= 0.5){
+    checkEl.innerHTML = `<span class="good">Exact Match (&Delta;BD = ${closureErr.toFixed(2)} ft)</span>`;
+  } else {
+    checkEl.innerHTML = `<span style="color:#b45309">Over-determined (&Delta;BD = ${closureErr.toFixed(2)} ft)</span>`;
+  }
+  subTriEl.textContent = `Bretschneider: ${exactArea.toFixed(2)} sq ft â€¢ Sub-triangles: ${areaFromTris.toFixed(2)} sq ft â€¢ Geometric BD = ${geomBD.toFixed(2)} ft`;
+
+  renderShapeSketch(canvasEl, {
+    isDefault: false,
+    points: [ptA, ptB, ptC, ptD],
+    cornerLabels: ["A", "B", "C", "D"],
+    sideLabels: [`AB = ${a} ft`, `BC = ${b} ft`, `CD = ${c} ft`, `DA = ${d} ft`],
+    extraLines: [
+      { from: ptA, to: ptC, label: `AC = ${p} ft`, color: "#b45309", dash: [7, 5] },
+      { from: ptB, to: ptD, label: `BD = ${q} ft`, color: "#1d4ed8", dash: [5, 5] }
+    ]
+  });
+}
+
+(function bindQuadTwoDiagonalsEvents(){
+  ["q2dA", "q2dB", "q2dC", "q2dD", "q2dP", "q2dQ"].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener("input", calculateQuadTwoDiagonals);
+  });
+  document.getElementById("q2dCalcBtn")?.addEventListener("click", calculateQuadTwoDiagonals);
+  document.getElementById("q2dClearBtn")?.addEventListener("click", () => {
+    ["q2dA", "q2dB", "q2dC", "q2dD", "q2dP", "q2dQ"].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.value = "";
+    });
+    const pane = document.getElementById("scQuadTwoDiags");
+    if(pane) pane.querySelectorAll(".scFtSub, .scInSub").forEach(el => { el.value = ""; });
+    calculateQuadTwoDiagonals();
+  });
+  calculateQuadTwoDiagonals();
+})();
+
+
+/* ==========================================================
+   SHAPE AREA CALC â€” 4 SIDES + 2 DIAGONALS (INTERSECTION O -> 4 TRIANGLES)
+   ========================================================== */
+function lineLineIntersection2D(p1, p2, p3, p4){
+  const x1 = p1.x, y1 = p1.y, x2 = p2.x, y2 = p2.y;
+  const x3 = p3.x, y3 = p3.y, x4 = p4.x, y4 = p4.y;
+  const denom = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+  if(Math.abs(denom) < 1e-9) return null;
+  const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom;
+  const u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / denom;
+  return {
+    x: x1 + t * (x2 - x1),
+    y: y1 + t * (y2 - y1),
+    t,
+    u
+  };
+}
+
+function drawQuadFourTrianglesSketch(canvasEl, pts, ptO, sideLabels, diagLabels, triLabels, isDefault){
+  if(!canvasEl) return;
+  renderShapeSketch(canvasEl, {
+    isDefault,
+    points: pts,
+    cornerLabels: ["A", "B", "C", "D"],
+    sideLabels,
+    extraLines: [
+      { from: pts[0], to: pts[2], label: diagLabels[0], color: "#b45309", dash: [7, 5] },
+      { from: pts[1], to: pts[3], label: diagLabels[1], color: "#1d4ed8", dash: [5, 5] }
+    ]
+  });
+
+  // Overlay intersection point O and the 4 sub-triangle labels (T1..T4)
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(p => {
+    if(p.x < minX) minX = p.x;
+    if(p.x > maxX) maxX = p.x;
+    if(p.y < minY) minY = p.y;
+    if(p.y > maxY) maxY = p.y;
+  });
+  const W = canvasEl.width, H = canvasEl.height;
+  const padX = 115, padY = 68;
+  const scale = Math.min(
+    (W - padX * 2) / Math.max(1e-3, maxX - minX),
+    (H - padY * 2) / Math.max(1e-3, maxY - minY)
+  );
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  const mapPt = p => ({
+    x: W / 2 + (p.x - cx) * scale,
+    y: H / 2 + (p.y - cy) * scale
+  });
+
+  const c = canvasEl.getContext("2d");
+  const isDark = document.body.classList.contains("dark-mode");
+  const mPts = pts.map(mapPt);
+  const mO = mapPt(ptO);
+
+  c.save();
+  // Tinted fills for each of the 4 triangles around intersection O
+  const triFills = [
+    "rgba(29, 78, 216, 0.10)",
+    "rgba(217, 119, 6, 0.10)",
+    "rgba(126, 34, 206, 0.10)",
+    "rgba(15, 118, 110, 0.10)"
+  ];
+  const triTextColors = ["#1e3a8a", "#92400e", "#581c87", "#115e59"];
+
+  for(let i = 0; i < 4; i++){
+    const pA = mPts[i];
+    const pB = mPts[(i + 1) % 4];
+    c.beginPath();
+    c.moveTo(pA.x, pA.y);
+    c.lineTo(pB.x, pB.y);
+    c.lineTo(mO.x, mO.y);
+    c.closePath();
+    c.fillStyle = triFills[i];
+    c.fill();
+
+    const gx = (pA.x + pB.x + mO.x) / 3;
+    const gy = (pA.y + pB.y + mO.y) / 3;
+    const lbl = triLabels[i];
+    c.font = "bold 10.5px Arial";
+    const tw = c.measureText(lbl).width + 8;
+    c.fillStyle = isDark ? "rgba(15,23,42,0.88)" : "rgba(255,255,255,0.92)";
+    c.strokeStyle = triTextColors[i];
+    c.lineWidth = 1;
+    c.fillRect(gx - tw / 2, gy - 8, tw, 16);
+    c.strokeRect(gx - tw / 2, gy - 8, tw, 16);
+    c.fillStyle = isDark ? "#f8fafc" : triTextColors[i];
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(lbl, gx, gy);
+  }
+
+  // Intersection Point O marker
+  c.beginPath();
+  c.arc(mO.x, mO.y, 6.5, 0, Math.PI * 2);
+  c.fillStyle = "#dc2626";
+  c.fill();
+  c.lineWidth = 2;
+  c.strokeStyle = "#ffffff";
+  c.stroke();
+
+  c.font = "bold 12px Arial";
+  c.fillStyle = "#dc2626";
+  c.strokeStyle = isDark ? "rgba(11,17,32,0.9)" : "rgba(255,255,255,0.95)";
+  c.lineWidth = 3;
+  c.textAlign = "left";
+  c.textBaseline = "bottom";
+  c.strokeText("O", mO.x + 8, mO.y - 4);
+  c.fillText("O", mO.x + 8, mO.y - 4);
+  c.restore();
+}
+
+function calculateQuadDiagIntersectionFourTriangles(){
+  const aInp = document.getElementById("qdiA");
+  const bInp = document.getElementById("qdiB");
+  const cInp = document.getElementById("qdiC");
+  const dInp = document.getElementById("qdiD");
+  const pInp = document.getElementById("qdiP");
+  const qInp = document.getElementById("qdiQ");
+  const canvasEl = document.getElementById("quadDiagIntersectCanvas");
+  const statusEl = document.getElementById("qdiStatus");
+  const totalKahanEl = document.getElementById("qdiTotalKahanSqft");
+  const totalUnitsEl = document.getElementById("qdiTotalUnits");
+  const segSummaryEl = document.getElementById("qdiSegSummary");
+  const heronCompEl = document.getElementById("qdiHeronCompare");
+  const breakdownEl = document.getElementById("qdiFourTriBreakdown");
+  if(!aInp || !canvasEl) return;
+
+  const a = parseLength(aInp.value);
+  const b = parseLength(bInp.value);
+  const c = parseLength(cInp.value);
+  const d = parseLength(dInp.value);
+  const p = parseLength(pInp.value);
+  const q = parseLength(qInp.value);
+
+  if(a === null || b === null || c === null || d === null || p === null || q === null){
+    statusEl.innerHTML = "Default quadrilateral ABCD with diagonal intersection <b>O</b> shown below. Enter 4 sides (<b>AB, BC, CD, DA</b>) and 2 diagonals (<b>AC, BD</b>).";
+    totalKahanEl.textContent = "0.0000 sq ft";
+    totalUnitsEl.textContent = formatUnitSubline(0);
+    segSummaryEl.textContent = "AO, OC | BO, OD";
+    heronCompEl.textContent = "Heron 4-Triangle Sum: â€” | Bretschneider Check: â€”";
+    breakdownEl.innerHTML = "<b>4 Sub-Triangles Breakdown:</b> Enter all 4 sides and 2 diagonals to estimate intersection point <b>O</b> and compute &Delta;AOB, &Delta;BOC, &Delta;COD, and &Delta;DOA.";
+    const defA = {x: 0, y: 0}, defB = {x: 115, y: -68}, defC = {x: 170, y: 0}, defD = {x: 62, y: 74};
+    const defO = lineLineIntersection2D(defA, defC, defB, defD) || {x: 85, y: 0};
+    drawQuadFourTrianglesSketch(
+      canvasEl,
+      [defA, defB, defC, defD],
+      defO,
+      [
+        a ? `AB = ${a} ft` : "AB (a)",
+        b ? `BC = ${b} ft` : "BC (b)",
+        c ? `CD = ${c} ft` : "CD (c)",
+        d ? `DA = ${d} ft` : "DA (d)"
+      ],
+      [p ? `AC = ${p} ft` : "AC (p)", q ? `BD = ${q} ft` : "BD (q)"],
+      ["T1: Î”AOB", "T2: Î”BOC", "T3: Î”COD", "T4: Î”DOA"],
+      true
+    );
+    return;
+  }
+
+  // Check triangle inequalities for diagonals AC (p) and BD (q)
+  const kABC = kahanArea(a, b, p);
+  const kACD = kahanArea(c, d, p);
+  const kABD = kahanArea(a, d, q);
+  const kBCD = kahanArea(b, c, q);
+
+  if(kABC === null || kACD === null || kABD === null || kBCD === null){
+    statusEl.innerHTML = `<span class="bad">Invalid Side / Diagonal Combination:</span> Diagonals AC and BD must satisfy triangle inequalities with the 4 sides.`;
+    totalKahanEl.textContent = "Invalid";
+    totalUnitsEl.textContent = formatUnitSubline(0);
+    segSummaryEl.textContent = "No valid intersection";
+    heronCompEl.textContent = "Check side and diagonal values.";
+    breakdownEl.innerHTML = `<span class="bad">Cannot form closed triangles with the entered side and diagonal lengths.</span>`;
+    return;
+  }
+
+  // Reconstruct vertices A=(0,0), C=(p,0), B above AC, D below AC (convex) or above AC (non-convex)
+  const ptA = { x: 0, y: 0 };
+  const ptC = { x: p, y: 0 };
+
+  const cosA = Math.min(1, Math.max(-1, (a * a + p * p - b * b) / (2 * a * p)));
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+  const ptB = { x: a * cosA, y: -a * sinA };
+
+  const cosC2 = Math.min(1, Math.max(-1, (c * c + p * p - d * d) / (2 * c * p)));
+  const sinC2 = Math.sqrt(Math.max(0, 1 - cosC2 * cosC2));
+  const ptD_opp = { x: p - c * cosC2, y: c * sinC2 };
+  const ptD_same = { x: p - c * cosC2, y: -c * sinC2 };
+
+  const errOpp = Math.abs(Math.hypot(ptB.x - ptD_opp.x, ptB.y - ptD_opp.y) - q);
+  const errSame = Math.abs(Math.hypot(ptB.x - ptD_same.x, ptB.y - ptD_same.y) - q);
+  const isConvex = errOpp <= errSame;
+  const ptD = isConvex ? ptD_opp : ptD_same;
+
+  // Estimate intersection point O of lines AC and BD
+  const inter = lineLineIntersection2D(ptA, ptC, ptB, ptD);
+  if(!inter){
+    statusEl.innerHTML = `<span class="bad">Parallel Diagonals:</span> Diagonals AC and BD do not intersect at a finite point.`;
+    return;
+  }
+
+  const ptO = { x: inter.x, y: inter.y };
+  const segAO = Math.hypot(ptO.x - ptA.x, ptO.y - ptA.y);
+  const segOC = Math.hypot(ptC.x - ptO.x, ptC.y - ptO.y);
+  const segBO = Math.hypot(ptO.x - ptB.x, ptO.y - ptB.y);
+  const segOD = Math.hypot(ptD.x - ptO.x, ptD.y - ptO.y);
+
+  // Compute the 4 sub-triangles: Î”AOB, Î”BOC, Î”COD, Î”DOA using Kahan & Heron formulas
+  const k1 = kahanArea(a, segAO, segBO); // Î”AOB
+  const k2 = kahanArea(b, segBO, segOC); // Î”BOC
+  const k3 = kahanArea(c, segOC, segOD); // Î”COD
+  const k4 = kahanArea(d, segOD, segAO); // Î”DOA
+
+  const h1 = heronArea(a, segAO, segBO);
+  const h2 = heronArea(b, segBO, segOC);
+  const h3 = heronArea(c, segOC, segOD);
+  const h4 = heronArea(d, segOD, segAO);
+
+  if(k1 === null || k2 === null || k3 === null || k4 === null){
+    statusEl.innerHTML = `<span class="bad">Degenerate Sub-Triangle:</span> Intersection point O lies on or outside a vertex; check measurements.`;
+    return;
+  }
+
+  const internalInter = (inter.t > 0 && inter.t < 1 && inter.u > 0 && inter.u < 1);
+  // If convex (O inside), total area = T1 + T2 + T3 + T4; if non-convex (O outside one diagonal), signed combination
+  const totalKahan = internalInter ? (k1 + k2 + k3 + k4) : Math.abs(kABC - kACD);
+  const totalHeron = internalInter ? ((h1 || 0) + (h2 || 0) + (h3 || 0) + (h4 || 0)) : Math.abs((heronArea(a, b, p) || 0) - (heronArea(c, d, p) || 0));
+
+  const diffSq = (b * b + d * d) - (a * a + c * c);
+  const bretRad = 4 * p * p * q * q - diffSq * diffSq;
+  const bretArea = bretRad > 0 ? 0.25 * Math.sqrt(bretRad) : null;
+
+  statusEl.innerHTML = internalInter
+    ? `<span class="good">Diagonal Intersection O Estimated &amp; 4 Triangles Calculated!</span> Intersection <b>O</b> splits <b>AC</b> and <b>BD</b> internally into 4 triangles.`
+    : `<span style="color:#b45309;font-weight:700">Non-Convex Quadrilateral Detected:</span> Diagonals intersect externally at <b>O</b>; net area adjusted accordingly.`;
+
+  totalKahanEl.textContent = `${totalKahan.toFixed(4)} sq ft`;
+  totalUnitsEl.textContent = formatUnitSubline(totalKahan);
+  segSummaryEl.textContent = `AO=${segAO.toFixed(2)}, OC=${segOC.toFixed(2)} | BO=${segBO.toFixed(2)}, OD=${segOD.toFixed(2)} ft`;
+  heronCompEl.textContent = `Heron 4-Tri Sum: ${totalHeron.toFixed(2)} sq ft` + (bretArea ? ` â€¢ Bretschneider: ${bretArea.toFixed(2)} sq ft` : "");
+
+  breakdownEl.innerHTML =
+    `<b>4 Sub-Triangles from Intersection O (Kahan / Heron):</b><br>` +
+    `&bull; <b>T1 (&Delta;AOB)</b> [AB=${a}, AO=${segAO.toFixed(2)}, BO=${segBO.toFixed(2)} ft]: <b>${k1.toFixed(4)} sq ft</b> (Heron: ${(h1||0).toFixed(4)})<br>` +
+    `&bull; <b>T2 (&Delta;BOC)</b> [BC=${b}, BO=${segBO.toFixed(2)}, OC=${segOC.toFixed(2)} ft]: <b>${k2.toFixed(4)} sq ft</b> (Heron: ${(h2||0).toFixed(4)})<br>` +
+    `&bull; <b>T3 (&Delta;COD)</b> [CD=${c}, OC=${segOC.toFixed(2)}, OD=${segOD.toFixed(2)} ft]: <b>${k3.toFixed(4)} sq ft</b> (Heron: ${(h3||0).toFixed(4)})<br>` +
+    `&bull; <b>T4 (&Delta;DOA)</b> [DA=${d}, OD=${segOD.toFixed(2)}, AO=${segAO.toFixed(2)} ft]: <b>${k4.toFixed(4)} sq ft</b> (Heron: ${(h4||0).toFixed(4)})`;
+
+  drawQuadFourTrianglesSketch(
+    canvasEl,
+    [ptA, ptB, ptC, ptD],
+    ptO,
+    [`AB = ${a} ft`, `BC = ${b} ft`, `CD = ${c} ft`, `DA = ${d} ft`],
+    [`AC = ${segAO.toFixed(1)}+${segOC.toFixed(1)} ft`, `BD = ${segBO.toFixed(1)}+${segOD.toFixed(1)} ft`],
+    [
+      `T1: ${k1.toFixed(1)}`,
+      `T2: ${k2.toFixed(1)}`,
+      `T3: ${k3.toFixed(1)}`,
+      `T4: ${k4.toFixed(1)}`
+    ],
+    false
+  );
+}
+
+(function bindQuadDiagIntersectEvents(){
+  ["qdiA", "qdiB", "qdiC", "qdiD", "qdiP", "qdiQ"].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.addEventListener("input", calculateQuadDiagIntersectionFourTriangles);
+  });
+  document.getElementById("qdiCalcBtn")?.addEventListener("click", calculateQuadDiagIntersectionFourTriangles);
+  document.getElementById("qdiClearBtn")?.addEventListener("click", () => {
+    ["qdiA", "qdiB", "qdiC", "qdiD", "qdiP", "qdiQ"].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.value = "";
+    });
+    const pane = document.getElementById("scQuadDiagIntersect");
+    if(pane) pane.querySelectorAll(".scFtSub, .scInSub").forEach(el => { el.value = ""; });
+    calculateQuadDiagIntersectionFourTriangles();
+  });
+  calculateQuadDiagIntersectionFourTriangles();
 })();
 
 </script>
