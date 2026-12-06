@@ -2251,6 +2251,80 @@ body.large-field-mode input, body.large-field-mode select{
     <canvas id="coordPolyCanvas" style="touch-action:none" width="760" height="320" style="width:100%;max-width:100%;height:auto;border:1px solid var(--border-color);border-radius:10px;background:var(--canvas-bg);margin-top:8px"></canvas>
   </div>
 
+  <!-- ===================================================================
+       SHAPE AREA CALC — SPLIT SHAPE INTO TARGET PORTIONS (LIVE ON SKETCH)
+       =================================================================== -->
+  <div class="splitBox" id="shapeCalcSplitBox" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <h3 style="margin:0;color:var(--accent-primary)">Split Selected Shape into Target Areas (Live on Shape Sketch)</h3>
+      <span id="scSplitActiveShapeBadge" style="font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:6px;background:var(--bg-card);border:1px solid var(--border-color);color:var(--accent-primary)">
+        Active Shape: Triangle • 0.00 sq ft
+      </span>
+    </div>
+    <div class="note" style="margin-top:4px">
+      Enter target division parts below (in <b>Marla</b>, <b>Sq Ft</b>, <b>Kanal</b>, or <b>Percentage %</b>) and click <b>Split Shape on Sketch</b>.
+      Each portion is shaded directly on the active shape sketch with its exact area, boundary cut lengths along the sides, and draggable split handles.
+    </div>
+
+    <div id="scSplitInputsList">
+      <div class="splitRow">
+        <input type="text" class="scSpName" value="Part A" placeholder="Part name">
+        <input type="number" class="scSpVal" min="0" step="0.01" placeholder="Area or %">
+        <select class="scSpUnit">
+          <option value="marla" selected>Marla</option>
+          <option value="pct">Percentage (%)</option>
+          <option value="sqft">Sq Ft</option>
+          <option value="kanal">Kanal</option>
+        </select>
+        <label style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px">Fill <input type="color" class="scSpFillColor" value="#2563eb" title="Portion Fill Color"></label>
+      </div>
+      <div class="splitRow">
+        <input type="text" class="scSpName" value="Part B" placeholder="Part name">
+        <input type="number" class="scSpVal" min="0" step="0.01" placeholder="Area or %">
+        <select class="scSpUnit">
+          <option value="marla" selected>Marla</option>
+          <option value="pct">Percentage (%)</option>
+          <option value="sqft">Sq Ft</option>
+          <option value="kanal">Kanal</option>
+        </select>
+        <label style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px">Fill <input type="color" class="scSpFillColor" value="#d97706" title="Portion Fill Color"></label>
+      </div>
+    </div>
+
+    <div class="splitStylePanel">
+      <span class="splitStyleItem">
+        <label for="scSplitRefSideSelect">Split Parallel / Baseline Side:</label>
+        <select id="scSplitRefSideSelect" style="min-width:125px"></select>
+      </span>
+      <span class="splitStyleItem">
+        <label for="scSplitAlphaSlider">Fill Transparency:</label>
+        <input type="range" id="scSplitAlphaSlider" min="5" max="95" value="32" step="1" style="width:90px;cursor:pointer">
+        <span id="scSplitAlphaVal">32%</span>
+      </span>
+      <span class="splitStyleItem">
+        <label for="scSplitTextColor">Text Color:</label>
+        <input type="color" id="scSplitTextColor" value="#0f172a">
+      </span>
+    </div>
+
+    <div class="controls" style="margin-top:8px">
+      <button id="scAddSplitPartBtn" class="secondary smallBtn" type="button">+ Add Part</button>
+      <button id="scEqualSplitBtn" class="secondary smallBtn" type="button">Equal 50 / 50 Split</button>
+      <button id="scApplySplitBtn" class="primary smallBtn" type="button">Split Shape on Sketch</button>
+      <button id="scClearSplitBtn" class="danger smallBtn" type="button">Clear Split</button>
+    </div>
+
+    <!-- Fine-Tune Split Line Position Sliders -->
+    <div id="scSplitAdjustPanel" style="display:none;margin-top:8px;padding:9px 11px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-color)">
+      <div style="font-size:12px;font-weight:800;color:var(--accent-primary);margin-bottom:5px">
+        Adjust Split Line Position (Updates Portion Areas &amp; Cut Lengths Live)
+      </div>
+      <div id="scSplitSlidersList" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+
+    <div id="scSplitResultOutput" class="splitResultCard" style="display:none"></div>
+  </div>
+
 </div>
 </div>
 </div>
@@ -8056,11 +8130,19 @@ if(liteModeBtn){
     }
   }
 
+  window.getShapeCanvasViewport = function(id){
+    const st = getState(id);
+    return { scale: st.scale, panX: st.panX, panY: st.panY };
+  };
+
   // Wrap renderShapeSketch so every shape sketch automatically respects hand zoom & pan
   if(typeof renderShapeSketch === "function"){
     const origRenderShapeSketch = renderShapeSketch;
     window.renderShapeSketch = function(canvasEl, opts){
       origRenderShapeSketch(canvasEl, opts);
+      if(typeof window.onBeforeShapeZoomTransform === "function"){
+        window.onBeforeShapeZoomTransform(canvasEl, opts);
+      }
       if(!canvasEl || !canvasEl.id) return;
       const st = getState(canvasEl.id);
       if(st.scale === 1 && st.panX === 0 && st.panY === 0) return;
@@ -14286,6 +14368,659 @@ function calculateQuadDiagIntersectionFourTriangles(){
     calculateQuadDiagIntersectionFourTriangles();
   });
   calculateQuadDiagIntersectionFourTriangles();
+})();
+
+
+/* ==========================================================
+   SHAPE AREA CALC — UNIVERSAL SHAPE SPLIT & LIVE OVERLAY
+   ========================================================== */
+(function initShapeAreaCalcSplit(){
+  const SHAPE_META = {
+    scTriangle:          { name: "Triangle", canvasId: "standaloneCanvas" },
+    scQuadDiag:          { name: "Irregular Quad (4 Sides + 1 Diagonal)", canvasId: "quadCanvas" },
+    scQuadTwoDiags:      { name: "Quad (4 Sides + 2 Diagonals)", canvasId: "quadTwoDiagsCanvas" },
+    scQuadDiagIntersect: { name: "Quad (Intersection -> 4 Triangles)", canvasId: "quadDiagIntersectCanvas" },
+    scQuadFourSides:     { name: "Irregular Quad (4 Sides — Brahmagupta)", canvasId: "quadFourSidesCanvas" },
+    scQuadAvgSides:      { name: "Quad (4 Sides — Avg Opposite Approx.)", canvasId: "quadAvgSidesCanvas" },
+    scQuadOneAngle:      { name: "Quad (4 Sides + 1 Angle)", canvasId: "quadOneAngleCanvas" },
+    scQuadAngles:        { name: "Quad (4 Sides + 4 Angles)", canvasId: "quadAnglesCanvas" },
+    scRectangle:         { name: "Rectangle", canvasId: "rectCanvas" },
+    scSquare:            { name: "Square", canvasId: "squareCanvas" },
+    scParallelogram:     { name: "Parallelogram", canvasId: "paraCanvas" },
+    scRhombus:           { name: "Rhombus", canvasId: "rhombusCanvas" },
+    scTrapezium:         { name: "Trapezium / Trapezoid", canvasId: "trapCanvas" },
+    scRegularPoly:       { name: "Regular Polygon", canvasId: "regPolyCanvas" },
+    scCoordPoly:         { name: "Coordinate Polygon", canvasId: "coordPolyCanvas" }
+  };
+
+  // Store latest rendered geometry & area per canvasId so splitting works identically on all 15 shapes
+  const latestShapeGeometry = new Map();
+  let activeShapePaneId = "scTriangle";
+  let scSplitPlan = null; // { shapePaneId, canvasId, totalSqFt, parts: [{ name, sqft, share, fillHex }], lineRatios: [0..1] }
+
+  const scSplitInputsList = document.getElementById("scSplitInputsList");
+  const scSplitRefSideSelect = document.getElementById("scSplitRefSideSelect");
+  const scSplitAlphaSlider = document.getElementById("scSplitAlphaSlider");
+  const scSplitAlphaVal = document.getElementById("scSplitAlphaVal");
+  const scSplitTextColor = document.getElementById("scSplitTextColor");
+  const scSplitAdjustPanel = document.getElementById("scSplitAdjustPanel");
+  const scSplitSlidersList = document.getElementById("scSplitSlidersList");
+  const scSplitResultOutput = document.getElementById("scSplitResultOutput");
+  const scSplitActiveShapeBadge = document.getElementById("scSplitActiveShapeBadge");
+
+  if(!scSplitInputsList) return;
+
+  function getActivePaneId(){
+    for(const pid of Object.keys(SHAPE_META)){
+      const el = document.getElementById(pid);
+      if(el && el.style.display !== "none") return pid;
+    }
+    return activeShapePaneId || "scTriangle";
+  }
+
+  function updateActiveShapeHeaderBadge(){
+    const pid = getActivePaneId();
+    activeShapePaneId = pid;
+    const meta = SHAPE_META[pid] || { name: "Shape", canvasId: "standaloneCanvas" };
+    const geom = latestShapeGeometry.get(meta.canvasId);
+    const areaSqFt = (geom && !geom.isDefault && geom.areaSqFt > 0) ? geom.areaSqFt : 0;
+    if(scSplitActiveShapeBadge){
+      scSplitActiveShapeBadge.innerHTML =
+        `Active Shape: <b>${meta.name}</b> • <b>${areaSqFt.toFixed(2)} sq ft</b> (${(areaSqFt / 272.25).toFixed(4)} Marla)`;
+    }
+    populateRefSideDropdown(geom);
+  }
+
+  function populateRefSideDropdown(geom){
+    if(!scSplitRefSideSelect) return;
+    const pts = (geom && geom.points) || [];
+    const labels = (geom && geom.cornerLabels) || vertexLetters(pts.length);
+    const prevVal = scSplitRefSideSelect.value;
+    scSplitRefSideSelect.innerHTML = "";
+    if(pts.length < 3){
+      const opt = document.createElement("option");
+      opt.value = "0";
+      opt.textContent = "Side AB (Baseline)";
+      scSplitRefSideSelect.appendChild(opt);
+      return;
+    }
+    for(let i = 0; i < pts.length; i++){
+      const j = (i + 1) % pts.length;
+      const sideLen = Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y);
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = `Side ${labels[i]}${labels[j]} (${sideLen.toFixed(1)} ft)`;
+      scSplitRefSideSelect.appendChild(opt);
+    }
+    if([...scSplitRefSideSelect.options].some(o => o.value === prevVal)){
+      scSplitRefSideSelect.value = prevVal;
+    }
+  }
+
+  // Exact half-plane polygon cut solver in world (feet) coordinates
+  function solveCutLineWorld(poly, ux, uy, nx, ny, minN, maxN, t0, tSpan, totalPolyArea, targetRatio){
+    const clampedRatio = Math.max(0.01, Math.min(0.99, targetRatio));
+    const targetArea = totalPolyArea * clampedRatio;
+    let lo = minN;
+    let hi = maxN;
+    let bestPair = null;
+
+    for(let iter = 0; iter < 42; iter++){
+      const mid = 0.5 * (lo + hi);
+      const a0 = { x: (t0 - tSpan) * ux + mid * nx, y: (t0 - tSpan) * uy + mid * ny };
+      const b0 = { x: (t0 + tSpan) * ux + mid * nx, y: (t0 + tSpan) * uy + mid * ny };
+      const hits = lineIntersectionsWithPolygon(a0, b0, poly);
+      const pair = (hits.length >= 2)
+        ? { a: hits[0], b: hits[hits.length - 1] }
+        : { a: a0, b: b0 };
+      bestPair = pair;
+
+      const s1 = clipPolygonHalfPlane(poly, pair.a, pair.b, true);
+      const s2 = clipPolygonHalfPlane(poly, pair.a, pair.b, false);
+      const c1 = polygonCentroidPt(s1);
+      const c2 = polygonCentroidPt(s2);
+      const n1 = c1.x * nx + c1.y * ny;
+      const n2 = c2.x * nx + c2.y * ny;
+      const lowerSide = (n1 <= n2) ? s1 : s2;
+      const lowerArea = Math.abs(polygonSignedArea(lowerSide));
+
+      if(lowerArea < targetArea) lo = mid;
+      else hi = mid;
+    }
+    return bestPair;
+  }
+
+  function computeShapeSplitRegions(pts, lineRatios, refEdgeIdx){
+    if(!pts || pts.length < 3 || !lineRatios || lineRatios.length === 0) return null;
+    const totalArea = Math.abs(polygonSignedArea(pts));
+    if(totalArea <= 1e-6) return null;
+
+    const eIdx = Math.max(0, Math.min(pts.length - 1, Number(refEdgeIdx) || 0));
+    const pA = pts[eIdx];
+    const pB = pts[(eIdx + 1) % pts.length];
+    const edgeLen = Math.hypot(pB.x - pA.x, pB.y - pA.y) || 1;
+    const ux = (pB.x - pA.x) / edgeLen;
+    const uy = (pB.y - pA.y) / edgeLen;
+    // Normal pointing into the polygon interior
+    let nx = -uy;
+    let ny = ux;
+    const cen = polygonCentroidPt(pts);
+    if((cen.x - pA.x) * nx + (cen.y - pA.y) * ny < 0){
+      nx = -nx;
+      ny = -ny;
+    }
+
+    const projN = pts.map(p => p.x * nx + p.y * ny);
+    const minN = Math.min(...projN);
+    const maxN = Math.max(...projN);
+    const t0 = pts.reduce((s, p) => s + p.x * ux + p.y * uy, 0) / pts.length;
+    const spanX = Math.max(...pts.map(p => p.x)) - Math.min(...pts.map(p => p.x));
+    const spanY = Math.max(...pts.map(p => p.y)) - Math.min(...pts.map(p => p.y));
+    const tSpan = Math.hypot(spanX, spanY) * 2 + 500;
+
+    const cutLines = lineRatios.map(r =>
+      solveCutLineWorld(pts, ux, uy, nx, ny, minN, maxN, t0, tSpan, totalArea, r)
+    );
+
+    let remaining = pts.map(p => ({ x: p.x, y: p.y }));
+    const regions = [];
+    for(let k = 0; k < cutLines.length; k++){
+      const cl = cutLines[k];
+      const s1 = clipPolygonHalfPlane(remaining, cl.a, cl.b, true);
+      const s2 = clipPolygonHalfPlane(remaining, cl.a, cl.b, false);
+      const c1 = polygonCentroidPt(s1);
+      const c2 = polygonCentroidPt(s2);
+      const n1 = c1.x * nx + c1.y * ny;
+      const n2 = c2.x * nx + c2.y * ny;
+      if(n1 <= n2){
+        regions.push(s1);
+        remaining = s2;
+      } else {
+        regions.push(s2);
+        remaining = s1;
+      }
+    }
+    regions.push(remaining);
+
+    return { regions, cutLines, totalArea };
+  }
+
+  function findEdgeCutOffset(pt, pts, labels){
+    let best = null;
+    let bestD = Infinity;
+    for(let i = 0; i < pts.length; i++){
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy);
+      if(len < 1e-6) continue;
+      let t = ((pt.x - a.x) * dx + (pt.y - a.y) * dy) / (len * len);
+      t = Math.max(0, Math.min(1, t));
+      const proj = { x: a.x + t * dx, y: a.y + t * dy };
+      const d = Math.hypot(pt.x - proj.x, pt.y - proj.y);
+      if(d < bestD){
+        bestD = d;
+        best = {
+          edgeIdx: i,
+          t,
+          pt: proj,
+          startCorner: labels[i],
+          endCorner: labels[(i + 1) % pts.length],
+          sideName: `${labels[i]}${labels[(i + 1) % pts.length]}`,
+          fromStartFt: t * len,
+          toEndFt: (1 - t) * len,
+          totalSideFt: len
+        };
+      }
+    }
+    return best;
+  }
+
+  // Compute all resulting outer side segments after cutLines slice the polygon edges
+  function computeResultingOuterSideSegments(pts, labels, cutLines){
+    const cutsByEdge = new Map();
+    cutLines.forEach((cl, lineIdx) => {
+      [cl.a, cl.b].forEach(pt => {
+        const hit = findEdgeCutOffset(pt, pts, labels);
+        if(!hit || hit.t <= 0.005 || hit.t >= 0.995) return;
+        if(!cutsByEdge.has(hit.edgeIdx)) cutsByEdge.set(hit.edgeIdx, []);
+        cutsByEdge.get(hit.edgeIdx).push({ t: hit.t, lineIdx });
+      });
+    });
+
+    const allSegments = [];
+    for(let i = 0; i < pts.length; i++){
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      const totalLen = Math.hypot(b.x - a.x, b.y - a.y);
+      const baseName = `${labels[i]}${labels[(i + 1) % pts.length]}`;
+      const edgeCuts = (cutsByEdge.get(i) || []).sort((x, y) => x.t - y.t);
+
+      // Deduplicate closely spaced t values
+      const uniqueCuts = [];
+      edgeCuts.forEach(c => {
+        if(!uniqueCuts.length || Math.abs(c.t - uniqueCuts[uniqueCuts.length - 1].t) > 0.008){
+          uniqueCuts.push(c);
+        }
+      });
+
+      if(uniqueCuts.length === 0){
+        allSegments.push({
+          edgeIdx: i,
+          isSplit: false,
+          segId: baseName,
+          parentSide: baseName,
+          t0: 0,
+          t1: 1,
+          p0: a,
+          p1: b,
+          lengthFt: totalLen,
+          totalSideFt: totalLen
+        });
+      } else {
+        const stops = [0, ...uniqueCuts.map(c => c.t), 1];
+        for(let s = 0; s < stops.length - 1; s++){
+          const t0 = stops[s];
+          const t1 = stops[s + 1];
+          if(t1 - t0 < 0.005) continue;
+          const p0 = { x: a.x + (b.x - a.x) * t0, y: a.y + (b.y - a.y) * t0 };
+          const p1 = { x: a.x + (b.x - a.x) * t1, y: a.y + (b.y - a.y) * t1 };
+          allSegments.push({
+            edgeIdx: i,
+            isSplit: true,
+            segId: `${baseName}-${s + 1}`,
+            parentSide: baseName,
+            t0,
+            t1,
+            p0,
+            p1,
+            lengthFt: (t1 - t0) * totalLen,
+            totalSideFt: totalLen
+          });
+        }
+      }
+    }
+    return allSegments;
+  }
+
+  // Draw split regions, divider lines, AND resulting split side lengths BEFORE hand-zoom/pan transform
+  // so moving/panning/zooming the sketch moves the original shape and split overlay in 100% lockstep!
+  function drawShapeSplitOverlayOnCanvas(canvasEl, opts){
+    if(canvasEl && canvasEl.id && opts && Array.isArray(opts.points) && opts.points.length >= 3){
+      const areaSqFt = Math.abs(polygonSignedArea(opts.points));
+      latestShapeGeometry.set(canvasEl.id, {
+        points: opts.points.map(p => ({ x: p.x, y: p.y })),
+        cornerLabels: opts.cornerLabels || vertexLetters(opts.points.length),
+        isDefault: Boolean(opts.isDefault),
+        areaSqFt
+      });
+    }
+
+    if(canvasEl && canvasEl.id === SHAPE_META[getActivePaneId()]?.canvasId){
+      updateActiveShapeHeaderBadge();
+    }
+
+    if(!canvasEl || !scSplitPlan || scSplitPlan.canvasId !== canvasEl.id) return;
+    if(!opts || opts.isDefault || !Array.isArray(opts.points) || opts.points.length < 3) return;
+
+    const pts = opts.points;
+    const labels = opts.cornerLabels || vertexLetters(pts.length);
+    const refEdgeIdx = parseInt(scSplitRefSideSelect?.value, 10) || 0;
+    const splitRes = computeShapeSplitRegions(pts, scSplitPlan.lineRatios, refEdgeIdx);
+    if(!splitRes) return;
+
+    // Map world coordinates -> canvas pixels (matching renderShapeSketch's exact projection)
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    pts.forEach(p => {
+      if(p.x < minX) minX = p.x;
+      if(p.x > maxX) maxX = p.x;
+      if(p.y < minY) minY = p.y;
+      if(p.y > maxY) maxY = p.y;
+    });
+    const W = canvasEl.width;
+    const H = canvasEl.height;
+    const padX = 115, padY = 68;
+    const scale = Math.min(
+      (W - padX * 2) / Math.max(1e-3, maxX - minX),
+      (H - padY * 2) / Math.max(1e-3, maxY - minY)
+    );
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+    const mapPt = p => ({
+      x: W / 2 + (p.x - cx) * scale,
+      y: H / 2 + (p.y - cy) * scale
+    });
+
+    const mPts = pts.map(mapPt);
+    const polyCx = mPts.reduce((s, p) => s + p.x, 0) / mPts.length;
+    const polyCy = mPts.reduce((s, p) => s + p.y, 0) / mPts.length;
+
+    const c = canvasEl.getContext("2d");
+    const alpha = Math.max(0.05, Math.min(0.95, (parseFloat(scSplitAlphaSlider?.value) || 32) / 100));
+    const txtColor = scSplitTextColor?.value || "#0f172a";
+
+    c.save();
+    // 1. Shade each split portion & draw its area label
+    splitRes.regions.forEach((reg, idx) => {
+      if(!reg || reg.length < 3) return;
+      const part = scSplitPlan.parts[idx] || { name: `Part ${idx + 1}`, fillHex: DEFAULT_PART_HEX[idx % DEFAULT_PART_HEX.length] };
+      const mReg = reg.map(mapPt);
+      c.beginPath();
+      c.moveTo(mReg[0].x, mReg[0].y);
+      for(let i = 1; i < mReg.length; i++) c.lineTo(mReg[i].x, mReg[i].y);
+      c.closePath();
+      c.fillStyle = hexToRgba(part.fillHex, alpha);
+      c.fill();
+
+      const regArea = Math.abs(polygonSignedArea(reg));
+      const cen = polygonCentroidPt(mReg);
+      const lbl = `${part.name}: ${regArea.toFixed(1)} sq ft (${(regArea / 272.25).toFixed(2)} M)`;
+      c.font = "bold 11.5px Arial";
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.lineWidth = 3;
+      c.strokeStyle = "rgba(255,255,255,0.9)";
+      c.strokeText(lbl, cen.x, cen.y);
+      c.fillStyle = txtColor;
+      c.fillText(lbl, cen.x, cen.y);
+    });
+
+    // 2. Highlight & label the resulting split outer side lengths directly along each cut side!
+    const sideSegments = computeResultingOuterSideSegments(pts, labels, splitRes.cutLines);
+    let splitSegColorIdx = 0;
+    sideSegments.forEach(seg => {
+      if(!seg.isSplit) return;
+      const mp0 = mapPt(seg.p0);
+      const mp1 = mapPt(seg.p1);
+      const col = DIV_COLORS[splitSegColorIdx % DIV_COLORS.length];
+      splitSegColorIdx++;
+
+      // Highlight the split side segment along the boundary
+      c.strokeStyle = col.stroke;
+      c.lineWidth = 5;
+      c.beginPath();
+      c.moveTo(mp0.x, mp0.y);
+      c.lineTo(mp1.x, mp1.y);
+      c.stroke();
+
+      // Place the resulting segment length badge inward along the cut edge so it never overlaps the outer total side badge
+      const mx = (mp0.x + mp1.x) / 2;
+      const my = (mp0.y + mp1.y) / 2;
+      const dx = mp1.x - mp0.x;
+      const dy = mp1.y - mp0.y;
+      const edgePx = Math.max(1, Math.hypot(dx, dy));
+      let nx = -dy / edgePx;
+      let ny = dx / edgePx;
+      if((polyCx - mx) * nx + (polyCy - my) * ny < 0){
+        nx = -nx;
+        ny = -ny;
+      }
+      const lx = mx + nx * 16;
+      const ly = my + ny * 16;
+      const segBadge = `${seg.segId} = ${seg.lengthFt.toFixed(2)} ft`;
+
+      c.font = "bold 10.5px Arial";
+      const tw = c.measureText(segBadge).width + 10;
+      c.fillStyle = "rgba(255,255,255,0.96)";
+      c.strokeStyle = col.stroke;
+      c.lineWidth = 1.6;
+      c.fillRect(lx - tw / 2, ly - 9, tw, 18);
+      c.strokeRect(lx - tw / 2, ly - 9, tw, 18);
+      c.fillStyle = col.text;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(segBadge, lx, ly);
+    });
+
+    // 3. Draw split divider lines & their exact lengths in feet
+    splitRes.cutLines.forEach((cl, idx) => {
+      const p1 = mapPt(cl.a);
+      const p2 = mapPt(cl.b);
+      const lineFt = Math.hypot(cl.b.x - cl.a.x, cl.b.y - cl.a.y);
+      const col = DIV_COLORS[idx % DIV_COLORS.length];
+
+      c.strokeStyle = col.stroke;
+      c.lineWidth = 3;
+      c.setLineDash([8, 5]);
+      c.beginPath();
+      c.moveTo(p1.x, p1.y);
+      c.lineTo(p2.x, p2.y);
+      c.stroke();
+      c.setLineDash([]);
+
+      [p1, p2].forEach(ep => {
+        c.beginPath();
+        c.arc(ep.x, ep.y, 5.5, 0, Math.PI * 2);
+        c.fillStyle = col.stroke;
+        c.fill();
+        c.strokeStyle = "#ffffff";
+        c.lineWidth = 1.5;
+        c.stroke();
+      });
+
+      const mx = (p1.x + p2.x) / 2;
+      const my = (p1.y + p2.y) / 2;
+      const cutLbl = `L${idx + 1} = ${lineFt.toFixed(2)} ft`;
+      c.font = "bold 11px Arial";
+      const tw = c.measureText(cutLbl).width + 12;
+      c.fillStyle = "rgba(255,255,255,0.96)";
+      c.strokeStyle = col.stroke;
+      c.lineWidth = 1.5;
+      c.fillRect(mx - tw / 2, my - 9.5, tw, 19);
+      c.strokeRect(mx - tw / 2, my - 9.5, tw, 19);
+      c.fillStyle = col.text;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(cutLbl, mx, my);
+    });
+    c.restore();
+
+    // 4. Update detailed breakdown card with portion areas, divider lengths & all resulting side lengths
+    renderShapeSplitBreakdown(pts, labels, splitRes, sideSegments);
+  }
+
+  // Register hook to execute BEFORE initShapeHandZoom snapshots the canvas for pan/zoom!
+  window.onBeforeShapeZoomTransform = drawShapeSplitOverlayOnCanvas;
+
+  function renderShapeSplitBreakdown(pts, labels, splitRes, sideSegments){
+    if(!scSplitResultOutput || !scSplitPlan) return;
+    const totalSqFt = splitRes.totalArea;
+    let html = `<b>Shape Split Breakdown</b> (Total Shape Area: <b>${totalSqFt.toFixed(2)} sq ft</b> / <b>${(totalSqFt / 272.25).toFixed(4)} Marla</b>):<br>`;
+
+    splitRes.regions.forEach((reg, idx) => {
+      const part = scSplitPlan.parts[idx] || { name: `Part ${idx + 1}`, fillHex: "#2563eb" };
+      const regArea = Math.abs(polygonSignedArea(reg));
+      const pct = totalSqFt > 0 ? ((regArea / totalSqFt) * 100).toFixed(2) : "0.00";
+      const marla = (regArea / 272.25).toFixed(4);
+      const kanal = (regArea / 5445).toFixed(4);
+      html += `<div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${part.fillHex};margin-right:5px"></span><b>${part.name}:</b> <b>${regArea.toFixed(2)} sq ft</b> (${marla} Marla, ${kanal} Kanal, <b>${pct}%</b>)</div>`;
+    });
+
+    if(splitRes.cutLines.length > 0){
+      html += `<div style="margin-top:6px;padding-top:5px;border-top:1px solid var(--border-color)"><b>Divider Line Lengths:</b></div>`;
+      splitRes.cutLines.forEach((cl, idx) => {
+        const lineFt = Math.hypot(cl.b.x - cl.a.x, cl.b.y - cl.a.y);
+        const cut1 = findEdgeCutOffset(cl.a, pts, labels);
+        const cut2 = findEdgeCutOffset(cl.b, pts, labels);
+        const c1Txt = cut1 ? `on <b>${cut1.sideName}</b> (${cut1.fromStartFt.toFixed(2)} ft from ${cut1.startCorner})` : "";
+        const c2Txt = cut2 ? `on <b>${cut2.sideName}</b> (${cut2.fromStartFt.toFixed(2)} ft from ${cut2.startCorner})` : "";
+        html += `<div>&bull; <b>Line L${idx + 1}</b> = <b>${lineFt.toFixed(2)} ft</b> (${c1Txt} &rarr; ${c2Txt})</div>`;
+      });
+    }
+
+    if(Array.isArray(sideSegments) && sideSegments.length > 0){
+      html += `<div style="margin-top:6px;padding-top:5px;border-top:1px solid var(--border-color)"><b>Resulting Outer Side Lengths After Splitting:</b></div>`;
+      sideSegments.forEach(seg => {
+        if(seg.isSplit){
+          html += `<div>&bull; <b>${seg.segId}</b> (split segment of ${seg.parentSide}, total ${seg.totalSideFt.toFixed(2)} ft): <b>${seg.lengthFt.toFixed(2)} ft</b></div>`;
+        } else {
+          html += `<div>&bull; <b>${seg.segId}</b> (unsplit full side): <b>${seg.lengthFt.toFixed(2)} ft</b></div>`;
+        }
+      });
+    }
+
+    scSplitResultOutput.style.display = "block";
+    scSplitResultOutput.innerHTML = html;
+  }
+
+  function renderShapeSplitSliders(){
+    if(!scSplitAdjustPanel || !scSplitSlidersList || !scSplitPlan || scSplitPlan.lineRatios.length === 0){
+      if(scSplitAdjustPanel) scSplitAdjustPanel.style.display = "none";
+      return;
+    }
+    scSplitAdjustPanel.style.display = "block";
+    scSplitSlidersList.innerHTML = "";
+    scSplitPlan.lineRatios.forEach((ratio, idx) => {
+      const leftName = scSplitPlan.parts[idx]?.name || `Part ${idx + 1}`;
+      const rightName = scSplitPlan.parts[idx + 1]?.name || `Part ${idx + 2}`;
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;";
+      row.innerHTML = `
+        <span style="font-weight:800;min-width:135px">Line L${idx + 1} (${leftName} | ${rightName}):</span>
+        <input type="range" min="2" max="98" step="0.5" value="${(ratio * 100).toFixed(1)}" style="flex:1;min-width:140px;cursor:pointer">
+        <span style="font-weight:800;color:var(--accent-primary);min-width:46px;text-align:right">${(ratio * 100).toFixed(1)}%</span>
+      `;
+      const sl = row.querySelector("input[type=range]");
+      const lbl = row.querySelector("span:last-child");
+      sl.addEventListener("input", function(){
+        const val = Math.max(0.02, Math.min(0.98, (parseFloat(this.value) || 50) / 100));
+        scSplitPlan.lineRatios[idx] = val;
+        lbl.textContent = `${(val * 100).toFixed(1)}%`;
+        if(typeof redrawActiveShapeTab === "function") redrawActiveShapeTab(getActivePaneId());
+      });
+      scSplitSlidersList.appendChild(row);
+    });
+  }
+
+  function applyShapeSplit(){
+    const pid = getActivePaneId();
+    const meta = SHAPE_META[pid];
+    if(!meta) return;
+    const geom = latestShapeGeometry.get(meta.canvasId);
+
+    if(!geom || geom.isDefault || !geom.areaSqFt || geom.areaSqFt <= 0){
+      scSplitResultOutput.style.display = "block";
+      scSplitResultOutput.innerHTML = `<span class="bad">Enter the shape's dimensions above first</span> so its area and proportions are calculated before splitting.`;
+      return;
+    }
+
+    const totalSqFt = geom.areaSqFt;
+    const rows = [...scSplitInputsList.querySelectorAll(".splitRow")];
+    const validParts = [];
+
+    rows.forEach((r, idx) => {
+      const name = (r.querySelector(".scSpName")?.value || `Part ${idx + 1}`).trim();
+      const val = parseFloat(r.querySelector(".scSpVal")?.value);
+      const unit = r.querySelector(".scSpUnit")?.value || "marla";
+      const fillHex = r.querySelector(".scSpFillColor")?.value || DEFAULT_PART_HEX[idx % DEFAULT_PART_HEX.length];
+      if(!Number.isFinite(val) || val <= 0) return;
+
+      let sqft = val;
+      if(unit === "pct") sqft = (val / 100) * totalSqFt;
+      else if(unit === "marla") sqft = val * 272.25;
+      else if(unit === "kanal") sqft = val * 5445;
+
+      validParts.push({ name, sqft, share: sqft / totalSqFt, fillHex });
+    });
+
+    if(validParts.length === 0){
+      scSplitResultOutput.style.display = "block";
+      scSplitResultOutput.innerHTML = `<span class="bad">Enter at least one positive target area or percentage</span> in the split rows above.`;
+      return;
+    }
+
+    const sumShare = validParts.reduce((acc, p) => acc + p.share, 0) || 1;
+    let cum = 0;
+    const lineRatios = [];
+    for(let i = 0; i < validParts.length - 1; i++){
+      cum += validParts[i].share / sumShare;
+      lineRatios.push(Math.max(0.02, Math.min(0.98, cum)));
+    }
+
+    scSplitPlan = {
+      shapePaneId: pid,
+      canvasId: meta.canvasId,
+      totalSqFt,
+      parts: validParts,
+      lineRatios
+    };
+
+    renderShapeSplitSliders();
+    if(typeof redrawActiveShapeTab === "function") redrawActiveShapeTab(pid);
+  }
+
+  document.getElementById("scAddSplitPartBtn")?.addEventListener("click", () => {
+    const idx = scSplitInputsList.querySelectorAll(".splitRow").length + 1;
+    const defHex = DEFAULT_PART_HEX[(idx - 1) % DEFAULT_PART_HEX.length];
+    const row = document.createElement("div");
+    row.className = "splitRow";
+    row.innerHTML = `
+      <input type="text" class="scSpName" value="Part ${String.fromCharCode(64 + idx)}" placeholder="Part name">
+      <input type="number" class="scSpVal" min="0" step="0.01" placeholder="Area or %">
+      <select class="scSpUnit">
+        <option value="marla" selected>Marla</option>
+        <option value="pct">Percentage (%)</option>
+        <option value="sqft">Sq Ft</option>
+        <option value="kanal">Kanal</option>
+      </select>
+      <label style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px">Fill <input type="color" class="scSpFillColor" value="${defHex}" title="Portion Fill Color"></label>
+    `;
+    scSplitInputsList.appendChild(row);
+  });
+
+  document.getElementById("scEqualSplitBtn")?.addEventListener("click", () => {
+    const rows = [...scSplitInputsList.querySelectorAll(".splitRow")];
+    const n = Math.max(2, rows.length);
+    const pctEach = (100 / n).toFixed(2);
+    rows.forEach(r => {
+      const valInp = r.querySelector(".scSpVal");
+      const unitSel = r.querySelector(".scSpUnit");
+      if(valInp) valInp.value = pctEach;
+      if(unitSel) unitSel.value = "pct";
+    });
+    applyShapeSplit();
+  });
+
+  document.getElementById("scApplySplitBtn")?.addEventListener("click", applyShapeSplit);
+
+  document.getElementById("scClearSplitBtn")?.addEventListener("click", () => {
+    scSplitPlan = null;
+    if(scSplitAdjustPanel) scSplitAdjustPanel.style.display = "none";
+    if(scSplitResultOutput){
+      scSplitResultOutput.style.display = "none";
+      scSplitResultOutput.innerHTML = "";
+    }
+    if(typeof redrawActiveShapeTab === "function") redrawActiveShapeTab(getActivePaneId());
+  });
+
+  scSplitAlphaSlider?.addEventListener("input", () => {
+    if(scSplitAlphaVal) scSplitAlphaVal.textContent = `${scSplitAlphaSlider.value}%`;
+    if(scSplitPlan && typeof redrawActiveShapeTab === "function") redrawActiveShapeTab(getActivePaneId());
+  });
+
+  scSplitTextColor?.addEventListener("input", () => {
+    if(scSplitPlan && typeof redrawActiveShapeTab === "function") redrawActiveShapeTab(getActivePaneId());
+  });
+
+  scSplitRefSideSelect?.addEventListener("change", () => {
+    if(scSplitPlan && typeof redrawActiveShapeTab === "function") redrawActiveShapeTab(getActivePaneId());
+  });
+
+  // When user switches shape tabs, clear stale split from previous shape and refresh active badge
+  document.querySelectorAll(".scTabBtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const nextPid = btn.dataset.sc;
+      if(scSplitPlan && scSplitPlan.shapePaneId !== nextPid){
+        scSplitPlan = null;
+        if(scSplitAdjustPanel) scSplitAdjustPanel.style.display = "none";
+        if(scSplitResultOutput) scSplitResultOutput.style.display = "none";
+      }
+      setTimeout(updateActiveShapeHeaderBadge, 20);
+    });
+  });
+
+  updateActiveShapeHeaderBadge();
 })();
 
 </script>
