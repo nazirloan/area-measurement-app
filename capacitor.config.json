@@ -2,7 +2,6 @@
   "appId": "com.areameasurement.survey",
   "appName": "Area Measurement",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"
   }
