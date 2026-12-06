@@ -16,24 +16,31 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Backup Custom Icons Before Capacitor Init
+        run: |
+          mkdir -p /tmp/custom_res
+          if [ -d "android/app/src/main/res" ]; then
+            cp -r android/app/src/main/res/* /tmp/custom_res/
+          fi
       - name: Install Capacitor & Sync Android
         run: |
           npm install
-          if [ ! -d "android" ]; then
+          if [ ! -f "android/build.gradle" ]; then
+            rm -rf android
             npx cap add android
-          else
-            npx cap sync android
           fi
-      - name: Ensure GPS Permissions in AndroidManifest.xml
+          npx cap sync android
+      - name: Apply Custom App Icons & Manifest
         run: |
+          mkdir -p android/app/src/main/res
+          cp -r /tmp/custom_res/* android/app/src/main/res/
           node -e '
             const fs = require("fs");
             const p = "android/app/src/main/AndroidManifest.xml";
             if (fs.existsSync(p)) {
               let txt = fs.readFileSync(p, "utf8");
-              const perms = "    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n    <uses-feature android:name=\"android.hardware.location.gps\" android:required=\"false\" />\n";
-              if (!txt.includes("ACCESS_FINE_LOCATION")) {
-                txt = txt.replace("<application", perms + "    <application");
+              if (!txt.includes("android:icon=")) {
+                txt = txt.replace("<application", "<application android:icon=\"@mipmap/ic_launcher\" android:roundIcon=\"@mipmap/ic_launcher_round\"");
                 fs.writeFileSync(p, txt);
               }
             }
