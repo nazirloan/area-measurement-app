@@ -1312,6 +1312,17 @@ body.large-field-mode input, body.large-field-mode select{
   <button id="freehandDrawBtn" class="secondary" type="button">✍️ Finger / S Pen Draw: OFF</button>
   <button id="gpsBoundaryBtn" class="secondary" type="button">📍 GPS Boundary: OFF</button>
   <button id="captureGpsPtBtn" class="accent" type="button" style="display:none">+ Add GPS Corner</button>
+  <button id="gpsAutoSideFtBtn" class="primary" type="button" style="display:none">📏 Auto-Fill Side Lengths (ft)</button>
+</div>
+<div id="gpsLivePanel" style="display:none;margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--bg-subtle);border:1.5px solid var(--accent-primary);flex-wrap:wrap;gap:8px;align-items:center">
+  <span id="gpsFixBadge" style="font-size:12px;font-weight:800;color:var(--accent-primary)">📍 GPS Sensor: Acquiring signal...</span>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto">
+    <input type="number" id="gpsManualLat" step="0.000001" placeholder="Lat (e.g. 34.0837)" style="width:132px;padding:5px 7px;font-size:12px">
+    <input type="number" id="gpsManualLon" step="0.000001" placeholder="Lon (e.g. 74.7973)" style="width:132px;padding:5px 7px;font-size:12px">
+    <button type="button" id="gpsAddManualCoordBtn" class="secondary smallBtn" style="margin:0">+ Add Lat/Lon Corner</button>
+  </div>
+</div>
+<div class="controls" style="margin-top:6px">
   <button id="clearBtn" class="danger">Clear Current</button>
 </div>
 
@@ -7835,18 +7846,34 @@ function drawSuggestedDivisionOnSketch(){
 
 
 /* ==========================================================
-   MOBILE GPS POLYGON BOUNDARY CAPTURE
+   MOBILE GPS POLYGON BOUNDARY CAPTURE (CAPACITOR + WEBVIEW)
    ========================================================== */
 const gpsBoundaryBtn = document.getElementById("gpsBoundaryBtn");
 const captureGpsPtBtn = document.getElementById("captureGpsPtBtn");
+const gpsAutoSideFtBtn = document.getElementById("gpsAutoSideFtBtn");
+const gpsLivePanel = document.getElementById("gpsLivePanel");
+const gpsFixBadge = document.getElementById("gpsFixBadge");
+const gpsManualLat = document.getElementById("gpsManualLat");
+const gpsManualLon = document.getElementById("gpsManualLon");
+const gpsAddManualCoordBtn = document.getElementById("gpsAddManualCoordBtn");
 
 let gpsBoundaryActive = false;
 let gpsWatchId = null;
+let gpsCapWatchId = null;
 let latestGpsFix = null; // { lat, lon, acc, ts }
 let gpsOrigin = null;    // { lat, lon } first GPS point anchor
 let gpsPointsMeta = [];  // array of { uid, lat, lon, acc }
 
 const GPS_SCALE_PX_PER_METER = 12;
+
+function getCapacitorGeolocationPlugin(){
+  try{
+    if(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Geolocation){
+      return window.Capacitor.Plugins.Geolocation;
+    }
+  } catch(_){}
+  return null;
+}
 
 function haversineMeters(lat1, lon1, lat2, lon2){
   const R = 6371000;
@@ -7874,12 +7901,108 @@ function gpsToCanvasPoint(lat, lon){
   };
 }
 
-function getCurrentMobileGpsFix(timeoutMs = 12000){
-  return new Promise((resolve, reject) => {
-    if(!navigator.geolocation){
-      reject(new Error("GPS / Geolocation is not supported on this device."));
-      return;
+function autoScaleGpsPolygonToCanvas(){
+  const pVerts = getBoundaryVertices();
+  if(pVerts.length < 2) return;
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pVerts.forEach(v => {
+    if(v.x < minX) minX = v.x;
+    if(v.x > maxX) maxX = v.x;
+    if(v.y < minY) minY = v.y;
+    if(v.y > maxY) maxY = v.y;
+  });
+  const spanX = maxX - minX;
+  const spanY = maxY - minY;
+  const padX = 140;
+  const padY = 95;
+  const availW = canvas.width - padX * 2;
+  const availH = canvas.height - padY * 2;
+  if(spanX > availW || spanY > availH || (pVerts.length >= 3 && Math.max(spanX, spanY) < 120)){
+    const scale = Math.min(availW / Math.max(10, spanX), availH / Math.max(10, spanY));
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+    pVerts.forEach(v => {
+      const nx = canvas.width / 2 + (v.x - midX) * scale;
+      const ny = canvas.height / 2 + (v.y - midY) * scale;
+      v.x = nx;
+      v.y = ny;
+      v.sketchX = nx;
+      v.sketchY = ny;
+      v.adjustedX = nx;
+      v.adjustedY = ny;
+    });
+  }
+}
+
+function updateGpsFixUI(fix){
+  latestGpsFix = fix;
+  const accStr = Number.isFinite(fix.acc) ? `±${fix.acc.toFixed(1)} m` : "";
+  if(gpsFixBadge){
+    gpsFixBadge.innerHTML = `📍 Live GPS: <b>${fix.lat.toFixed(6)}, ${fix.lon.toFixed(6)}</b> (${accStr})`;
+  }
+  if(gpsBoundaryActive){
+    fieldStatus.className = "status adjusted";
+    fieldStatus.innerHTML = `📍 GPS Ready (${fix.lat.toFixed(6)}, ${fix.lon.toFixed(6)} ${accStr}). Walk to a corner and tap <b>+ Add GPS Corner</b>.`;
+  }
+}
+
+function formatGpsErrorMessage(err){
+  if(!err) return "Location unavailable. Turn ON device Location/GPS and allow permission.";
+  const code = err.code;
+  const msg = String(err.message || "");
+  if(code === 1 || /denied/i.test(msg)){
+    return "Location permission denied. Open Android Settings → Apps → Area Measurement → Permissions → Location and select 'Allow while using app', then turn ON device GPS.";
+  }
+  if(code === 2 || /unavailable/i.test(msg)){
+    return "GPS position unavailable. Make sure device Location/GPS is turned ON and step outdoors for clear sky view.";
+  }
+  if(code === 3 || /timeout/i.test(msg)){
+    return "GPS fix timed out. Ensure Location is ON and tap + Add GPS Corner again (or enter Lat/Lon manually).";
+  }
+  if(/secure|https|origin/i.test(msg)){
+    return "WebView blocked browser geolocation. Rebuild APK with Capacitor Geolocation or enter Lat/Lon coordinates manually.";
+  }
+  return msg || "Could not get GPS fix. Ensure device Location/GPS is enabled.";
+}
+
+async function getCurrentMobileGpsFix(){
+  const capGeo = getCapacitorGeolocationPlugin();
+  if(capGeo){
+    try{
+      if(typeof capGeo.requestPermissions === "function"){
+        const perm = await capGeo.requestPermissions();
+        if(perm && perm.location === "denied"){
+          throw new Error("Location permission denied in Android app settings.");
+        }
+      }
+      const pos = await capGeo.getCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 3000
+      });
+      if(pos && pos.coords){
+        return {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          acc: pos.coords.accuracy,
+          ts: Date.now()
+        };
+      }
+    } catch(capErr){
+      if(/denied/i.test(String(capErr && capErr.message))){
+        throw capErr;
+      }
     }
+  }
+
+  if(!navigator.geolocation){
+    if(latestGpsFix && (Date.now() - latestGpsFix.ts) < 30000){
+      return latestGpsFix;
+    }
+    throw new Error("GPS / Geolocation is not supported on this device.");
+  }
+
+  const tryBrowserGeo = (highAcc, timeoutMs, maxAgeMs) => new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(
       pos => resolve({
         lat: pos.coords.latitude,
@@ -7888,52 +8011,87 @@ function getCurrentMobileGpsFix(timeoutMs = 12000){
         ts: Date.now()
       }),
       err => reject(err),
-      { enableHighAccuracy: true, timeout: timeoutMs, maximumAge: 0 }
+      { enableHighAccuracy: highAcc, timeout: timeoutMs, maximumAge: maxAgeMs }
     );
   });
+
+  try{
+    return await tryBrowserGeo(true, 10000, 3000);
+  } catch(err1){
+    if(err1 && err1.code === 1) throw err1;
+    try{
+      return await tryBrowserGeo(false, 10000, 15000);
+    } catch(err2){
+      if(latestGpsFix && (Date.now() - latestGpsFix.ts) < 45000){
+        return latestGpsFix;
+      }
+      throw err2;
+    }
+  }
 }
 
-function startGpsWatch(){
-  if(!navigator.geolocation) return;
-  if(gpsWatchId !== null){
-    try{ navigator.geolocation.clearWatch(gpsWatchId); } catch(_){}
-    gpsWatchId = null;
+async function startGpsWatch(){
+  stopGpsWatch();
+  const capGeo = getCapacitorGeolocationPlugin();
+  if(capGeo && typeof capGeo.watchPosition === "function"){
+    try{
+      if(typeof capGeo.requestPermissions === "function"){
+        await capGeo.requestPermissions();
+      }
+      gpsCapWatchId = await capGeo.watchPosition(
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 2000 },
+        (pos, err) => {
+          if(pos && pos.coords){
+            updateGpsFixUI({
+              lat: pos.coords.latitude,
+              lon: pos.coords.longitude,
+              acc: pos.coords.accuracy,
+              ts: Date.now()
+            });
+          } else if(err && gpsBoundaryActive && !latestGpsFix){
+            fieldStatus.className = "status warn";
+            fieldStatus.textContent = formatGpsErrorMessage(err);
+          }
+        }
+      );
+      return;
+    } catch(_){}
   }
+
+  if(!navigator.geolocation) return;
   gpsWatchId = navigator.geolocation.watchPosition(
     pos => {
-      latestGpsFix = {
+      updateGpsFixUI({
         lat: pos.coords.latitude,
         lon: pos.coords.longitude,
         acc: pos.coords.accuracy,
         ts: Date.now()
-      };
-      if(gpsBoundaryActive){
-        const accStr = Number.isFinite(latestGpsFix.acc) ? `±${latestGpsFix.acc.toFixed(1)}m` : "";
-        fieldStatus.className = "status adjusted";
-        fieldStatus.innerHTML = `📍 GPS Ready (${latestGpsFix.lat.toFixed(6)}, ${latestGpsFix.lon.toFixed(6)} ${accStr}). Walk to a corner and tap <b>+ Add GPS Corner</b>.`;
-      }
+      });
     },
     err => {
-      if(gpsBoundaryActive){
+      if(gpsBoundaryActive && !latestGpsFix){
+        if(gpsFixBadge) gpsFixBadge.textContent = "📍 GPS Sensor: Waiting for location permission / fix...";
         fieldStatus.className = "status warn";
-        fieldStatus.textContent = `GPS status: ${err.message || "Waiting for location signal..."}`;
+        fieldStatus.textContent = formatGpsErrorMessage(err);
       }
     },
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 2000 }
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 3000 }
   );
 }
 
 function stopGpsWatch(){
-  if(gpsWatchId !== null){
+  const capGeo = getCapacitorGeolocationPlugin();
+  if(capGeo && gpsCapWatchId !== null && typeof capGeo.clearWatch === "function"){
+    try{ capGeo.clearWatch({ id: gpsCapWatchId }); } catch(_){}
+    gpsCapWatchId = null;
+  }
+  if(gpsWatchId !== null && navigator.geolocation){
     try{ navigator.geolocation.clearWatch(gpsWatchId); } catch(_){}
     gpsWatchId = null;
   }
 }
 
-async function addGpsBoundaryCorner(){
-  if(!gpsBoundaryActive) return;
-
-  // Ensure boundary drawing mode is active
+function plotGpsCoordinateCorner(lat, lon, acc){
   if(!drawingField){
     if(fieldFinished){
       resetCurrentWorkspace(true);
@@ -7946,43 +8104,96 @@ async function addGpsBoundaryCorner(){
     }
   }
 
+  if(!gpsOrigin && boundaryCount === 0){
+    gpsOrigin = { lat, lon };
+  }
+  const pt = gpsToCanvasPoint(lat, lon);
+
+  if(gpsPointsMeta.length > 0){
+    const prev = gpsPointsMeta[gpsPointsMeta.length - 1];
+    const distM = haversineMeters(prev.lat, prev.lon, lat, lon);
+    if(distM < 0.8){
+      fieldStatus.className = "status warn";
+      fieldStatus.textContent = `GPS coordinate is only ${distM.toFixed(2)} m from ${prev.uid}. Move to the next corner before adding.`;
+      return false;
+    }
+  }
+
+  boundaryCount++;
+  const uid = "P" + boundaryCount;
+  vertices.push({
+    uid: uid, kind: "P", num: boundaryCount,
+    x: pt.x, y: pt.y, sketchX: pt.x, sketchY: pt.y, adjustedX: pt.x, adjustedY: pt.y
+  });
+  gpsPointsMeta.push({ uid, lat, lon, acc });
+
+  autoScaleGpsPolygonToCanvas();
+  redraw();
+  updatePointList();
+  undoPointBtn.disabled = boundaryCount === 0;
+  finishBtn.disabled = boundaryCount < 3;
+  if(gpsAutoSideFtBtn) gpsAutoSideFtBtn.style.display = boundaryCount >= 2 ? "inline-block" : "none";
+
+  const accTxt = Number.isFinite(acc) ? `±${acc.toFixed(1)} m` : "";
+  fieldStatus.className = "status adjusted";
+  fieldStatus.innerHTML =
+    `📍 Captured <b>${uid}</b> at (${lat.toFixed(6)}, ${lon.toFixed(6)}) ${accTxt}. ` +
+    (boundaryCount >= 3
+      ? `Tap <b>+ Add GPS Corner</b> for more corners or press <b>Finish Field</b>.`
+      : `Move to next corner and tap <b>+ Add GPS Corner</b>.`);
+  return true;
+}
+
+async function addGpsBoundaryCorner(){
+  if(!gpsBoundaryActive) return;
+
   captureGpsPtBtn.disabled = true;
   fieldStatus.className = "status";
   fieldStatus.textContent = "📍 Fetching GPS coordinates for this corner...";
 
   try{
-    const fix = await getCurrentMobileGpsFix(12000);
-    latestGpsFix = fix;
-    if(!gpsOrigin && boundaryCount === 0){
-      gpsOrigin = { lat: fix.lat, lon: fix.lon };
-    }
-    const pt = gpsToCanvasPoint(fix.lat, fix.lon);
-
-    // Prevent accidental duplicate tap at same spot unless at least 12px away
-    const near = findNearestVertex(pt, 12);
-    if(near){
-      fieldStatus.className = "status warn";
-      fieldStatus.textContent = `GPS fix is very close to ${near.uid}. Move to the next field corner and tap + Add GPS Corner.`;
-      captureGpsPtBtn.disabled = false;
-      return;
-    }
-
-    addBoundaryPoint(pt);
-    const currentUid = "P" + boundaryCount;
-    gpsPointsMeta.push({ uid: currentUid, lat: fix.lat, lon: fix.lon, acc: fix.acc });
-
-    const accTxt = Number.isFinite(fix.acc) ? `±${fix.acc.toFixed(1)} m` : "";
-    fieldStatus.className = "status adjusted";
-    fieldStatus.innerHTML =
-      `📍 Captured <b>${currentUid}</b> at (${fix.lat.toFixed(6)}, ${fix.lon.toFixed(6)}) ${accTxt}. ` +
-      (boundaryCount >= 3
-        ? `Tap <b>+ Add GPS Corner</b> for more corners or press <b>Finish Field</b>.`
-        : `Move to next corner and tap <b>+ Add GPS Corner</b>.`);
+    const fix = await getCurrentMobileGpsFix();
+    updateGpsFixUI(fix);
+    plotGpsCoordinateCorner(fix.lat, fix.lon, fix.acc);
   } catch(err){
     fieldStatus.className = "status warn";
-    fieldStatus.textContent = `Could not capture GPS corner: ${err.message || "Check GPS / location permission"}.`;
+    fieldStatus.textContent = formatGpsErrorMessage(err);
   } finally {
     captureGpsPtBtn.disabled = false;
+  }
+}
+
+function applyGpsLengthsToSides(){
+  if(gpsPointsMeta.length < 2){
+    fieldStatus.className = "status warn";
+    fieldStatus.textContent = "Capture at least 2 GPS corners first to compute side lengths in feet.";
+    return;
+  }
+  if(!fieldFinished && boundaryCount >= 3){
+    finishBtn.click();
+  }
+  if(sideMap.size === 0) buildSideRegister();
+
+  const metaByUid = new Map();
+  gpsPointsMeta.forEach(m => metaByUid.set(m.uid, m));
+
+  let updated = 0;
+  sideMap.forEach((s, key) => {
+    const m1 = metaByUid.get(s.u1);
+    const m2 = metaByUid.get(s.u2);
+    if(m1 && m2){
+      const meters = haversineMeters(m1.lat, m1.lon, m2.lat, m2.lon);
+      const feet = meters * 3.280839895;
+      if(feet > 0.1){
+        updateSideFromComplete(key, feet.toFixed(2), null);
+        updated++;
+      }
+    }
+  });
+
+  if(updated > 0){
+    fieldStatus.className = "status adjusted";
+    fieldStatus.innerHTML = `📏 Auto-filled <b>${updated}</b> side length(s) in feet from captured GPS coordinates!`;
   }
 }
 
@@ -7993,6 +8204,8 @@ gpsBoundaryBtn.addEventListener("click", async function(){
     this.className = "warning";
     captureGpsPtBtn.style.display = "inline-block";
     captureGpsPtBtn.disabled = false;
+    if(gpsLivePanel) gpsLivePanel.style.display = "flex";
+    if(gpsAutoSideFtBtn) gpsAutoSideFtBtn.style.display = gpsPointsMeta.length >= 2 ? "inline-block" : "none";
 
     if(boundaryCount === 0){
       gpsOrigin = null;
@@ -8003,13 +8216,24 @@ gpsBoundaryBtn.addEventListener("click", async function(){
       modeLabel.classList.add("active");
     }
 
-    startGpsWatch();
     fieldStatus.className = "status adjusted";
-    fieldStatus.innerHTML = `📍 <b>GPS Boundary Mode ON:</b> Stand at a field corner and tap <b>+ Add GPS Corner</b> to plot boundary points P1, P2, P3…`;
+    fieldStatus.innerHTML = `📍 <b>GPS Boundary Mode ON:</b> Requesting GPS fix... Stand at a corner and tap <b>+ Add GPS Corner</b>.`;
+    await startGpsWatch();
+    try{
+      const initialFix = await getCurrentMobileGpsFix();
+      updateGpsFixUI(initialFix);
+    } catch(err){
+      if(!latestGpsFix){
+        fieldStatus.className = "status warn";
+        fieldStatus.textContent = formatGpsErrorMessage(err);
+      }
+    }
   } else {
     this.textContent = "📍 GPS Boundary: OFF";
     this.className = "secondary";
     captureGpsPtBtn.style.display = "none";
+    if(gpsAutoSideFtBtn) gpsAutoSideFtBtn.style.display = "none";
+    if(gpsLivePanel) gpsLivePanel.style.display = "none";
     stopGpsWatch();
     fieldStatus.className = "status";
     fieldStatus.textContent = "📍 GPS Boundary Mode OFF.";
@@ -8017,6 +8241,23 @@ gpsBoundaryBtn.addEventListener("click", async function(){
 });
 
 captureGpsPtBtn.addEventListener("click", addGpsBoundaryCorner);
+if(gpsAutoSideFtBtn) gpsAutoSideFtBtn.addEventListener("click", applyGpsLengthsToSides);
+
+if(gpsAddManualCoordBtn){
+  gpsAddManualCoordBtn.addEventListener("click", () => {
+    const lat = parseFloat(gpsManualLat?.value);
+    const lon = parseFloat(gpsManualLon?.value);
+    if(!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180){
+      fieldStatus.className = "status warn";
+      fieldStatus.textContent = "Enter valid decimal Latitude (-90 to 90) and Longitude (-180 to 180).";
+      return;
+    }
+    if(plotGpsCoordinateCorner(lat, lon, null)){
+      if(gpsManualLat) gpsManualLat.value = "";
+      if(gpsManualLon) gpsManualLon.value = "";
+    }
+  });
+}
 
 
 /* ==========================================================
@@ -15023,6 +15264,35 @@ function calculateQuadDiagIntersectionFourTriangles(){
   updateActiveShapeHeaderBadge();
 })();
 
+
+function ensureMainCanvasVisible(){
+  const c = document.getElementById("canvas");
+  if(!c) return;
+  c.style.display = "block";
+  c.style.visibility = "visible";
+  c.style.opacity = "1";
+  c.style.width = "100%";
+  c.style.maxWidth = "100%";
+  if(c.width < 100 || c.height < 100){
+    c.width = window.innerWidth <= 600 ? 800 : 1000;
+    c.height = window.innerWidth <= 600 ? 640 : 620;
+  }
+  if(typeof redraw === "function"){
+    redraw();
+  }
+}
+
+if(typeof switchAppSection === "function"){
+  const origSwitchSection = switchAppSection;
+  window.switchAppSection = function(tabId){
+    origSwitchSection(tabId);
+    if(tabId === "fieldTab") ensureMainCanvasVisible();
+  };
+}
+
+ensureMainCanvasVisible();
+window.addEventListener("load", ensureMainCanvasVisible);
+setTimeout(ensureMainCanvasVisible, 150);
 </script>
 </body>
 </html>
