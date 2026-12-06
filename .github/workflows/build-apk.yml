@@ -16,23 +16,26 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Install Capacitor & Geolocation Plugin
+      - name: Install Capacitor & Sync Android
         run: |
           npm install
-          if [ ! -f "android/build.gradle" ]; then
+          if [ ! -d "android" ]; then
             npx cap add android
+          else
+            npx cap sync android
           fi
-          npx cap sync android
       - name: Ensure GPS Permissions in AndroidManifest.xml
         run: |
           node -e '
             const fs = require("fs");
             const p = "android/app/src/main/AndroidManifest.xml";
-            let txt = fs.readFileSync(p, "utf8");
-            const perms = "    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n    <uses-feature android:name=\"android.hardware.location.gps\" android:required=\"false\" />\n";
-            if (!txt.includes("ACCESS_FINE_LOCATION")) {
-              txt = txt.replace("<application", perms + "    <application");
-              fs.writeFileSync(p, txt);
+            if (fs.existsSync(p)) {
+              let txt = fs.readFileSync(p, "utf8");
+              const perms = "    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n    <uses-feature android:name=\"android.hardware.location.gps\" android:required=\"false\" />\n";
+              if (!txt.includes("ACCESS_FINE_LOCATION")) {
+                txt = txt.replace("<application", perms + "    <application");
+                fs.writeFileSync(p, txt);
+              }
             }
           '
       - name: Build Debug APK
