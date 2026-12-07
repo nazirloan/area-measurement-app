@@ -1266,6 +1266,7 @@ body.large-field-mode input, body.large-field-mode select{
       <option value="howtoTab">4. How to Use</option>
       <option value="basicCalcTab">5. Basic Calc</option>
       <option value="planReaderTab">6. Sketch &amp; Photo/Plan Reader</option>
+      <option value="gpsWalkTab">7. GPS Walk Survey</option>
     </select>
   </div>
 </nav>
@@ -2894,6 +2895,70 @@ body.large-field-mode input, body.large-field-mode select{
 </div>
 
 
+
+<!-- =====================================================================
+     TAB 7: DEDICATED GPS WALK SURVEY & LIVE TRACKING SKETCH
+     ===================================================================== -->
+<div id="gpsWalkTab" class="tabSection">
+<div class="container">
+<div class="card">
+  <h2>7. GPS Walk Survey — Live Walk Path, Angles &amp; Area Calculation</h2>
+  <p class="note" style="margin-top:0">
+    Tap <b>Start GPS &amp; First Point</b> to capture the starting corner (<b>P1</b>). As you walk, a live GPS trail is drawn from the current point until you tap <b>Add Point</b> to lock <b>P2, P3…</b>, with interior/deflection angles computed from GPS coordinates &amp; device compass/orientation.
+  </p>
+
+  <div class="controls" style="margin-bottom:8px">
+    <button type="button" id="gwStartBtn" class="primary">📍 Start GPS &amp; First Point (P1)</button>
+    <button type="button" id="gwAddPointBtn" class="accent" disabled>+ Add Point</button>
+    <button type="button" id="gwFinishCloseBtn" class="warning" disabled>Finish &amp; Close Loop</button>
+    <button type="button" id="gwUndoBtn" class="secondary" disabled>Undo Last Point</button>
+    <button type="button" id="gwCalcAreaBtn" class="exportBtn" disabled>📐 Calculate GPS Sketch Area</button>
+    <button type="button" id="gwSendToFieldBtn" class="primary" disabled>Send to Field Sketch &rarr;</button>
+    <button type="button" id="gwClearBtn" class="danger">Clear GPS Sketch</button>
+  </div>
+
+  <div class="advGrid2" style="margin-top:6px">
+    <div class="advField">
+      <label for="gwManualLat">Fallback / Test Latitude (optional)</label>
+      <input type="number" id="gwManualLat" step="0.000001" placeholder="e.g. 34.083700">
+    </div>
+    <div class="advField">
+      <label for="gwManualLon">Fallback / Test Longitude (optional)</label>
+      <input type="number" id="gwManualLon" step="0.000001" placeholder="e.g. 74.797300">
+    </div>
+    <div class="advField" style="justify-content:flex-end">
+      <button type="button" id="gwUseManualFixBtn" class="secondary smallBtn" style="margin:0">Use Lat/Lon Fix for Next Point</button>
+    </div>
+  </div>
+
+  <div class="status" id="gwStatus" style="margin-top:8px">
+    Tap <b>Start GPS &amp; First Point (P1)</b> to begin walking around the boundary.
+  </div>
+
+  <div class="canvasWrap" style="margin-top:8px">
+    <canvas id="gpsWalkCanvas" width="960" height="520" style="display:block;width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>
+  </div>
+
+  <div class="resultRow" style="margin-top:10px">
+    <div class="resCard">
+      <div class="title">GPS Walk Sketch Area</div>
+      <div class="bigVal" id="gwAreaSqft">0.00 sq ft</div>
+      <div class="subVal" id="gwAreaUnits">0.0000 Marla • 0.0000 Kanal • 0.0000 Acre • 0.00 sq m</div>
+    </div>
+    <div class="resCard kahan">
+      <div class="title">Live GPS &amp; Mobile Position / Angle</div>
+      <div class="bigVal" id="gwLiveAngleVal">Angle: —</div>
+      <div class="subVal" id="gwLiveSensorSub">Heading: — • Accuracy: — • Walked: 0.00 ft</div>
+    </div>
+  </div>
+
+  <div class="status" id="gwSegmentsBreakdown" style="margin-top:8px;line-height:1.55">
+    <b>Walk Segments &amp; Angles:</b> No GPS points recorded yet.
+  </div>
+</div>
+</div>
+</div>
+
 <footer style="font-size:12px;font-weight:700;color:var(--text-muted);text-align:center;padding:14px 10px;border-top:1px solid var(--border-color);margin-top:12px;">
   copyright to learn to serve humanity
 </footer>
@@ -2931,6 +2996,7 @@ function switchAppSection(tabId){
   const target = document.getElementById(tabId);
   if(target) target.classList.add("active");
   if(tabId === "fieldTab") redraw();
+  if(tabId === "gpsWalkTab" && typeof window.redrawGpsWalkSketch === "function") window.redrawGpsWalkSketch();
   if(tabId === "standaloneTab") { calculateStandaloneTriangle(); calculateQuadWithDiagonal(); calculateQuadAllAngles(); calcCommonShapes(); }
 }
 if(sectionDropdown){
@@ -16593,6 +16659,619 @@ setTimeout(ensureMainCanvasVisible, 150);
       ctx.restore();
     }
   };
+})();
+
+
+/* ==========================================================
+   DEDICATED GPS WALK SURVEY — WALK LINE, ANGLE & AREA ENGINE
+   ========================================================== */
+(function initDedicatedGpsWalkSection(){
+  const gwCanvas = document.getElementById("gpsWalkCanvas");
+  if(!gwCanvas) return;
+  const gCtx = gwCanvas.getContext("2d");
+
+  const startBtn = document.getElementById("gwStartBtn");
+  const addPointBtn = document.getElementById("gwAddPointBtn");
+  const finishCloseBtn = document.getElementById("gwFinishCloseBtn");
+  const undoBtn = document.getElementById("gwUndoBtn");
+  const calcAreaBtn = document.getElementById("gwCalcAreaBtn");
+  const clearBtn = document.getElementById("gwClearBtn");
+  const manualLatEl = document.getElementById("gwManualLat");
+  const manualLonEl = document.getElementById("gwManualLon");
+  const useManualFixBtn = document.getElementById("gwUseManualFixBtn");
+  const statusEl = document.getElementById("gwStatus");
+  const areaSqftEl = document.getElementById("gwAreaSqft");
+  const areaUnitsEl = document.getElementById("gwAreaUnits");
+  const liveAngleValEl = document.getElementById("gwLiveAngleVal");
+  const liveSensorSubEl = document.getElementById("gwLiveSensorSub");
+  const segBreakEl = document.getElementById("gwSegmentsBreakdown");
+
+  let walkActive = false;
+  let loopClosed = false;
+  let gwPoints = [];        // [{ id: "P1", lat, lon, acc, heading }]
+  let liveFix = null;         // { lat, lon, acc, heading }
+  let deviceHeadingDeg = null;
+  let watchId = null;
+  let capWatchId = null;
+
+  function toRad(d){ return d * Math.PI / 180; }
+  function toDeg(r){ return r * 180 / Math.PI; }
+
+  function calcMeters(lat1, lon1, lat2, lon2){
+    if(typeof haversineMeters === "function") return haversineMeters(lat1, lon1, lat2, lon2);
+    const R = 6371000;
+    const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function calcBearingDeg(lat1, lon1, lat2, lon2){
+    const phi1 = toRad(lat1), phi2 = toRad(lat2), dLon = toRad(lon2 - lon1);
+    const y = Math.sin(dLon) * Math.cos(phi2);
+    const x = Math.cos(phi1)*Math.sin(phi2) - Math.sin(phi1)*Math.cos(phi2)*Math.cos(dLon);
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  // Turn/interior angle between previous segment (P_{i-1} -> P_i) and current/live segment (P_i -> target)
+  function calcAngleBetweenSegmentsDeg(prevPt, pivotPt, targetPt){
+    if(!prevPt || !pivotPt || !targetPt) return null;
+    const b1 = calcBearingDeg(prevPt.lat, prevPt.lon, pivotPt.lat, pivotPt.lon);
+    const b2 = calcBearingDeg(pivotPt.lat, pivotPt.lon, targetPt.lat, targetPt.lon);
+    // Interior/included angle at pivotPt between incoming ray (pivot -> prev) and outgoing ray (pivot -> target)
+    const incomingFromPivot = (b1 + 180) % 360;
+    let diff = Math.abs(b2 - incomingFromPivot) % 360;
+    if(diff > 180) diff = 360 - diff;
+    return diff;
+  }
+
+  function localOffsetsMeters(pts){
+    if(pts.length === 0) return [];
+    const lat0 = pts[0].lat, lon0 = pts[0].lon;
+    const cosLat = Math.cos(toRad(lat0));
+    return pts.map(p => ({
+      e: (p.lon - lon0) * 111320 * cosLat,
+      n: (p.lat - lat0) * 110540
+    }));
+  }
+
+  function computeShoelaceSqFt(pts){
+    if(pts.length < 3) return null;
+    const coords = localOffsetsMeters(pts);
+    let area2 = 0;
+    for(let i = 0; i < coords.length; i++){
+      const j = (i + 1) % coords.length;
+      area2 += coords[i].e * coords[j].n - coords[j].e * coords[i].n;
+    }
+    const sqMeters = Math.abs(area2) * 0.5;
+    return sqMeters * 10.7639104167;
+  }
+
+  function updateSensorReadout(){
+    let currentLineFt = 0;
+    let angleTxt = "Angle: —";
+    if(gwPoints.length >= 1 && liveFix && !loopClosed){
+      const lastPt = gwPoints[gwPoints.length - 1];
+      currentLineFt = calcMeters(lastPt.lat, lastPt.lon, liveFix.lat, liveFix.lon) * 3.280839895;
+      if(gwPoints.length >= 2){
+        const ang = calcAngleBetweenSegmentsDeg(gwPoints[gwPoints.length - 2], lastPt, liveFix);
+        if(ang !== null) angleTxt = `Angle: ${ang.toFixed(1)}°`;
+      } else if(deviceHeadingDeg !== null){
+        const brg = calcBearingDeg(lastPt.lat, lastPt.lon, liveFix.lat, liveFix.lon);
+        const rel = Math.abs(((brg - deviceHeadingDeg + 540) % 360) - 180);
+        angleTxt = `Angle (vs Mobile Heading): ${rel.toFixed(1)}°`;
+      }
+    } else if(gwPoints.length >= 3){
+      const n = gwPoints.length;
+      const ang = calcAngleBetweenSegmentsDeg(gwPoints[n - 2], gwPoints[n - 1], gwPoints[0]);
+      if(ang !== null) angleTxt = `Closing Angle at ${gwPoints[n - 1].id}: ${ang.toFixed(1)}°`;
+    }
+
+    if(liveAngleValEl) liveAngleValEl.textContent = angleTxt;
+    const hdgDisp = (deviceHeadingDeg !== null && Number.isFinite(deviceHeadingDeg))
+      ? `${deviceHeadingDeg.toFixed(0)}°`
+      : (liveFix && Number.isFinite(liveFix.heading) && liveFix.heading >= 0 ? `${liveFix.heading.toFixed(0)}°` : "—");
+    const accDisp = (liveFix && Number.isFinite(liveFix.acc)) ? `±${liveFix.acc.toFixed(1)} m` : "—";
+    if(liveSensorSubEl){
+      liveSensorSubEl.textContent = `Mobile Heading: ${hdgDisp} • GPS Acc: ${accDisp} • Current Walk Line: ${currentLineFt.toFixed(1)} ft`;
+    }
+  }
+
+  function renderSegmentsBreakdown(explicitAreaSqFt = null){
+    if(!segBreakEl) return;
+    if(gwPoints.length === 0){
+      segBreakEl.innerHTML = "<b>Walk Segments &amp; Angles:</b> No GPS points recorded yet.";
+      return;
+    }
+    const items = [];
+    for(let i = 0; i < gwPoints.length - 1; i++){
+      const a = gwPoints[i], b = gwPoints[i + 1];
+      const dFt = calcMeters(a.lat, a.lon, b.lat, b.lon) * 3.280839895;
+      let angPart = "";
+      if(i > 0){
+        const ang = calcAngleBetweenSegmentsDeg(gwPoints[i - 1], a, b);
+        if(ang !== null) angPart = ` (Angle at ${a.id}: <b>${ang.toFixed(1)}°</b>)`;
+      }
+      items.push(`<b>${a.id}–${b.id}:</b> ${dFt.toFixed(2)} ft${angPart}`);
+    }
+    if(loopClosed && gwPoints.length >= 3){
+      const first = gwPoints[0], last = gwPoints[gwPoints.length - 1];
+      const closeFt = calcMeters(last.lat, last.lon, first.lat, first.lon) * 3.280839895;
+      const angLast = calcAngleBetweenSegmentsDeg(gwPoints[gwPoints.length - 2], last, first);
+      items.push(`<b>${last.id}–${first.id} (Close):</b> ${closeFt.toFixed(2)} ft${angLast !== null ? ` (Angle at ${last.id}: <b>${angLast.toFixed(1)}°</b>)` : ""}`);
+    }
+    let areaLine = "";
+    if(explicitAreaSqFt !== null && Number.isFinite(explicitAreaSqFt)){
+      areaLine = `<br><b>Calculated Area:</b> ${explicitAreaSqFt.toFixed(2)} sq ft (${(explicitAreaSqFt/272.25).toFixed(4)} Marla, ${(explicitAreaSqFt/5445).toFixed(4)} Kanal)`;
+    }
+    segBreakEl.innerHTML = (items.length ? items.join(" &nbsp;|&nbsp; ") : `Started at <b>${gwPoints[0].id}</b>. Walk and tap <b>+ Add Point</b>.`) + areaLine;
+  }
+
+  function redrawGpsWalkSketch(){
+    if(!gwCanvas || !gCtx) return;
+    const W = gwCanvas.width, H = gwCanvas.height;
+    const isDark = document.body.classList.contains("dark-mode");
+    gCtx.fillStyle = isDark ? "#0b1120" : "#fafafa";
+    gCtx.fillRect(0, 0, W, H);
+
+    gCtx.strokeStyle = isDark ? "#1e293b" : "#edf2f4";
+    gCtx.lineWidth = 1;
+    for(let x = 0; x < W; x += 40){ gCtx.beginPath(); gCtx.moveTo(x, 0); gCtx.lineTo(x, H); gCtx.stroke(); }
+    for(let y = 0; y < H; y += 40){ gCtx.beginPath(); gCtx.moveTo(0, y); gCtx.lineTo(W, y); gCtx.stroke(); }
+
+    const allSamples = [...gwPoints];
+    if(liveFix && walkActive && !loopClosed && gwPoints.length >= 1){
+      allSamples.push({ id: "LIVE", lat: liveFix.lat, lon: liveFix.lon, isLive: true });
+    }
+    if(allSamples.length === 0){
+      gCtx.font = "bold 14px Arial";
+      gCtx.fillStyle = isDark ? "#94a3b8" : "#64748b";
+      gCtx.textAlign = "center";
+      gCtx.fillText("Tap 'Start GPS & First Point (P1)' to begin GPS walk sketch", W / 2, H / 2);
+      return;
+    }
+
+    const lat0 = allSamples[0].lat, lon0 = allSamples[0].lon;
+    const cosLat = Math.cos(toRad(lat0));
+    const rawXY = allSamples.map(p => ({
+      x: (p.lon - lon0) * 111320 * cosLat,
+      y: -(p.lat - lat0) * 110540,
+      meta: p
+    }));
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    rawXY.forEach(pt => {
+      if(pt.x < minX) minX = pt.x;
+      if(pt.x > maxX) maxX = pt.x;
+      if(pt.y < minY) minY = pt.y;
+      if(pt.y > maxY) maxY = pt.y;
+    });
+
+    const spanX = Math.max(2, maxX - minX);
+    const spanY = Math.max(2, maxY - minY);
+    const pad = 80;
+    const scale = Math.min((W - pad*2) / spanX, (H - pad*2) / spanY);
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+
+    const mapped = rawXY.map(pt => ({
+      x: W / 2 + (pt.x - cx) * scale,
+      y: H / 2 + (pt.y - cy) * scale,
+      meta: pt.meta
+    }));
+
+    // Fill closed polygon area if >= 3 points
+    if(gwPoints.length >= 3){
+      gCtx.save();
+      gCtx.beginPath();
+      gCtx.moveTo(mapped[0].x, mapped[0].y);
+      const countPoly = loopClosed ? gwPoints.length : Math.min(mapped.length, gwPoints.length);
+      for(let i = 1; i < countPoly; i++) gCtx.lineTo(mapped[i].x, mapped[i].y);
+      if(loopClosed) gCtx.closePath();
+      gCtx.fillStyle = "rgba(23, 107, 79, 0.14)";
+      gCtx.fill();
+      gCtx.restore();
+    }
+
+    // Draw locked segments
+    for(let i = 0; i < gwPoints.length - 1; i++){
+      const p1 = mapped[i], p2 = mapped[i + 1];
+      gCtx.save();
+      gCtx.strokeStyle = "#176b4f";
+      gCtx.lineWidth = 3.5;
+      gCtx.beginPath();
+      gCtx.moveTo(p1.x, p1.y);
+      gCtx.lineTo(p2.x, p2.y);
+      gCtx.stroke();
+
+      const dFt = calcMeters(gwPoints[i].lat, gwPoints[i].lon, gwPoints[i+1].lat, gwPoints[i+1].lon) * 3.280839895;
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      gCtx.font = "bold 11px Arial";
+      gCtx.fillStyle = "#065f46";
+      gCtx.textAlign = "center";
+      gCtx.fillText(`${dFt.toFixed(1)} ft`, mx, my - 8);
+      gCtx.restore();
+    }
+
+    // Draw live walking line from last point to current GPS position
+    if(liveFix && walkActive && !loopClosed && gwPoints.length >= 1){
+      const pLast = mapped[gwPoints.length - 1];
+      const pLive = mapped[mapped.length - 1];
+      gCtx.save();
+      gCtx.strokeStyle = "#1d4ed8";
+      gCtx.lineWidth = 3;
+      gCtx.setLineDash([8, 5]);
+      gCtx.beginPath();
+      gCtx.moveTo(pLast.x, pLast.y);
+      gCtx.lineTo(pLive.x, pLive.y);
+      gCtx.stroke();
+      gCtx.setLineDash([]);
+
+      const dFt = calcMeters(gwPoints[gwPoints.length - 1].lat, gwPoints[gwPoints.length - 1].lon, liveFix.lat, liveFix.lon) * 3.280839895;
+      gCtx.font = "bold 11.5px Arial";
+      gCtx.fillStyle = "#1d4ed8";
+      gCtx.textAlign = "center";
+      gCtx.fillText(`Walking: ${dFt.toFixed(1)} ft`, (pLast.x + pLive.x)/2, (pLast.y + pLive.y)/2 - 10);
+
+      gCtx.beginPath();
+      gCtx.arc(pLive.x, pLive.y, 7, 0, Math.PI * 2);
+      gCtx.fillStyle = "#1d4ed8";
+      gCtx.fill();
+      gCtx.strokeStyle = "#fff";
+      gCtx.lineWidth = 2;
+      gCtx.stroke();
+      gCtx.restore();
+    }
+
+    // Draw closing line if finished
+    if(loopClosed && gwPoints.length >= 3){
+      const pLast = mapped[gwPoints.length - 1], pFirst = mapped[0];
+      gCtx.save();
+      gCtx.strokeStyle = "#b45309";
+      gCtx.lineWidth = 3;
+      gCtx.setLineDash([6, 4]);
+      gCtx.beginPath();
+      gCtx.moveTo(pLast.x, pLast.y);
+      gCtx.lineTo(pFirst.x, pFirst.y);
+      gCtx.stroke();
+      gCtx.restore();
+    }
+
+    // Draw corner markers P1, P2... and angle arcs
+    for(let i = 0; i < gwPoints.length; i++){
+      const pt = mapped[i];
+      if(i > 0 && (i < gwPoints.length - 1 || loopClosed)){
+        const prev = mapped[i - 1];
+        const nxt = (i < gwPoints.length - 1) ? mapped[i + 1] : mapped[0];
+        const ang = (i < gwPoints.length - 1)
+          ? calcAngleBetweenSegmentsDeg(gwPoints[i-1], gwPoints[i], gwPoints[i+1])
+          : calcAngleBetweenSegmentsDeg(gwPoints[i-1], gwPoints[i], gwPoints[0]);
+        if(ang !== null){
+          gCtx.save();
+          gCtx.font = "bold 10.5px Arial";
+          gCtx.fillStyle = "#7e22ce";
+          gCtx.textAlign = "center";
+          gCtx.fillText(`${ang.toFixed(0)}°`, pt.x, pt.y + 18);
+          gCtx.restore();
+        }
+      }
+      gCtx.beginPath();
+      gCtx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
+      gCtx.fillStyle = "#174f3f";
+      gCtx.fill();
+      gCtx.lineWidth = 2;
+      gCtx.strokeStyle = "#fff";
+      gCtx.stroke();
+
+      gCtx.font = "bold 12px Arial";
+      gCtx.fillStyle = isDark ? "#f8fafc" : "#0f172a";
+      gCtx.textAlign = "left";
+      gCtx.fillText(gwPoints[i].id, pt.x + 10, pt.y - 8);
+    }
+  }
+
+  window.redrawGpsWalkSketch = redrawGpsWalkSketch;
+
+  function startMobileOrientationWatch(){
+    if(typeof window.DeviceOrientationEvent === "undefined") return;
+    const handler = (ev) => {
+      if(typeof ev.webkitCompassHeading === "number" && Number.isFinite(ev.webkitCompassHeading)){
+        deviceHeadingDeg = ev.webkitCompassHeading;
+      } else if(ev.absolute && typeof ev.alpha === "number" && Number.isFinite(ev.alpha)){
+        deviceHeadingDeg = (360 - ev.alpha) % 360;
+      } else if(typeof ev.alpha === "number" && Number.isFinite(ev.alpha)){
+        deviceHeadingDeg = (360 - ev.alpha) % 360;
+      }
+      updateSensorReadout();
+    };
+    if(typeof DeviceOrientationEvent.requestPermission === "function"){
+      DeviceOrientationEvent.requestPermission().then(st => {
+        if(st === "granted") window.addEventListener("deviceorientation", handler, true);
+      }).catch(() => {});
+    } else {
+      window.addEventListener("deviceorientation", handler, true);
+    }
+  }
+
+  function handleNewFix(fix){
+    liveFix = fix;
+    if(Number.isFinite(fix.heading) && fix.heading >= 0){
+      deviceHeadingDeg = fix.heading;
+    }
+    updateSensorReadout();
+    redrawGpsWalkSketch();
+  }
+
+  async function startLiveGpsTracking(){
+    startMobileOrientationWatch();
+    const capGeo = (typeof getCapacitorGeolocationPlugin === "function") ? getCapacitorGeolocationPlugin() : null;
+    if(capGeo && typeof capGeo.watchPosition === "function"){
+      try{
+        if(typeof capGeo.requestPermissions === "function") await capGeo.requestPermissions();
+        if(capWatchId !== null && typeof capGeo.clearWatch === "function"){
+          try{ await capGeo.clearWatch({ id: capWatchId }); } catch(_){}
+        }
+        capWatchId = await capGeo.watchPosition(
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 1000 },
+          (pos, err) => {
+            if(pos && pos.coords){
+              handleNewFix({
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude,
+                acc: pos.coords.accuracy,
+                heading: pos.coords.heading
+              });
+            } else if(err && statusEl){
+              statusEl.className = "status warn";
+              statusEl.textContent = typeof formatGpsErrorMessage === "function" ? formatGpsErrorMessage(err) : (err.message || "GPS error");
+            }
+          }
+        );
+        return;
+      } catch(_){}
+    }
+    if(navigator.geolocation){
+      if(watchId !== null) navigator.geolocation.clearWatch(watchId);
+      watchId = navigator.geolocation.watchPosition(
+        pos => handleNewFix({
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          acc: pos.coords.accuracy,
+          heading: pos.coords.heading
+        }),
+        err => {
+          if(statusEl){
+            statusEl.className = "status warn";
+            statusEl.textContent = typeof formatGpsErrorMessage === "function" ? formatGpsErrorMessage(err) : (err.message || "GPS error");
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 1000 }
+      );
+    }
+  }
+
+  function getManualOrLiveFix(){
+    const mLat = parseFloat(manualLatEl?.value);
+    const mLon = parseFloat(manualLonEl?.value);
+    if(Number.isFinite(mLat) && Number.isFinite(mLon) && mLat >= -90 && mLat <= 90 && mLon >= -180 && mLon <= 180){
+      return { lat: mLat, lon: mLon, acc: 1, heading: deviceHeadingDeg };
+    }
+    return liveFix;
+  }
+
+  function syncGwButtons(){
+    addPointBtn.disabled = !walkActive || loopClosed || gwPoints.length === 0;
+    finishCloseBtn.disabled = gwPoints.length < 3 || loopClosed;
+    undoBtn.disabled = gwPoints.length === 0;
+    calcAreaBtn.disabled = gwPoints.length < 3;
+  }
+
+  startBtn.addEventListener("click", async () => {
+    gwPoints = [];
+    loopClosed = false;
+    walkActive = true;
+    statusEl.className = "status adjusted";
+    statusEl.textContent = "Acquiring GPS for first corner point (P1)...";
+    await startLiveGpsTracking();
+
+    let fix = getManualOrLiveFix();
+    if(!fix && typeof getCurrentMobileGpsFix === "function"){
+      try{ fix = await getCurrentMobileGpsFix(); } catch(_){}
+    }
+    if(!fix){
+      statusEl.className = "status warn";
+      statusEl.textContent = "Waiting for GPS signal (or enter Lat/Lon above and tap Use Lat/Lon Fix for Next Point).";
+      syncGwButtons();
+      return;
+    }
+    liveFix = fix;
+    gwPoints.push({ id: "P1", lat: fix.lat, lon: fix.lon, acc: fix.acc, heading: fix.heading });
+    statusEl.className = "status adjusted";
+    statusEl.innerHTML = `Point <b>P1</b> captured (${fix.lat.toFixed(6)}, ${fix.lon.toFixed(6)}). Walk along the boundary—the line updates as you walk, then tap <b>+ Add Point</b>.`;
+    syncGwButtons();
+    updateSensorReadout();
+    renderSegmentsBreakdown();
+    redrawGpsWalkSketch();
+  });
+
+  addPointBtn.addEventListener("click", async () => {
+    if(!walkActive || loopClosed) return;
+    let fix = getManualOrLiveFix();
+    if(!fix && typeof getCurrentMobileGpsFix === "function"){
+      try{ fix = await getCurrentMobileGpsFix(); } catch(_){}
+    }
+    if(!fix){
+      statusEl.className = "status warn";
+      statusEl.textContent = "No GPS fix available yet.";
+      return;
+    }
+    const prevPt = gwPoints[gwPoints.length - 1];
+    const nextId = "P" + (gwPoints.length + 1);
+    const newPt = { id: nextId, lat: fix.lat, lon: fix.lon, acc: fix.acc, heading: fix.heading };
+    gwPoints.push(newPt);
+
+    let angInfo = "";
+    if(gwPoints.length >= 3){
+      const ang = calcAngleBetweenSegmentsDeg(gwPoints[gwPoints.length - 3], prevPt, newPt);
+      if(ang !== null) angInfo = ` • Angle at ${prevPt.id}: <b>${ang.toFixed(1)}°</b>`;
+    }
+    statusEl.className = "status adjusted";
+    statusEl.innerHTML = `Added <b>${nextId}</b>${angInfo}. Keep walking for next point or tap <b>Finish &amp; Close Loop</b>.`;
+    syncGwButtons();
+    updateSensorReadout();
+    renderSegmentsBreakdown();
+    redrawGpsWalkSketch();
+  });
+
+  finishCloseBtn.addEventListener("click", () => {
+    if(gwPoints.length < 3) return;
+    loopClosed = true;
+    walkActive = false;
+    const sqft = computeShoelaceSqFt(gwPoints);
+    if(sqft !== null){
+      areaSqftEl.textContent = `${sqft.toFixed(2)} sq ft`;
+      areaUnitsEl.textContent = `${(sqft/272.25).toFixed(4)} Marla • ${(sqft/5445).toFixed(4)} Kanal • ${(sqft/43560).toFixed(4)} Acre • ${(sqft/10.7639104).toFixed(2)} sq m`;
+    }
+    statusEl.className = "status adjusted";
+    statusEl.innerHTML = `GPS walk closed with <b>${gwPoints.length}</b> points. Area calculated automatically below.`;
+    syncGwButtons();
+    updateSensorReadout();
+    renderSegmentsBreakdown(sqft);
+    redrawGpsWalkSketch();
+  });
+
+  undoBtn.addEventListener("click", () => {
+    if(gwPoints.length === 0) return;
+    gwPoints.pop();
+    loopClosed = false;
+    if(gwPoints.length > 0) walkActive = true;
+    syncGwButtons();
+    updateSensorReadout();
+    renderSegmentsBreakdown();
+    redrawGpsWalkSketch();
+  });
+
+  calcAreaBtn.addEventListener("click", () => {
+    const sqft = computeShoelaceSqFt(gwPoints);
+    if(sqft === null){
+      statusEl.className = "status warn";
+      statusEl.textContent = "Record at least 3 GPS points to calculate the GPS sketch area.";
+      return;
+    }
+    areaSqftEl.textContent = `${sqft.toFixed(2)} sq ft`;
+    areaUnitsEl.textContent = `${(sqft/272.25).toFixed(4)} Marla • ${(sqft/5445).toFixed(4)} Kanal • ${(sqft/43560).toFixed(4)} Acre • ${(sqft/10.7639104).toFixed(2)} sq m`;
+    statusEl.className = "status adjusted";
+    statusEl.innerHTML = `GPS Sketch Area calculated: <b>${sqft.toFixed(2)} sq ft</b> (${(sqft/272.25).toFixed(4)} Marla).`;
+    renderSegmentsBreakdown(sqft);
+    redrawGpsWalkSketch();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    gwPoints = [];
+    loopClosed = false;
+    walkActive = false;
+    areaSqftEl.textContent = "0.00 sq ft";
+    areaUnitsEl.textContent = "0.0000 Marla • 0.0000 Kanal • 0.0000 Acre • 0.00 sq m";
+    statusEl.className = "status";
+    statusEl.textContent = "GPS sketch cleared. Tap Start GPS & First Point (P1) to begin.";
+    syncGwButtons();
+    updateSensorReadout();
+    renderSegmentsBreakdown();
+    redrawGpsWalkSketch();
+  });
+
+  if(useManualFixBtn){
+    useManualFixBtn.addEventListener("click", () => {
+      const mLat = parseFloat(manualLatEl?.value);
+      const mLon = parseFloat(manualLonEl?.value);
+      if(!Number.isFinite(mLat) || !Number.isFinite(mLon)){
+        statusEl.className = "status warn";
+        statusEl.textContent = "Enter valid numeric Latitude and Longitude.";
+        return;
+      }
+      handleNewFix({ lat: mLat, lon: mLon, acc: 1, heading: deviceHeadingDeg });
+      if(gwPoints.length === 0){
+        walkActive = true;
+        gwPoints.push({ id: "P1", lat: mLat, lon: mLon, acc: 1, heading: deviceHeadingDeg });
+        syncGwButtons();
+        renderSegmentsBreakdown();
+        redrawGpsWalkSketch();
+      }
+    });
+  }
+
+  const sendToFieldBtn = document.getElementById("gwSendToFieldBtn");
+
+  function syncGwButtonsWithTransfer(){
+    syncGwButtons();
+    if(sendToFieldBtn){
+      sendToFieldBtn.disabled = gwPoints.length < 3;
+    }
+  }
+
+  // Override button sync calls in listeners by attaching transfer enablement
+  [startBtn, addPointBtn, finishCloseBtn, undoBtn, clearBtn, useManualFixBtn].forEach(el => {
+    if(el) el.addEventListener("click", () => setTimeout(syncGwButtonsWithTransfer, 0));
+  });
+
+  if(sendToFieldBtn){
+    sendToFieldBtn.addEventListener("click", () => {
+      if(gwPoints.length < 3){
+        statusEl.className = "status warn";
+        statusEl.textContent = "Record at least 3 GPS walk points before transferring to Field Sketch.";
+        return;
+      }
+      if(typeof resetCurrentWorkspace === "function") resetCurrentWorkspace(false);
+      const offsets = localOffsetsMeters(gwPoints);
+      let minE = Infinity, maxE = -Infinity, minN = Infinity, maxN = -Infinity;
+      offsets.forEach(o => {
+        if(o.e < minE) minE = o.e;
+        if(o.e > maxE) maxE = o.e;
+        if(o.n < minN) minN = o.n;
+        if(o.n > maxN) maxN = o.n;
+      });
+      const spanE = Math.max(1, maxE - minE);
+      const spanN = Math.max(1, maxN - minN);
+      const padX = 150, padY = 100;
+      const scale = Math.min((canvas.width - padX * 2) / spanE, (canvas.height - padY * 2) / spanN);
+      const midE = (minE + maxE) / 2, midN = (minN + maxN) / 2;
+
+      vertices = gwPoints.map((pt, idx) => {
+        const o = offsets[idx];
+        const cx = canvas.width / 2 + (o.e - midE) * scale;
+        const cy = canvas.height / 2 - (o.n - midN) * scale;
+        return {
+          uid: "P" + (idx + 1), kind: "P", num: idx + 1,
+          x: cx, y: cy, sketchX: cx, sketchY: cy, adjustedX: cx, adjustedY: cy
+        };
+      });
+      boundaryCount = vertices.length;
+      drawingField = false;
+      fieldFinished = true;
+      if(typeof buildSideRegister === "function") buildSideRegister();
+
+      // Pre-fill boundary side lengths in feet from GPS segment distances
+      for(let i = 0; i < gwPoints.length; i++){
+        const nxt = (i + 1) % gwPoints.length;
+        const distFt = calcMeters(gwPoints[i].lat, gwPoints[i].lon, gwPoints[nxt].lat, gwPoints[nxt].lon) * 3.280839895;
+        const bSide = getSide("P" + (i + 1), "P" + (nxt + 1));
+        if(bSide && distFt > 0.05 && typeof updateSideFromComplete === "function"){
+          updateSideFromComplete(bSide.key, distFt.toFixed(2), null);
+        }
+      }
+
+      if(typeof updateTriangulationLockUI === "function") updateTriangulationLockUI();
+      if(typeof updatePointList === "function") updatePointList();
+      if(typeof renderTables === "function") renderTables();
+      if(typeof switchAppSection === "function") switchAppSection("fieldTab");
+      if(typeof redraw === "function") redraw();
+      if(typeof saveOrUpdateCurrentSlot === "function") saveOrUpdateCurrentSlot(true);
+
+      fieldStatus.className = "status adjusted";
+      fieldStatus.innerHTML = `Transferred <b>${boundaryCount}</b> GPS walk corners and measured boundary lengths into <b>Field Sketch</b>.`;
+    });
+  }
+
+  redrawGpsWalkSketch();
+  syncGwButtonsWithTransfer();
 })();
 
 </script>
