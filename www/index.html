@@ -1516,6 +1516,8 @@ body.large-field-mode input, body.large-field-mode select{
       <button type="button" class="skTabBtn active" data-skpane="skPaneView">Sketch &amp; Split Area</button>
       <button type="button" class="skTabBtn" data-skpane="skPaneSideNames">Outer Side Names</button>
       <button type="button" class="skTabBtn" data-skpane="skPaneSplitStyle">Split Fill &amp; Font</button>
+      <button type="button" class="skTabBtn" id="skManualSplitQuickBtn" data-skpane="skPaneManualSplit">✍️ Manual Split</button>
+      <button type="button" class="skTabBtn" id="skDragDivPointsBtn" data-skpane="skPaneDragDiv">✋ Drag Division Points</button>
     </div>
 
     <!-- Tab 2 Drawer: Custom Outer Side Naming (away from boundary lines) -->
@@ -1802,11 +1804,16 @@ body.large-field-mode input, body.large-field-mode select{
     </span>
   </div>
   <div class="controls" style="margin-top:8px">
+    <button id="manualSplitDrawBtn" class="warning smallBtn" type="button">✍️ Manual Split Draw (Hand / Mouse): OFF</button>
+    <button id="toggleHideManualSplitBtn" class="secondary smallBtn" type="button" style="display:none">Hide Manual Split</button>
+    <button id="toggleHideSuggestedSplitBtn" class="secondary smallBtn" type="button" style="display:none">Hide Suggested Split</button>
+    <button id="undoManualSplitLineBtn" class="secondary smallBtn" type="button" style="display:none">Undo Last Split Line</button>
     <button id="addSplitPartBtn" class="secondary smallBtn" type="button">+ Add Part</button>
     <button id="suggestDivisionBtn" class="accent smallBtn" type="button">Suggest Division</button>
     <button id="alignDivisionBtn" class="primary smallBtn" type="button">Adjust &amp; Align Division Boundaries</button>
     <button id="clearDivisionBtn" class="danger smallBtn" type="button">Clear Division from Sketch</button>
   </div>
+  <div id="manualSplitStatus" class="status" style="display:none;margin-top:6px"></div>
   <div id="divisionAlignPanel" style="display:none;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-color)">
     <div style="font-size:12px;font-weight:800;color:var(--accent-primary);margin-bottom:6px">
       Division Line Endpoint Position Controls (Sticks to Boundary in Full &amp; Triangle Views)
@@ -3391,11 +3398,22 @@ function findNearestSideAtPoint(p, maxDist = 24){
   return bestSide;
 }
 
+function isSplittingInitiated(){
+  if(sketchSideValuePopupLocked) return true;
+  if(typeof shapeAdjusted !== "undefined" && shapeAdjusted) return true;
+  if(window.manualSplitActive) return true;
+  if(typeof window.hasManualSplitLines === "function" && window.hasManualSplitLines()) return true;
+  if(typeof suggestedDivisionPlan !== "undefined" && suggestedDivisionPlan && Array.isArray(suggestedDivisionPlan.parts) && suggestedDivisionPlan.parts.length >= 2) return true;
+  return false;
+}
+window.isSplittingInitiated = isSplittingInitiated;
+
 function openSketchSideEditor(side){
-  if(sketchSideValuePopupLocked){
-    fieldStatus.className = "status adjusted";
-    fieldStatus.textContent = "Sketch side-value popups are locked after Adjust & Align Division Boundaries. Use the measurement table below to edit side values.";
-    closeSketchSideEditor();
+  if(isSplittingInitiated()){
+    if(sketchSideEditor && sketchSideEditor.classList.contains("visible")){
+      sketchSideEditor.classList.remove("visible");
+    }
+    activeEditingSideKey = null;
     return;
   }
   if(!side) return;
@@ -3530,6 +3548,7 @@ sketchEditSidesBtn.addEventListener("click", function(){
 
 let movePolygonMode = false;
 let draggingPolygon = false;
+let draggingVertex = null;
 let lastDragPt = null;
 
 const panSketchBtn = document.getElementById("panSketchBtn");
@@ -3623,6 +3642,22 @@ canvas.addEventListener("pointermove", function(e){
     }
     return;
   }
+  if(draggingVertex && lastDragPt){
+    e.preventDefault();
+    const dx = p.x - lastDragPt.x;
+    const dy = p.y - lastDragPt.y;
+    lastDragPt = p;
+    draggingVertex.x += dx;
+    draggingVertex.y += dy;
+    draggingVertex.sketchX += dx;
+    draggingVertex.sketchY += dy;
+    draggingVertex.adjustedX = draggingVertex.x;
+    draggingVertex.adjustedY = draggingVertex.y;
+    if(typeof syncDivisionLinePointsFromAnchors === "function") syncDivisionLinePointsFromAnchors();
+    if(typeof updateDivisionAreasFromSketch === "function") updateDivisionAreasFromSketch();
+    redraw();
+    return;
+  }
   if(!draggingPolygon || !lastDragPt) return;
   e.preventDefault();
   const p = getCanvasPoint(e);
@@ -3650,6 +3685,12 @@ window.addEventListener("pointerup", function(){
     return;
   }
   if(draggingDivisionHandle){ draggingDivisionHandle=null; canvas.style.cursor=movePolygonMode?'grab':'crosshair'; saveOrUpdateCurrentSlot(true); return; }
+  if(draggingVertex){
+    draggingVertex = null;
+    lastDragPt = null;
+    canvas.style.cursor = movePolygonMode ? "grab" : "crosshair";
+    if(vertices.length > 0) saveOrUpdateCurrentSlot(true);
+  }
   if(draggingPolygon){
     draggingPolygon = false;
     lastDragPt = null;
@@ -3670,7 +3711,14 @@ canvas.addEventListener("pointerdown", function(e){
 
   if(!movePolygonMode && suggestedDivisionPlan && suggestedDivisionPlan.linePoints){
     const h=pointOnDivisionHandle(p);
-    if(h){ draggingDivisionHandle=h; canvas.style.cursor='grabbing'; return; }
+    if(h){
+      draggingDivisionHandle=h;
+      canvas.style.cursor='grabbing';
+      if(canvas.setPointerCapture && e.pointerId !== undefined){
+        try{ canvas.setPointerCapture(e.pointerId); } catch(_){}
+      }
+      return;
+    }
   }
 
   if(movePolygonMode && vertices.length > 0){
@@ -3691,30 +3739,39 @@ canvas.addEventListener("pointerdown", function(e){
   if(!triangulationComplete){
     closeSketchSideEditor();
   } else {
-    // If user is in dedicated "Enter Side Values" mode, tap anywhere along a side opens the side editor
-    if(enteringSidesOnSketch){
-      const tappedSide = findNearestSideAtPoint(p, 28);
-      if(tappedSide){
-        openSketchSideEditor(tappedSide);
-      } else {
-        fieldStatus.className = "status warn";
-        fieldStatus.textContent = "Tap directly on any side line or side badge (B1, D1…) to enter its length.";
-      }
-      return;
-    }
-
-    // After triangulation is complete, tapping on a polygon line or side badge pops the line value fields
-    const vNear = findNearestVertex(p, 22);
-    if(!vNear){
-      const lineSide = findNearestSideAtPoint(p, 18);
-      if(lineSide){
-        openSketchSideEditor(lineSide);
+    if(!isSplittingInitiated()){
+      // If user is in dedicated "Enter Side Values" mode, tap anywhere along a side opens the side editor
+      if(enteringSidesOnSketch){
+        const tappedSide = findNearestSideAtPoint(p, 28);
+        if(tappedSide){
+          openSketchSideEditor(tappedSide);
+        } else {
+          fieldStatus.className = "status warn";
+          fieldStatus.textContent = "Tap directly on any side line or side badge (B1, D1…) to enter its length.";
+        }
         return;
+      }
+
+      // After triangulation is complete, tapping on a polygon line or side badge pops the line value fields
+      const vNear = findNearestVertex(p, 22);
+      if(!vNear){
+        const lineSide = findNearestSideAtPoint(p, 18);
+        if(lineSide){
+          openSketchSideEditor(lineSide);
+          return;
+        }
       }
     }
   }
 
   if(shapeAdjusted){
+    const nearVertex = findNearestVertex(p, 24);
+    if(nearVertex){
+      draggingVertex = nearVertex;
+      lastDragPt = p;
+      canvas.style.cursor = "grabbing";
+      return;
+    }
     handleAdjustedTriangleTap(p);
   } else if(triangulationComplete && typeof openTriangleSidesPopupAtPoint === "function" && openTriangleSidesPopupAtPoint(p)){
     return;
@@ -3764,6 +3821,7 @@ function resetCurrentWorkspace(startDrawing = true){
   shapeAdjusted = false;
   triangulationComplete = false;
   suggestedDivisionPlan = null;
+  if(typeof window.clearManualSplitState === "function") window.clearManualSplitState(true);
   if(typeof renderSplitBottomBar === "function") renderSplitBottomBar();
   zoomedTriangleId = null;
   panX = 0;
@@ -4081,6 +4139,7 @@ nextSketchBtn.addEventListener("click", function(){
   if(vertices.length > 0){
     saveOrUpdateCurrentSlot(true);
   }
+  if(typeof window.clearManualSplitState === "function") window.clearManualSplitState(true);
   currentFieldUid = "field_" + Date.now();
   const maxNum = savedSketches.reduce((m, s) => Math.max(m, s.sketchNum || 0), currentSketchNum);
   currentSketchNum = maxNum + 1;
@@ -4925,6 +4984,14 @@ function adjustFieldGeometryToMeasuredSides(){
       `<b>Field & color-coded triangles adjusted to true proportional scale!</b> Use the zoom bar below or tap any triangle on the sketch to zoom in.`;
   }
 
+  sketchSideValuePopupLocked = true;
+  if(typeof enteringSidesOnSketch !== "undefined") enteringSidesOnSketch = false;
+  if(typeof sketchEditSidesBtn !== "undefined"){
+    sketchEditSidesBtn.textContent = "Side Values Locked";
+    sketchEditSidesBtn.className = "secondary overlayBtn";
+  }
+  if(typeof closeSketchSideEditor === "function") closeSketchSideEditor();
+
   applyAdjustedViewport(null);
   saveOrUpdateCurrentSlot(true);
 }
@@ -5128,9 +5195,11 @@ function updateCalculatedCellsAndRegisters(){
   });
 
   const allValid = triangles.length > 0 && validCount === triangles.length;
-  adjustShapeBtn.disabled = !allValid;
-  canvasAdjustBtn.disabled = !allValid;
-  submitTableBtn.disabled = !allValid;
+  const canSubmitAfterComplete = Boolean(triangulationComplete && triangles.length > 0);
+  const enableAdjustBtn = allValid || canSubmitAfterComplete;
+  adjustShapeBtn.disabled = !enableAdjustBtn;
+  canvasAdjustBtn.disabled = !enableAdjustBtn;
+  submitTableBtn.disabled = !enableAdjustBtn;
 
   if(triangles.length === 0){
     measureStatus.textContent = "No triangles added yet.";
@@ -5138,7 +5207,11 @@ function updateCalculatedCellsAndRegisters(){
     measureStatus.innerHTML =
       `<b>${validCount}/${triangles.length}</b> triangle(s) have valid measurements. ` +
       `Total Area — Kahan: <b>${totalKahan.toFixed(2)} sq ft</b> | Heron: <b>${totalHeron.toFixed(2)} sq ft</b>.` +
-      (allValid ? ` Ready! Click <b>Submit Sides & Adjust Shape</b>.` : "");
+      (allValid
+        ? ` Ready! Click <b>Submit Sides & Adjust Shape</b>.`
+        : (canSubmitAfterComplete
+            ? ` Triangulation complete — enter side lengths or tap <b>Submit Sides & Adjust Shape</b>.`
+            : ""));
   }
 
   if(shapeAdjusted){
@@ -7276,8 +7349,8 @@ divResetLineBtn.addEventListener("click", function(){
   redraw();
 });
 
-divClearSketchBtn.addEventListener("click", clearDivisionFromSketch);
-clearDivisionBtn.addEventListener("click", clearDivisionFromSketch);
+divClearSketchBtn.addEventListener("click", () => window.clearDivisionFromSketch());
+clearDivisionBtn.addEventListener("click", () => window.clearDivisionFromSketch());
 
 function hexToRgba(hex, alpha){
   const clean = (hex || "#2563eb").replace("#", "");
@@ -7541,10 +7614,14 @@ function updateDivisionAreasFromSketch(){
 }
 function pointOnDivisionHandle(p){
   if(!suggestedDivisionPlan || !suggestedDivisionPlan.linePoints) return null;
+  if(typeof syncDivisionLinePointsFromAnchors === "function" && Array.isArray(suggestedDivisionPlan.anchors) && suggestedDivisionPlan.anchors.length === suggestedDivisionPlan.linePoints.length){
+    syncDivisionLinePointsFromAnchors();
+  }
   for(let i=0;i<suggestedDivisionPlan.linePoints.length;i++){
     const lp=suggestedDivisionPlan.linePoints[i];
-    if(Math.hypot(p.x-lp.a.x,p.y-lp.a.y)<18) return {line:i,end:'a'};
-    if(Math.hypot(p.x-lp.b.x,p.y-lp.b.y)<18) return {line:i,end:'b'};
+    if(!lp || !lp.a || !lp.b) continue;
+    if(Math.hypot(p.x-lp.a.x,p.y-lp.a.y)<=32) return {line:i,end:'a'};
+    if(Math.hypot(p.x-lp.b.x,p.y-lp.b.y)<=32) return {line:i,end:'b'};
   }
   return null;
 }
@@ -12241,6 +12318,10 @@ calcCommonShapes();
   }
 
   function showFtInBoxForSide(side, anchorWorldPt){
+    if(window.dragDivisionPointsMode || sketchSideValuePopupLocked || (typeof shapeAdjusted !== "undefined" && shapeAdjusted) || (typeof isSplittingInitiated === "function" && isSplittingInitiated())){
+      hideFtInBox();
+      return;
+    }
     if(!side || isSideEntryLocked()) return;
     const optChk = document.getElementById("sideTapFtInBoxOpt");
     if(optChk && !optChk.checked) return;
@@ -12328,6 +12409,10 @@ calcCommonShapes();
 
   // Intercept canvas pointerdown when tapping a triangle side so the small ft & in box opens
   mainCanvas.addEventListener("pointerdown", function(e){
+    if(window.manualSplitActive || window.dragDivisionPointsMode || sketchSideValuePopupLocked || (typeof shapeAdjusted !== "undefined" && shapeAdjusted) || (typeof isSplittingInitiated === "function" && isSplittingInitiated())){
+      hideFtInBox();
+      return;
+    }
     const optChk = document.getElementById("sideTapFtInBoxOpt");
     if(optChk && !optChk.checked) return;
     if(isSideEntryLocked()) return;
@@ -13010,6 +13095,7 @@ calculateQuadOneAngle();
     candidateVertex = null;
     isDragging = false;
 
+    if(window.manualSplitActive) return;
     if(!canDragBoundaryPoints()) return;
     if(e.pointerType === "touch" && e.isPrimary === false) return;
 
@@ -15293,6 +15379,1222 @@ if(typeof switchAppSection === "function"){
 ensureMainCanvasVisible();
 window.addEventListener("load", ensureMainCanvasVisible);
 setTimeout(ensureMainCanvasVisible, 150);
+
+/* ==========================================================
+   MANUAL FIELD SPLITTING (HAND / MOUSE DRAW, DRAGGABLE NODES,
+   SUB-LINES ON EXISTING DIVISION LINES, LIVE SEGMENT LENGTHS
+   & PLANAR SUB-POLYGON AREA DECOMPOSITION)
+   ========================================================== */
+(function initManualSplitSystem(){
+  const manualSplitDrawBtn = document.getElementById("manualSplitDrawBtn");
+  const undoManualSplitLineBtn = document.getElementById("undoManualSplitLineBtn");
+  const manualSplitStatus = document.getElementById("manualSplitStatus");
+  const skManualSplitQuickBtn = document.getElementById("skManualSplitQuickBtn");
+  const skDragDivPointsBtn = document.getElementById("skDragDivPointsBtn");
+
+  // Manual split state:
+  // manualSplitLines: Array of {
+  //   id: "L1",
+  //   a: { x, y, attachType: "boundary"|"line", edgeIdx: number, lineIdx: number, t: number },
+  //   b: { x, y, attachType: "boundary"|"line", edgeIdx: number, lineIdx: number, t: number }
+  // }
+  window.manualSplitActive = false;
+  window.dragDivisionPointsMode = false;
+  let manualSplitActive = false;
+  let dragDivisionPointsMode = false;
+  let manualSplitLines = [];
+  window.hasManualSplitLines = () => manualSplitLines.length > 0;
+  let pendingSplitStart = null; // { x, y, attachType, edgeIdx, lineIdx, t }
+  let hoverSplitSnap = null;    // live snap preview point while moving finger/mouse
+  let draggingManualHandle = null; // { lineIdx, endKey: "a"|"b" }
+  let manualFacesCache = [];    // [{ name, poly: [{x,y}], pxArea, sqft, fillHex }]
+
+  const MANUAL_PALETTE = [
+    "#2563eb", "#d97706", "#7e22ce", "#be123c", "#0f766e",
+    "#15803d", "#c2410c", "#4338ca", "#0369a1", "#b91c1c"
+  ];
+
+  // Pixels-per-foot scale derived from measured sides (or fallback)
+  function getFeetPerPixelScale(){
+    const poly = getBoundaryVertices();
+    if(poly.length >= 2){
+      let sumFt = 0, sumPx = 0;
+      for(let i = 0; i < poly.length; i++){
+        const fullFt = measuredBoundaryFullFeet(i);
+        if(fullFt !== null && fullFt > 0){
+          const a = poly[i], b = poly[(i + 1) % poly.length];
+          const px = Math.hypot(b.x - a.x, b.y - a.y);
+          if(px > 1){
+            sumFt += fullFt;
+            sumPx += px;
+          }
+        }
+      }
+      if(sumPx > 0) return sumFt / sumPx;
+    }
+    // Fallback using any measured side in sideMap
+    for(const s of sideMap.values()){
+      const ft = parseLength(s.length);
+      const v1 = getVertex(s.u1), v2 = getVertex(s.u2);
+      if(ft && v1 && v2){
+        const px = Math.hypot(v2.x - v1.x, v2.y - v1.y);
+        if(px > 1) return ft / px;
+      }
+    }
+    return 0.25;
+  }
+
+  function segmentLengthFeet(p1, p2){
+    const px = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    return px * getFeetPerPixelScale();
+  }
+
+  // Resolve an endpoint anchor to current (x, y) coordinates so child lines stay locked to parent lines!
+  function resolveEndpointCoords(ep, maxDepth = 6){
+    if(!ep) return { x: 0, y: 0 };
+    if(ep.attachType === "boundary"){
+      const poly = getBoundaryVertices();
+      if(poly.length >= 3){
+        const idx = ((ep.edgeIdx % poly.length) + poly.length) % poly.length;
+        const a = poly[idx];
+        const b = poly[(idx + 1) % poly.length];
+        const t = Math.max(0, Math.min(1, ep.t));
+        ep.x = a.x + t * (b.x - a.x);
+        ep.y = a.y + t * (b.y - a.y);
+      }
+    } else if(ep.attachType === "line" && maxDepth > 0){
+      const parentLine = manualSplitLines[ep.lineIdx];
+      if(parentLine){
+        const pa = resolveEndpointCoords(parentLine.a, maxDepth - 1);
+        const pb = resolveEndpointCoords(parentLine.b, maxDepth - 1);
+        const t = Math.max(0, Math.min(1, ep.t));
+        ep.x = pa.x + t * (pb.x - pa.x);
+        ep.y = pa.y + t * (pb.y - pa.y);
+      }
+    }
+    return { x: ep.x, y: ep.y };
+  }
+
+  function syncAllManualLineCoords(){
+    for(let pass = 0; pass < 3; pass++){
+      manualSplitLines.forEach(ln => {
+        resolveEndpointCoords(ln.a, 6);
+        resolveEndpointCoords(ln.b, 6);
+      });
+    }
+  }
+
+  // Find nearest snap point on either:
+  // (1) Outer polygon boundary edges, OR
+  // (2) Any existing manual division line (excluding `excludeLineIdx` and its descendants)
+  function snapPointToBoundaryOrDivisionLines(p, maxDist = 26, excludeLineIdx = -1){
+    const poly = getBoundaryVertices();
+    let best = null;
+    let bestDist = Infinity;
+
+    // 1. Check outer polygon boundary edges
+    for(let i = 0; i < poly.length; i++){
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const den = dx * dx + dy * dy || 1;
+      let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / den;
+      t = Math.max(0, Math.min(1, t));
+      // Snap cleanly to corner if within 10px of vertex
+      const q = { x: a.x + t * dx, y: a.y + t * dy };
+      if(Math.hypot(q.x - a.x, q.y - a.y) < 10){ t = 0; q.x = a.x; q.y = a.y; }
+      else if(Math.hypot(q.x - b.x, q.y - b.y) < 10){ t = 1; q.x = b.x; q.y = b.y; }
+
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if(d < bestDist){
+        bestDist = d;
+        const sideObj = getMeasuredBoundarySide(i);
+        best = {
+          x: q.x, y: q.y,
+          attachType: "boundary",
+          edgeIdx: i,
+          lineIdx: -1,
+          t,
+          label: sideObj ? sideObj.id : `B${i + 1}`
+        };
+      }
+    }
+
+    // 2. Check existing manual division lines (so user can draw division lines ON other division lines!)
+    for(let k = 0; k < manualSplitLines.length; k++){
+      if(k === excludeLineIdx) continue;
+      const ln = manualSplitLines[k];
+      // Prevent circular dependency if dragging an endpoint of a parent line onto its own child
+      if(excludeLineIdx >= 0 && (
+        (ln.a.attachType === "line" && ln.a.lineIdx === excludeLineIdx) ||
+        (ln.b.attachType === "line" && ln.b.lineIdx === excludeLineIdx)
+      )) continue;
+
+      const a = ln.a, b = ln.b;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const den = dx * dx + dy * dy || 1;
+      let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / den;
+      t = Math.max(0.02, Math.min(0.98, t));
+      const q = { x: a.x + t * dx, y: a.y + t * dy };
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      // Slight priority (0.92x) when tapping directly on an interior division line
+      if(d * 0.92 < bestDist && d <= maxDist){
+        bestDist = d * 0.92;
+        best = {
+          x: q.x, y: q.y,
+          attachType: "line",
+          edgeIdx: -1,
+          lineIdx: k,
+          t,
+          label: ln.id
+        };
+      }
+    }
+
+    return (best && bestDist <= maxDist) ? best : null;
+  }
+
+  function findManualHandleAtPoint(p){
+    syncAllManualLineCoords();
+    for(let i = manualSplitLines.length - 1; i >= 0; i--){
+      const ln = manualSplitLines[i];
+      if(Math.hypot(p.x - ln.a.x, p.y - ln.a.y) <= 34) return { lineIdx: i, endKey: "a" };
+      if(Math.hypot(p.x - ln.b.x, p.y - ln.b.y) <= 34) return { lineIdx: i, endKey: "b" };
+    }
+    return null;
+  }
+
+  // Planar Graph Half-Edge Face Tracing:
+  // Takes the outer boundary polygon + all manualSplitLines, splits all intersecting/touching
+  // segments at every vertex & T-junction, and traces every minimal closed sub-polygon!
+  function computePlanarSubPolygons(){
+    const poly = getBoundaryVertices();
+    if(poly.length < 3 || manualSplitLines.length === 0) return [];
+
+    syncAllManualLineCoords();
+
+    // Collect all raw segments: outer boundary edges + manual split lines
+    const rawSegs = [];
+    for(let i = 0; i < poly.length; i++){
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      rawSegs.push({ a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y }, kind: "boundary", edgeIdx: i });
+    }
+    manualSplitLines.forEach((ln, idx) => {
+      rawSegs.push({ a: { x: ln.a.x, y: ln.a.y }, b: { x: ln.b.x, y: ln.b.y }, kind: "division", lineIdx: idx });
+    });
+
+    // Find all split parameters t in [0, 1] along every segment (endpoints + intersections + T-junctions)
+    const splits = rawSegs.map(() => [0, 1]);
+
+    function addSplitPt(segIdx, pt){
+      const s = rawSegs[segIdx];
+      const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y;
+      const den = dx * dx + dy * dy || 1;
+      const t = ((pt.x - s.a.x) * dx + (pt.y - s.a.y) * dy) / den;
+      const projX = s.a.x + t * dx, projY = s.a.y + t * dy;
+      if(t >= -1e-4 && t <= 1 + 1e-4 && Math.hypot(pt.x - projX, pt.y - projY) <= 2.5){
+        splits[segIdx].push(Math.max(0, Math.min(1, t)));
+      }
+    }
+
+    for(let i = 0; i < rawSegs.length; i++){
+      for(let j = i + 1; j < rawSegs.length; j++){
+        const s1 = rawSegs[i], s2 = rawSegs[j];
+        // Check endpoint-on-segment (T-junctions)
+        addSplitPt(i, s2.a);
+        addSplitPt(i, s2.b);
+        addSplitPt(j, s1.a);
+        addSplitPt(j, s1.b);
+
+        // Check proper segment-segment intersection
+        const dx1 = s1.b.x - s1.a.x, dy1 = s1.b.y - s1.a.y;
+        const dx2 = s2.b.x - s2.a.x, dy2 = s2.b.y - s2.a.y;
+        const den = dx1 * dy2 - dy1 * dx2;
+        if(Math.abs(den) > 1e-8){
+          const t = ((s2.a.x - s1.a.x) * dy2 - (s2.a.y - s1.a.y) * dx2) / den;
+          const u = ((s2.a.x - s1.a.x) * dy1 - (s2.a.y - s1.a.y) * dx1) / den;
+          if(t > 1e-4 && t < 1 - 1e-4 && u > 1e-4 && u < 1 - 1e-4){
+            splits[i].push(t);
+            splits[j].push(u);
+          }
+        }
+      }
+    }
+
+    // Build merged planar graph nodes & undirected atomic edges
+    const nodes = [];
+    function getOrAddNode(x, y){
+      for(let i = 0; i < nodes.length; i++){
+        if(Math.hypot(nodes[i].x - x, nodes[i].y - y) <= 2.5) return i;
+      }
+      nodes.push({ x, y, adj: [] });
+      return nodes.length - 1;
+    }
+
+    const edgeSet = new Set();
+    const halfEdges = []; // { u, v, angle, visited, twin }
+
+    rawSegs.forEach((s, sIdx) => {
+      const ts = splits[sIdx].sort((a, b) => a - b);
+      const uniqT = [];
+      ts.forEach(t => {
+        if(uniqT.length === 0 || Math.abs(t - uniqT[uniqT.length - 1]) > 1e-3){
+          uniqT.push(t);
+        }
+      });
+      for(let k = 0; k < uniqT.length - 1; k++){
+        const t0 = uniqT[k], t1 = uniqT[k + 1];
+        const x0 = s.a.x + t0 * (s.b.x - s.a.x), y0 = s.a.y + t0 * (s.b.y - s.a.y);
+        const x1 = s.a.x + t1 * (s.b.x - s.a.x), y1 = s.a.y + t1 * (s.b.y - s.a.y);
+        const u = getOrAddNode(x0, y0);
+        const v = getOrAddNode(x1, y1);
+        if(u === v) continue;
+        const key = u < v ? `${u}|${v}` : `${v}|${u}`;
+        if(edgeSet.has(key)) continue;
+        edgeSet.add(key);
+
+        const idxUV = halfEdges.length;
+        const idxVU = idxUV + 1;
+        halfEdges.push({ u, v, angle: Math.atan2(nodes[v].y - nodes[u].y, nodes[v].x - nodes[u].x), visited: false, twin: idxVU });
+        halfEdges.push({ u: v, v: u, angle: Math.atan2(nodes[u].y - nodes[v].y, nodes[u].x - nodes[v].x), visited: false, twin: idxUV });
+        nodes[u].adj.push(idxUV);
+        nodes[v].adj.push(idxVU);
+      }
+    });
+
+    // Sort outgoing half-edges at each node counter-clockwise by angle
+    nodes.forEach(nd => {
+      nd.adj.sort((e1, e2) => halfEdges[e1].angle - halfEdges[e2].angle);
+    });
+
+    // Trace minimal interior faces
+    const polyVerts2D = poly.map(v => ({ x: v.x, y: v.y }));
+    const faces = [];
+
+    for(let i = 0; i < halfEdges.length; i++){
+      if(halfEdges[i].visited) continue;
+      const cyclePts = [];
+      let curr = i;
+      let guard = 0;
+      while(!halfEdges[curr].visited && guard < 200){
+        halfEdges[curr].visited = true;
+        const nd = nodes[halfEdges[curr].u];
+        cyclePts.push({ x: nd.x, y: nd.y });
+        const twin = halfEdges[curr].twin;
+        const vNode = nodes[halfEdges[curr].v];
+        const posInAdj = vNode.adj.indexOf(twin);
+        if(posInAdj < 0) break;
+        // Turn sharpest left (previous edge in CCW order around vNode)
+        const nextPos = (posInAdj - 1 + vNode.adj.length) % vNode.adj.length;
+        curr = vNode.adj[nextPos];
+        guard++;
+      }
+
+      if(cyclePts.length >= 3){
+        const absArea = Math.abs(polygonSignedArea(cyclePts));
+        if(absArea > 12){
+          const cen = polygonCentroidPt(cyclePts);
+          if(isPointInsideOrOnPolygon(cen, polyVerts2D, 4)){
+            faces.push({ poly: cyclePts, pxArea: absArea, cen });
+          }
+        }
+      }
+    }
+
+    // If half-edge traversal included the full outer polygon itself alongside split sub-faces, drop the full outer face
+    const outerPolyPxArea = Math.abs(polygonSignedArea(polyVerts2D));
+    if(faces.length > 1 && outerPolyPxArea > 0){
+      const filtered = faces.filter(f => f.pxArea < outerPolyPxArea * 0.96);
+      if(filtered.length >= 2){
+        faces.length = 0;
+        filtered.forEach(f => faces.push(f));
+      }
+    }
+
+    // Sort faces consistently top-to-bottom, left-to-right
+    faces.sort((a, b) => (Math.abs(a.cen.y - b.cen.y) > 25 ? a.cen.y - b.cen.y : a.cen.x - b.cen.x));
+
+    const totalPxArea = faces.reduce((s, f) => s + f.pxArea, 0) || 1;
+    const totals = computeCurrentTotalAreas();
+    // Use calculated field Kahan area if available, else scale from pixels^2 * ftPerPx^2
+    const ftPerPx = getFeetPerPixelScale();
+    const totalFieldSqFt = (totals.totalKahan && totals.totalKahan > 0)
+      ? totals.totalKahan
+      : totalPxArea * ftPerPx * ftPerPx;
+
+    return faces.map((f, idx) => {
+      const sqft = totalFieldSqFt * (f.pxArea / totalPxArea);
+      return {
+        name: `Part ${String.fromCharCode(65 + (idx % 26))}${idx >= 26 ? Math.floor(idx / 26) : ""}`,
+        poly: f.poly,
+        pxArea: f.pxArea,
+        sqft,
+        share: sqft / Math.max(1e-6, totalFieldSqFt),
+        fillHex: MANUAL_PALETTE[idx % MANUAL_PALETTE.length]
+      };
+    });
+  }
+
+  function refreshManualSplitCalculations(){
+    if(manualSplitLines.length === 0){
+      manualFacesCache = [];
+      if(undoManualSplitLineBtn) undoManualSplitLineBtn.style.display = "none";
+      updateManualSplitReadouts();
+      return;
+    }
+    if(undoManualSplitLineBtn) undoManualSplitLineBtn.style.display = "inline-block";
+    manualFacesCache = computePlanarSubPolygons();
+    updateManualSplitReadouts();
+  }
+
+  function updateManualSplitReadouts(){
+    const bar = document.getElementById("canvasSplitBottomBar");
+    if(manualSplitLines.length === 0){
+      if(!suggestedDivisionPlan && typeof renderSplitBottomBar === "function"){
+        renderSplitBottomBar();
+      }
+      if(manualSplitStatus && manualSplitActive){
+        manualSplitStatus.style.display = "block";
+        manualSplitStatus.className = "status adjusted";
+        manualSplitStatus.innerHTML =
+          `✍️ <b>Manual Split Draw ON:</b> Tap/click on any boundary edge (<b>B1, B2…</b>) to start a division line, then tap/click on another boundary edge <b>or directly on an existing division line</b> to split! Drag any round handle to adjust.`;
+      }
+      return;
+    }
+
+    const st = typeof getSplitStyleSettings === "function"
+      ? getSplitStyleSettings()
+      : { alpha: 0.35, textColor: "#ffffff", fontFamily: "Arial, sans-serif", fontSize: 12 };
+
+    const totalSqFt = manualFacesCache.reduce((s, f) => s + f.sqft, 0);
+
+    // Update bottom-of-sketch Split Portion Areas bar
+    if(bar){
+      const chips = manualFacesCache.map(f => {
+        const bgTint = typeof hexToRgba === "function" ? hexToRgba(f.fillHex, Math.max(0.22, st.alpha)) : "rgba(255,255,255,0.12)";
+        const marla = (f.sqft / 272.25).toFixed(4);
+        const kanal = (f.sqft / 5445).toFixed(4);
+        const pct = totalSqFt > 0 ? ((f.sqft / totalSqFt) * 100).toFixed(1) : "0.0";
+        return `<span class="canvasSplitPartChip" style="border-left-color:${f.fillHex};background:${bgTint};font-family:${st.fontFamily};font-size:${st.fontSize}px">
+          <strong>${f.name}:</strong>
+          <span class="spValMain">${f.sqft.toFixed(2)} sq ft</span>
+          <span class="spValSub">(${marla} Marla • ${kanal} Kanal • ${pct}%)</span>
+        </span>`;
+      }).join("");
+      bar.innerHTML = `<span class="canvasSplitBottomTitle">Manual Split Portions (${manualFacesCache.length}):</span>${chips}`;
+      bar.classList.add("visible");
+    }
+
+    // Update detailed line & portion summary card
+    if(manualSplitStatus){
+      manualSplitStatus.style.display = "block";
+      manualSplitStatus.className = "status adjusted";
+      const lineSummaries = manualSplitLines.map(ln => {
+        const lenFt = segmentLengthFeet(ln.a, ln.b);
+        return `<b>${ln.id}</b>: ${lenFt.toFixed(2)} ft`;
+      }).join(" • ");
+      const partSummaries = manualFacesCache.map(f =>
+        `<b>${f.name}</b>: ${f.sqft.toFixed(2)} sq ft (${(f.sqft / 272.25).toFixed(3)} Marla, ${(f.share * 100).toFixed(1)}%)`
+      ).join(" &nbsp;|&nbsp; ");
+      manualSplitStatus.innerHTML =
+        `<b>Manual Division Lines (${manualSplitLines.length}):</b> ${lineSummaries}<br>` +
+        `<b>Divided Portions (${manualFacesCache.length}):</b> ${partSummaries}`;
+    }
+  }
+
+  // Draw all divided segments of outer boundary edges AND divided segments of division lines (with T-junction splits!)
+  function drawManualSplitLinesAndSubLengths(){
+    if(manualSplitLines.length === 0 && !pendingSplitStart && !hoverSplitSnap) return;
+    const poly = getBoundaryVertices();
+    if(poly.length < 3) return;
+
+    syncAllManualLineCoords();
+    const st = typeof getSplitStyleSettings === "function"
+      ? getSplitStyleSettings()
+      : { alpha: 0.35, textColor: "#0f172a", fontFamily: "Arial, sans-serif", fontSize: 12 };
+
+    // 1. Fill & label each sub-polygon region
+    manualFacesCache.forEach(face => {
+      if(!face.poly || face.poly.length < 3) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(face.poly[0].x, face.poly[0].y);
+      for(let i = 1; i < face.poly.length; i++) ctx.lineTo(face.poly[i].x, face.poly[i].y);
+      ctx.closePath();
+      ctx.fillStyle = typeof hexToRgba === "function" ? hexToRgba(face.fillHex, st.alpha) : "rgba(37, 99, 235, 0.22)";
+      ctx.fill();
+
+      const cen = polygonCentroidPt(face.poly);
+      const marlaStr = `${(face.sqft / 272.25).toFixed(2)} M`;
+      const lbl1 = `${face.name}: ${face.sqft.toFixed(1)} sq ft`;
+      const lbl2 = `(${marlaStr} • ${(face.share * 100).toFixed(1)}%)`;
+
+      ctx.font = `bold ${st.fontSize}px ${st.fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(255,255,255,0.92)";
+      ctx.strokeText(lbl1, cen.x, cen.y - st.fontSize * 0.58);
+      ctx.fillStyle = st.textColor;
+      ctx.fillText(lbl1, cen.x, cen.y - st.fontSize * 0.58);
+
+      ctx.font = `700 ${Math.max(10, st.fontSize - 1)}px ${st.fontFamily}`;
+      ctx.strokeText(lbl2, cen.x, cen.y + st.fontSize * 0.62);
+      ctx.fillText(lbl2, cen.x, cen.y + st.fontSize * 0.62);
+      ctx.restore();
+    });
+
+    // 2. Split & label outer boundary edges touched by manual division lines (B1-1, B1-2, ...)
+    const boundaryCuts = new Map();
+    manualSplitLines.forEach((ln, lIdx) => {
+      [ln.a, ln.b].forEach(ep => {
+        if(ep.attachType === "boundary" && ep.t > 0.01 && ep.t < 0.99){
+          if(!boundaryCuts.has(ep.edgeIdx)) boundaryCuts.set(ep.edgeIdx, []);
+          boundaryCuts.get(ep.edgeIdx).push(ep.t);
+        }
+      });
+    });
+
+    const polyCx = poly.reduce((s, v) => s + v.x, 0) / poly.length;
+    const polyCy = poly.reduce((s, v) => s + v.y, 0) / poly.length;
+
+    boundaryCuts.forEach((tList, edgeIdx) => {
+      const a = poly[edgeIdx], b = poly[(edgeIdx + 1) % poly.length];
+      const sideObj = getMeasuredBoundarySide(edgeIdx);
+      const parentId = sideObj ? sideObj.id : `B${edgeIdx + 1}`;
+      const fullFt = measuredBoundaryFullFeet(edgeIdx);
+
+      const ptsT = [0, 1, ...tList].sort((x, y) => x - y);
+      const uniqT = [];
+      ptsT.forEach(t => { if(!uniqT.length || Math.abs(t - uniqT[uniqT.length - 1]) > 0.01) uniqT.push(t); });
+
+      for(let j = 0; j < uniqT.length - 1; j++){
+        const t1 = uniqT[j], t2 = uniqT[j + 1];
+        const p1 = { x: a.x + t1 * (b.x - a.x), y: a.y + t1 * (b.y - a.y) };
+        const p2 = { x: a.x + t2 * (b.x - a.x), y: a.y + t2 * (b.y - a.y) };
+        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const segPx = Math.hypot(dx, dy) || 1;
+        let nx = -dy / segPx, ny = dx / segPx;
+        if((polyCx - mx) * nx + (polyCy - my) * ny < 0){ nx = -nx; ny = -ny; }
+
+        const partFt = fullFt !== null ? (t2 - t1) * fullFt : segmentLengthFeet(p1, p2);
+        const segLabel = `${parentId}-${j + 1}: ${partFt.toFixed(1)} ft`;
+        const colHex = MANUAL_PALETTE[(edgeIdx * 3 + j) % MANUAL_PALETTE.length];
+
+        ctx.save();
+        ctx.strokeStyle = colHex;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+
+        const lx = mx + nx * 16, ly = my + ny * 16;
+        ctx.font = "bold 11px Arial";
+        const tw = ctx.measureText(segLabel).width + 12;
+        ctx.fillStyle = "rgba(255,255,255,0.96)";
+        ctx.strokeStyle = colHex;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(lx - tw / 2, ly - 10, tw, 20, 5);
+        else ctx.rect(lx - tw / 2, ly - 10, tw, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = colHex;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(segLabel, lx, ly);
+        ctx.restore();
+      }
+    });
+
+    // 3. Draw every manual division line, split at any T-junction where another division line meets/crosses it!
+    manualSplitLines.forEach((ln, lIdx) => {
+      const colHex = MANUAL_PALETTE[lIdx % MANUAL_PALETTE.length];
+      const junctionTs = [0, 1];
+
+      // Find all other lines whose endpoints attach to this line OR whose segments cross this line
+      manualSplitLines.forEach((other, oIdx) => {
+        if(oIdx === lIdx) return;
+        [other.a, other.b].forEach(ep => {
+          if(ep.attachType === "line" && ep.lineIdx === lIdx){
+            junctionTs.push(Math.max(0, Math.min(1, ep.t)));
+          }
+        });
+        // Also check geometric intersection between ln and other
+        const dx1 = ln.b.x - ln.a.x, dy1 = ln.b.y - ln.a.y;
+        const dx2 = other.b.x - other.a.x, dy2 = other.b.y - other.a.y;
+        const den = dx1 * dy2 - dy1 * dx2;
+        if(Math.abs(den) > 1e-8){
+          const t = ((other.a.x - ln.a.x) * dy2 - (other.a.y - ln.a.y) * dx2) / den;
+          const u = ((other.a.x - ln.a.x) * dy1 - (other.a.y - ln.a.y) * dx1) / den;
+          if(t > 0.01 && t < 0.99 && u > 0.01 && u < 0.99){
+            junctionTs.push(t);
+          }
+        }
+      });
+
+      junctionTs.sort((a, b) => a - b);
+      const uniqJ = [];
+      junctionTs.forEach(t => { if(!uniqJ.length || Math.abs(t - uniqJ[uniqJ.length - 1]) > 0.015) uniqJ.push(t); });
+
+      // Draw dashed division line
+      ctx.save();
+      ctx.strokeStyle = colHex;
+      ctx.lineWidth = 3.6;
+      ctx.setLineDash([9, 5]);
+      ctx.beginPath();
+      ctx.moveTo(ln.a.x, ln.a.y);
+      ctx.lineTo(ln.b.x, ln.b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw sub-segment length pill(s) along each divided piece of this division line!
+      const isSplit = uniqJ.length > 2;
+      for(let s = 0; s < uniqJ.length - 1; s++){
+        const t1 = uniqJ[s], t2 = uniqJ[s + 1];
+        const p1 = { x: ln.a.x + t1 * (ln.b.x - ln.a.x), y: ln.a.y + t1 * (ln.b.y - ln.a.y) };
+        const p2 = { x: ln.a.x + t2 * (ln.b.x - ln.a.x), y: ln.a.y + t2 * (ln.b.y - ln.a.y) };
+        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        const segFt = segmentLengthFeet(p1, p2);
+        const segId = isSplit ? `${ln.id}-${s + 1}` : ln.id;
+        const badgeText = `${segId}: ${segFt.toFixed(1)} ft`;
+
+        ctx.font = "bold 11.5px Arial";
+        const tw = ctx.measureText(badgeText).width + 14;
+        ctx.fillStyle = "rgba(255,255,255,0.97)";
+        ctx.strokeStyle = colHex;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(mx - tw / 2, my - 11, tw, 22, 6);
+        else ctx.rect(mx - tw / 2, my - 11, tw, 22);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = colHex;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, mx, my);
+
+        // Draw T-junction dot if split internally
+        if(s > 0){
+          ctx.beginPath();
+          ctx.arc(p1.x, p1.y, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#0f172a";
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
+
+      // Draw draggable endpoint handles (A & B) with clear outer drag ring
+      [ln.a, ln.b].forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 13.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = colHex;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 8.5, 0, Math.PI * 2);
+        ctx.fillStyle = colHex;
+        ctx.fill();
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      });
+      ctx.restore();
+    });
+
+    // 4. Draw live rubber-band preview line & snap indicator while drawing a new manual split line
+    if(manualSplitActive){
+      ctx.save();
+      if(pendingSplitStart){
+        ctx.beginPath();
+        ctx.arc(pendingSplitStart.x, pendingSplitStart.y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = "#dc2626";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        if(hoverSplitSnap){
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.moveTo(pendingSplitStart.x, pendingSplitStart.y);
+          ctx.lineTo(hoverSplitSnap.x, hoverSplitSnap.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const previewFt = segmentLengthFeet(pendingSplitStart, hoverSplitSnap);
+          const mx = (pendingSplitStart.x + hoverSplitSnap.x) / 2;
+          const my = (pendingSplitStart.y + hoverSplitSnap.y) / 2;
+          const pTxt = `New L${manualSplitLines.length + 1}: ${previewFt.toFixed(1)} ft`;
+          ctx.font = "bold 12px Arial";
+          const tw = ctx.measureText(pTxt).width + 14;
+          ctx.fillStyle = "#fef2f2";
+          ctx.strokeStyle = "#dc2626";
+          ctx.lineWidth = 2;
+          ctx.fillRect(mx - tw / 2, my - 11, tw, 22);
+          ctx.strokeRect(mx - tw / 2, my - 11, tw, 22);
+          ctx.fillStyle = "#991b1b";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(pTxt, mx, my);
+        }
+      }
+      if(hoverSplitSnap){
+        ctx.beginPath();
+        ctx.arc(hoverSplitSnap.x, hoverSplitSnap.y, 8, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(220, 38, 38, 0.85)";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function isShapeAdjustedReady(){
+    return typeof shapeAdjusted !== "undefined" && Boolean(shapeAdjusted);
+  }
+
+  function setManualSplitMode(enabled){
+    if(Boolean(enabled) && !isShapeAdjustedReady()){
+      manualSplitActive = false;
+      window.manualSplitActive = false;
+      pendingSplitStart = null;
+      hoverSplitSnap = null;
+      if(manualSplitDrawBtn){
+        manualSplitDrawBtn.textContent = "✍️ Manual Split Draw (Hand / Mouse): OFF";
+        manualSplitDrawBtn.className = "warning smallBtn";
+      }
+      if(skManualSplitQuickBtn){
+        skManualSplitQuickBtn.classList.remove("active");
+        skManualSplitQuickBtn.textContent = "✍️ Manual Split";
+      }
+      if(manualSplitStatus){
+        manualSplitStatus.style.display = "block";
+        manualSplitStatus.className = "status warn";
+        manualSplitStatus.textContent = "Manual splitting is only available after tapping Submit Sides & Adjust.";
+      } else {
+        alert("Manual splitting is only available after tapping Submit Sides & Adjust.");
+      }
+      redraw();
+      return;
+    }
+    manualSplitActive = Boolean(enabled);
+    window.manualSplitActive = manualSplitActive;
+    pendingSplitStart = null;
+    hoverSplitSnap = null;
+    if(manualSplitDrawBtn){
+      manualSplitDrawBtn.textContent = manualSplitActive
+        ? "✍️ Manual Split Draw (Hand / Mouse): ON"
+        : "✍️ Manual Split Draw (Hand / Mouse): OFF";
+      manualSplitDrawBtn.className = manualSplitActive ? "primary smallBtn" : "warning smallBtn";
+    }
+    if(skManualSplitQuickBtn){
+      skManualSplitQuickBtn.classList.toggle("active", manualSplitActive);
+      skManualSplitQuickBtn.textContent = manualSplitActive ? "✍️ Splitting: ON" : "✍️ Manual Split";
+    }
+    if(manualSplitActive){
+      if(!fieldFinished && boundaryCount >= 3){
+        finishBtn.click();
+      }
+      sketchSideValuePopupLocked = true;
+      closeSketchSideEditor();
+      updateManualSplitReadouts();
+    } else {
+      if(manualSplitLines.length === 0){
+        sketchSideValuePopupLocked = false;
+        if(manualSplitStatus) manualSplitStatus.style.display = "none";
+      }
+    }
+    redraw();
+  }
+
+  if(manualSplitDrawBtn){
+    manualSplitDrawBtn.addEventListener("click", () => {
+      if(getBoundaryVertices().length < 3){
+        alert("Draw and finish the field boundary first before splitting.");
+        return;
+      }
+      if(!manualSplitActive && !isShapeAdjustedReady()){
+        alert("Tap Submit Sides & Adjust first before turning on manual splitting.");
+        return;
+      }
+      setManualSplitMode(!manualSplitActive);
+    });
+  }
+
+  function setDragDivisionPointsMode(enabled){
+    dragDivisionPointsMode = Boolean(enabled);
+    window.dragDivisionPointsMode = dragDivisionPointsMode;
+    draggingManualHandle = null;
+    hideManualSplitOverlay = false;
+    hideSuggestedSplitOverlay = false;
+    if(typeof draggingDivisionHandle !== "undefined") draggingDivisionHandle = null;
+    pendingSplitStart = null;
+    hoverSplitSnap = null;
+    if(dragDivisionPointsMode){
+      if(typeof panSketchMode !== "undefined") panSketchMode = false;
+      if(typeof draggingSketchPan !== "undefined") draggingSketchPan = false;
+      if(typeof movePolygonMode !== "undefined") movePolygonMode = false;
+      if(typeof draggingPolygon !== "undefined") draggingPolygon = false;
+      if(typeof syncPanModeUI === "function") syncPanModeUI();
+      canvas.style.cursor = "grab";
+      manualSplitActive = false;
+      window.manualSplitActive = false;
+      if(manualSplitDrawBtn){
+        manualSplitDrawBtn.textContent = "✍️ Manual Split Draw (Hand / Mouse): OFF";
+        manualSplitDrawBtn.className = "warning smallBtn";
+      }
+      if(skManualSplitQuickBtn){
+        skManualSplitQuickBtn.classList.remove("active");
+        skManualSplitQuickBtn.textContent = "✍️ Manual Split";
+      }
+      sketchSideValuePopupLocked = true;
+      if(typeof closeSketchSideEditor === "function") closeSketchSideEditor();
+      if(skDragDivPointsBtn){
+        skDragDivPointsBtn.classList.add("active");
+        skDragDivPointsBtn.textContent = "✋ Dragging Points: ON";
+      }
+      if(manualSplitStatus){
+        manualSplitStatus.style.display = "block";
+        manualSplitStatus.className = "status adjusted";
+        manualSplitStatus.innerHTML = "<b>✋ Drag Division Points ON:</b> Drag any division line endpoint on the sketch to move/align it.";
+      }
+    } else {
+      if(skDragDivPointsBtn){
+        skDragDivPointsBtn.classList.remove("active");
+        skDragDivPointsBtn.textContent = "✋ Drag Division Points";
+      }
+    }
+    redraw();
+  }
+
+  if(skManualSplitQuickBtn){
+    skManualSplitQuickBtn.addEventListener("click", (e) => {
+      e.stopImmediatePropagation();
+      if(getBoundaryVertices().length < 3){
+        alert("Draw and finish the field boundary first before splitting.");
+        return;
+      }
+      if(!manualSplitActive && !isShapeAdjustedReady()){
+        alert("Tap Submit Sides & Adjust first before turning on manual splitting.");
+        return;
+      }
+      if(!manualSplitActive && dragDivisionPointsMode){
+        setDragDivisionPointsMode(false);
+      }
+      setManualSplitMode(!manualSplitActive);
+    }, true);
+  }
+
+  if(skDragDivPointsBtn){
+    skDragDivPointsBtn.addEventListener("click", (e) => {
+      e.stopImmediatePropagation();
+      if(getBoundaryVertices().length < 3){
+        alert("Draw and finish the field boundary first before dragging division points.");
+        return;
+      }
+      setDragDivisionPointsMode(!dragDivisionPointsMode);
+    }, true);
+  }
+
+  if(undoManualSplitLineBtn){
+    undoManualSplitLineBtn.addEventListener("click", () => {
+      if(manualSplitLines.length === 0) return;
+      manualSplitLines.pop();
+      manualSplitLines.forEach((ln, idx) => ln.id = "L" + (idx + 1));
+      pendingSplitStart = null;
+      refreshManualSplitCalculations();
+      redraw();
+    });
+  }
+
+  function clearManualSplitStateInternal(turnOffMode = true){
+    manualSplitLines = [];
+    manualFacesCache = [];
+    pendingSplitStart = null;
+    hoverSplitSnap = null;
+    draggingManualHandle = null;
+    if(undoManualSplitLineBtn) undoManualSplitLineBtn.style.display = "none";
+    if(manualSplitStatus){
+      manualSplitStatus.style.display = "none";
+      manualSplitStatus.innerHTML = "";
+    }
+    if(turnOffMode){
+      manualSplitActive = false;
+      window.manualSplitActive = false;
+      if(manualSplitDrawBtn){
+        manualSplitDrawBtn.textContent = "✍️ Manual Split Draw (Hand / Mouse): OFF";
+        manualSplitDrawBtn.className = "warning smallBtn";
+      }
+      if(skManualSplitQuickBtn){
+        skManualSplitQuickBtn.classList.remove("active");
+        skManualSplitQuickBtn.textContent = "✍️ Manual Split";
+      }
+    }
+    updateManualSplitReadouts();
+  }
+
+  let hideManualSplitOverlay = false;
+  let hideSuggestedSplitOverlay = false;
+  const toggleHideManualSplitBtn = document.getElementById("toggleHideManualSplitBtn");
+  const toggleHideSuggestedSplitBtn = document.getElementById("toggleHideSuggestedSplitBtn");
+
+  function syncBothSplitToggleButtons(){
+    const hasManual = manualSplitLines.length > 0;
+    const hasSuggested = Boolean(typeof suggestedDivisionPlan !== "undefined" && suggestedDivisionPlan && Array.isArray(suggestedDivisionPlan.parts) && suggestedDivisionPlan.parts.length >= 2);
+    const bothActive = hasManual && hasSuggested;
+
+    if(toggleHideManualSplitBtn){
+      toggleHideManualSplitBtn.style.display = bothActive ? "inline-block" : "none";
+      toggleHideManualSplitBtn.textContent = hideManualSplitOverlay ? "Show Manual Split" : "Hide Manual Split";
+      toggleHideManualSplitBtn.className = hideManualSplitOverlay ? "warning smallBtn" : "secondary smallBtn";
+    }
+    if(toggleHideSuggestedSplitBtn){
+      toggleHideSuggestedSplitBtn.style.display = bothActive ? "inline-block" : "none";
+      toggleHideSuggestedSplitBtn.textContent = hideSuggestedSplitOverlay ? "Show Suggested Split" : "Hide Suggested Split";
+      toggleHideSuggestedSplitBtn.className = hideSuggestedSplitOverlay ? "warning smallBtn" : "secondary smallBtn";
+    }
+    if(!bothActive){
+      hideManualSplitOverlay = false;
+      hideSuggestedSplitOverlay = false;
+    }
+  }
+
+  if(toggleHideManualSplitBtn){
+    toggleHideManualSplitBtn.addEventListener("click", () => {
+      hideManualSplitOverlay = !hideManualSplitOverlay;
+      syncBothSplitToggleButtons();
+      redraw();
+    });
+  }
+
+  if(toggleHideSuggestedSplitBtn){
+    toggleHideSuggestedSplitBtn.addEventListener("click", () => {
+      hideSuggestedSplitOverlay = !hideSuggestedSplitOverlay;
+      syncBothSplitToggleButtons();
+      redraw();
+    });
+  }
+
+  window.clearManualSplitState = clearManualSplitStateInternal;
+
+  // Intercept clear division so manual split lines are always cleared cleanly
+  const origClearDivRef = window.clearDivisionFromSketch || (typeof clearDivisionFromSketch === "function" ? clearDivisionFromSketch : null);
+  window.clearDivisionFromSketch = function(){
+    clearManualSplitStateInternal(true);
+    if(typeof origClearDivRef === "function") origClearDivRef();
+  };
+  if(typeof clearDivisionFromSketch === "function"){
+    clearDivisionFromSketch = window.clearDivisionFromSketch;
+  }
+
+  // Capture pointerdown on #canvas in capture phase for:
+  // (a) Dragging manual split endpoint handles anytime
+  // (b) Placing start & end points of new division lines on boundary edges OR on existing division lines
+  canvas.addEventListener("pointerdown", function(e){
+    if(typeof panSketchMode !== "undefined" && panSketchMode) return;
+    if(typeof movePolygonMode !== "undefined" && movePolygonMode) return;
+    if(!fieldFinished || getBoundaryVertices().length < 3) return;
+
+    const p = getCanvasPoint(e);
+
+    // Close any open side-value popup when interacting with manual split or dragging division points
+    const ftInBox = document.getElementById("sideTapFtInFloatingBox");
+    if(ftInBox) ftInBox.style.display = "none";
+    if(typeof closeSketchSideEditor === "function") closeSketchSideEditor();
+
+    if(dragDivisionPointsMode){
+      sketchSideValuePopupLocked = true;
+      syncAllManualLineCoords();
+      let bestMan = null, bestManD = 56;
+      for(let i = manualSplitLines.length - 1; i >= 0; i--){
+        const ln = manualSplitLines[i];
+        const da = Math.hypot(p.x - ln.a.x, p.y - ln.a.y);
+        const db = Math.hypot(p.x - ln.b.x, p.y - ln.b.y);
+        if(da <= bestManD){ bestManD = da; bestMan = { lineIdx: i, endKey: "a" }; }
+        if(db <= bestManD){ bestManD = db; bestMan = { lineIdx: i, endKey: "b" }; }
+      }
+      if(bestMan){
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        draggingManualHandle = bestMan;
+        canvas.style.cursor = "grabbing";
+        if(canvas.setPointerCapture && e.pointerId !== undefined){
+          try{ canvas.setPointerCapture(e.pointerId); } catch(_){}
+        }
+        return;
+      }
+      if(suggestedDivisionPlan && Array.isArray(suggestedDivisionPlan.linePoints)){
+        if(typeof syncDivisionLinePointsFromAnchors === "function" && Array.isArray(suggestedDivisionPlan.anchors) && suggestedDivisionPlan.anchors.length === suggestedDivisionPlan.linePoints.length){
+          syncDivisionLinePointsFromAnchors();
+        }
+        let bestDiv = null, bestDivD = 46;
+        for(let i = 0; i < suggestedDivisionPlan.linePoints.length; i++){
+          const lp = suggestedDivisionPlan.linePoints[i];
+          if(!lp || !lp.a || !lp.b) continue;
+          const da = Math.hypot(p.x - lp.a.x, p.y - lp.a.y);
+          const db = Math.hypot(p.x - lp.b.x, p.y - lp.b.y);
+          if(da <= bestDivD){ bestDivD = da; bestDiv = { line: i, end: "a" }; }
+          if(db <= bestDivD){ bestDivD = db; bestDiv = { line: i, end: "b" }; }
+        }
+        if(bestDiv){
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          draggingDivisionHandle = bestDiv;
+          canvas.style.cursor = "grabbing";
+          if(canvas.setPointerCapture && e.pointerId !== undefined){
+            try{ canvas.setPointerCapture(e.pointerId); } catch(_){}
+          }
+          return;
+        }
+      }
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return;
+    }
+
+    // 1. Check if user grabbed an existing manual split endpoint handle
+    // (When Manual Split Draw is ON and user is NOT currently completing a line, allow dragging existing handles;
+    //  when user HAS placed a start point and is tapping the second point, allow snapping right onto an existing handle/corner!)
+    if(!pendingSplitStart){
+      const h = findManualHandleAtPoint(p);
+      if(h){
+        sketchSideValuePopupLocked = true;
+        if(typeof closeSketchSideEditor === "function") closeSketchSideEditor();
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        draggingManualHandle = h;
+        canvas.style.cursor = "grabbing";
+        if(canvas.setPointerCapture && e.pointerId !== undefined){
+          try{ canvas.setPointerCapture(e.pointerId); } catch(_){}
+        }
+        return;
+      }
+      if(typeof pointOnDivisionHandle === "function"){
+        const divH = pointOnDivisionHandle(p);
+        if(divH){
+          sketchSideValuePopupLocked = true;
+          if(typeof closeSketchSideEditor === "function") closeSketchSideEditor();
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          draggingDivisionHandle = divH;
+          canvas.style.cursor = "grabbing";
+          if(canvas.setPointerCapture && e.pointerId !== undefined){
+            try{ canvas.setPointerCapture(e.pointerId); } catch(_){}
+          }
+          return;
+        }
+      }
+    }
+
+    // 2. If Manual Split Draw mode is ON, snap to outer boundary OR any existing division line
+    if(manualSplitActive){
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      const snap = snapPointToBoundaryOrDivisionLines(p, 30, -1);
+      if(!snap){
+        if(manualSplitStatus){
+          manualSplitStatus.style.display = "block";
+          manualSplitStatus.className = "status warn";
+          manualSplitStatus.textContent = "Tap directly on a field boundary line (B1, B2…) or on an existing division line (L1, L2…) to place a split point.";
+        }
+        return;
+      }
+
+      if(!pendingSplitStart){
+        pendingSplitStart = snap;
+        hoverSplitSnap = snap;
+        if(manualSplitStatus){
+          manualSplitStatus.style.display = "block";
+          manualSplitStatus.className = "status adjusted";
+          manualSplitStatus.innerHTML =
+            `Start point locked on <b>${snap.label}</b>. Now tap on another boundary edge or existing division line to complete <b>L${manualSplitLines.length + 1}</b>.`;
+        }
+        redraw();
+      } else {
+        // Prevent zero-length line on the exact same spot
+        if(Math.hypot(snap.x - pendingSplitStart.x, snap.y - pendingSplitStart.y) < 12){
+          if(manualSplitStatus){
+            manualSplitStatus.className = "status warn";
+            manualSplitStatus.textContent = "End point is too close to the start point. Tap across the field or onto another division line.";
+          }
+          return;
+        }
+        const newId = "L" + (manualSplitLines.length + 1);
+        manualSplitLines.push({
+          id: newId,
+          a: { ...pendingSplitStart },
+          b: { ...snap }
+        });
+        pendingSplitStart = null;
+        hoverSplitSnap = null;
+        refreshManualSplitCalculations();
+        redraw();
+        if(typeof saveOrUpdateCurrentSlot === "function") saveOrUpdateCurrentSlot(true);
+      }
+    }
+  }, true);
+
+  canvas.addEventListener("pointermove", function(e){
+    const p = getCanvasPoint(e);
+    if(draggingManualHandle){
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      const ln = manualSplitLines[draggingManualHandle.lineIdx];
+      if(ln){
+        let snap = snapPointToBoundaryOrDivisionLines(p, 55, draggingManualHandle.lineIdx);
+        if(!snap && typeof nearestBoundaryPoint === "function"){
+          const q = nearestBoundaryPoint(p);
+          if(q){
+            const hit = typeof boundaryEdgeSplitInfo === "function" ? boundaryEdgeSplitInfo(q) : null;
+            snap = {
+              x: q.x,
+              y: q.y,
+              attachType: "boundary",
+              edgeIdx: hit ? hit.edge : 0,
+              lineIdx: -1,
+              t: hit ? hit.t : 0,
+              label: hit ? `B${hit.edge + 1}` : "B1"
+            };
+          }
+        }
+        if(snap){
+          ln[draggingManualHandle.endKey] = { ...snap };
+          syncAllManualLineCoords();
+          refreshManualSplitCalculations();
+          redraw();
+        }
+      }
+      return;
+    }
+    if(typeof draggingDivisionHandle !== "undefined" && draggingDivisionHandle){
+      hoverSplitSnap = null;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      const lp = suggestedDivisionPlan && suggestedDivisionPlan.linePoints ? suggestedDivisionPlan.linePoints[draggingDivisionHandle.line] : null;
+      if(lp){
+        const q = typeof nearestBoundaryPoint === "function" ? nearestBoundaryPoint(p) : p;
+        if(q){
+          lp[draggingDivisionHandle.end] = { x: q.x, y: q.y };
+          const hit = typeof boundaryEdgeSplitInfo === "function" ? boundaryEdgeSplitInfo(lp[draggingDivisionHandle.end]) : null;
+          if(hit && suggestedDivisionPlan.lineEnds && suggestedDivisionPlan.lineEnds[draggingDivisionHandle.line]){
+            const ends = suggestedDivisionPlan.lineEnds[draggingDivisionHandle.line];
+            if(draggingDivisionHandle.end === "a") ends.f1 = Math.max(0, Math.min(1, hit.t));
+            else ends.f2 = Math.max(0, Math.min(1, hit.t));
+          }
+          if(typeof captureDivisionBoundaryAnchors === "function") captureDivisionBoundaryAnchors();
+          if(typeof syncDivisionLinePointsFromAnchors === "function") syncDivisionLinePointsFromAnchors();
+          if(typeof updateDivisionAreasFromSketch === "function") updateDivisionAreasFromSketch();
+          if(typeof syncDivisionEndpointValueInputs === "function") syncDivisionEndpointValueInputs();
+          redraw();
+        }
+      }
+      return;
+    }
+    if(manualSplitActive){
+      hoverSplitSnap = snapPointToBoundaryOrDivisionLines(p, 30, -1);
+      redraw();
+    }
+  }, true);
+
+  function handleManualDragMove(e){
+    if(!draggingManualHandle) return false;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    const p = getCanvasPoint(e);
+    const ln = manualSplitLines[draggingManualHandle.lineIdx];
+    if(ln){
+      let snap = snapPointToBoundaryOrDivisionLines(p, 55, draggingManualHandle.lineIdx);
+      if(!snap && typeof nearestBoundaryPoint === "function"){
+        const q = nearestBoundaryPoint(p);
+        if(q){
+          const hit = typeof boundaryEdgeSplitInfo === "function" ? boundaryEdgeSplitInfo(q) : null;
+          snap = {
+            x: q.x,
+            y: q.y,
+            attachType: "boundary",
+            edgeIdx: hit ? hit.edge : 0,
+            lineIdx: -1,
+            t: hit ? hit.t : 0,
+            label: hit ? `B${hit.edge + 1}` : "B1"
+          };
+        }
+      }
+      if(snap){
+        ln[draggingManualHandle.endKey] = { ...snap };
+        syncAllManualLineCoords();
+        refreshManualSplitCalculations();
+        redraw();
+      }
+    }
+    return true;
+  }
+
+  window.addEventListener("pointermove", function(e){
+    if(draggingManualHandle){
+      handleManualDragMove(e);
+    }
+  }, true);
+
+  window.addEventListener("pointerup", function(){
+    if(draggingManualHandle){
+      draggingManualHandle = null;
+      canvas.style.cursor = dragDivisionPointsMode ? "grab" : "crosshair";
+      if(typeof saveOrUpdateCurrentSlot === "function") saveOrUpdateCurrentSlot(true);
+    }
+  }, true);
+
+  window.addEventListener("pointercancel", function(){
+    if(draggingManualHandle){
+      draggingManualHandle = null;
+      canvas.style.cursor = dragDivisionPointsMode ? "grab" : "crosshair";
+    }
+  }, true);
+
+  // Hook into redraw() so manual split sub-polygons, divided segment lengths & handles render cleanly
+  const origDrawSuggestedDiv = typeof drawSuggestedDivisionOnSketch === "function" ? drawSuggestedDivisionOnSketch : null;
+  if(origDrawSuggestedDiv){
+    window.drawSuggestedDivisionOnSketch = function(){
+      if(hideSuggestedSplitOverlay) return;
+      origDrawSuggestedDiv.apply(this, arguments);
+    };
+  }
+
+  const prevRedrawForManual = window.redraw;
+  window.redraw = function(){
+    prevRedrawForManual();
+    syncBothSplitToggleButtons();
+    if(typeof fieldFinished !== "undefined" && fieldFinished && typeof ctx !== "undefined"){
+      ctx.save();
+      const zcx = canvas.width / 2;
+      const zcy = canvas.height / 2;
+      ctx.translate(zcx + (typeof panX === "number" ? panX : 0), zcy + (typeof panY === "number" ? panY : 0));
+      ctx.scale(typeof sketchZoom === "number" ? sketchZoom : 1, typeof sketchZoom === "number" ? sketchZoom : 1);
+      ctx.translate(-zcx, -zcy);
+      if(manualSplitLines.length > 0){
+        manualFacesCache = computePlanarSubPolygons();
+        updateManualSplitReadouts();
+      }
+      if(!hideManualSplitOverlay){
+        drawManualSplitLinesAndSubLengths();
+      }
+      ctx.restore();
+    }
+  };
+})();
+
 </script>
 </body>
 </html>
