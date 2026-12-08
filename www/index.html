@@ -1809,6 +1809,10 @@ body.large-field-mode input, body.large-field-mode select{
     <button id="toggleHideManualSplitBtn" class="secondary smallBtn" type="button" style="display:none">Hide Manual Split</button>
     <button id="toggleHideSuggestedSplitBtn" class="secondary smallBtn" type="button" style="display:none">Hide Suggested Split</button>
     <button id="undoManualSplitLineBtn" class="secondary smallBtn" type="button" style="display:none">Undo Last Split Line</button>
+    <span id="deleteManualLineByIdWrap" style="display:none;align-items:center;gap:4px">
+      <select id="manualSplitLineIdSelect" style="width:auto;min-width:86px;padding:5px 7px;font-size:11.5px;font-weight:700" title="Select Manual Division Line ID"></select>
+      <button id="deleteManualLineByIdBtn" class="danger smallBtn" type="button" style="margin:0">Delete Line by ID</button>
+    </span>
     <button id="addSplitPartBtn" class="secondary smallBtn" type="button">+ Add Part</button>
     <button id="suggestDivisionBtn" class="accent smallBtn" type="button">Suggest Division</button>
     <button id="alignDivisionBtn" class="primary smallBtn" type="button">Adjust &amp; Align Division Boundaries</button>
@@ -2739,6 +2743,17 @@ body.large-field-mode input, body.large-field-mode select{
       <canvas id="planReaderCanvas" width="960" height="540" style="display:block;width:100%;height:auto;touch-action:none;cursor:crosshair"></canvas>
     </div>
 
+    <div id="prPhotoLengthsPanel" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg-subtle);border:1.5px solid var(--accent-primary)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span style="font-size:12.5px;font-weight:800;color:var(--accent-primary)">Sketch Boundary &amp; Triangle Side Lengths (ft)</span>
+        <button type="button" id="prFillFromScaleBtn" class="secondary smallBtn" style="margin:0">Fill from Scale / Sketch</button>
+      </div>
+      <div id="prPhotoLengthsGrid" class="advGrid2" style="margin-top:8px"></div>
+      <div class="status adjusted" id="prPhotoAreaReadout" style="margin-top:8px">
+        Enter side lengths for each triangle to calculate area (Kahan &amp; Heron).
+      </div>
+    </div>
+
     <div class="controls" style="margin-top:10px">
       <label style="font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;margin-right:8px">
         <input type="checkbox" id="prAutoTriangulateChk" checked> Auto-Triangulate on Transfer
@@ -2910,6 +2925,7 @@ body.large-field-mode input, body.large-field-mode select{
   <div class="controls" style="margin-bottom:8px">
     <button type="button" id="gwStartBtn" class="primary">📍 Start GPS &amp; First Point (P1)</button>
     <button type="button" id="gwAddPointBtn" class="accent" disabled>+ Add Point</button>
+    <button type="button" id="gwAutoPolyWalkBtn" class="secondary">🔄 Auto-Form Polygon on Walk: OFF</button>
     <button type="button" id="gwFinishCloseBtn" class="warning" disabled>Finish &amp; Close Loop</button>
     <button type="button" id="gwUndoBtn" class="secondary" disabled>Undo Last Point</button>
     <button type="button" id="gwCalcAreaBtn" class="exportBtn" disabled>📐 Calculate GPS Sketch Area</button>
@@ -10072,9 +10088,13 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
         const b = tracedCorners[(i + 1) % n];
         const mx = (a.x + b.x) / 2;
         const my = (a.y + b.y) / 2;
+        const bId = `B${i + 1}`;
         const pxLen = Math.hypot(b.x - a.x, b.y - a.y);
-        const ftTxt = feetPerCanvasPx ? ` • ${(pxLen * feetPerCanvasPx).toFixed(1)} ft` : "";
-        const lbl = `B${i + 1}${ftTxt}`;
+        const manualVal = parseFloat(manualPhotoLengths[bId]);
+        const ftTxt = (Number.isFinite(manualVal) && manualVal > 0)
+          ? ` • ${manualVal.toFixed(1)} ft`
+          : (feetPerCanvasPx ? ` • ${(pxLen * feetPerCanvasPx).toFixed(1)} ft` : "");
+        const lbl = `${bId}${ftTxt}`;
         prCtx.font = "bold 11.5px Arial";
         const tw = prCtx.measureText(lbl).width + 10;
         prCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
@@ -10462,22 +10482,156 @@ function setDivisionEndpointExact(lineIdx, whichEnd, edgeIdx, tVal){
       `. Verify or enter side lengths in feet and click <b>Submit Sides &amp; Adjust Shape</b>.`;
   }
 
+  const prLengthsPanel = document.getElementById("prPhotoLengthsPanel");
+  const prLengthsGrid = document.getElementById("prPhotoLengthsGrid");
+  const prPhotoAreaReadout = document.getElementById("prPhotoAreaReadout");
+  const prFillFromScaleBtn = document.getElementById("prFillFromScaleBtn");
+  let manualPhotoLengths = {};
+
+  function getPhotoSideIds(){
+    const n = tracedCorners.length;
+    if(n < 3) return [];
+    const ids = [];
+    for(let i = 0; i < n; i++) ids.push("B" + (i + 1));
+    for(let i = 2; i < n - 1; i++) ids.push("D" + (i - 1));
+    return ids;
+  }
+
+  function computePhotoSketchAreaFromLengths(){
+    const n = tracedCorners.length;
+    if(n < 3) return null;
+    const lenOf = (id) => {
+      const v = parseFloat(manualPhotoLengths[id]);
+      return Number.isFinite(v) && v > 0 ? v : null;
+    };
+    let totalKahan = 0, totalHeron = 0, validTris = 0;
+    const triCount = n - 2;
+    for(let k = 0; k < triCount; k++){
+      // Fan triangle from P0 to P(k+1) and P(k+2)
+      const sAId = (k === 0) ? "B1" : ("D" + k);
+      const sBId = "B" + (k + 2);
+      const sCId = (k === triCount - 1) ? ("B" + n) : ("D" + (k + 1));
+      const a = lenOf(sAId), b = lenOf(sBId), c = lenOf(sCId);
+      const ka = typeof kahanArea === "function" ? kahanArea(a, b, c) : null;
+      const ha = typeof heronArea === "function" ? heronArea(a, b, c) : null;
+      if(ka !== null && ha !== null){
+        totalKahan += ka;
+        totalHeron += ha;
+        validTris++;
+      }
+    }
+    return { totalKahan, totalHeron, validTris, triCount };
+  }
+
+  function refreshPhotoLengthsAndAreaUI(){
+    const n = tracedCorners.length;
+    if(!prLengthsPanel || !prLengthsGrid || !prPhotoAreaReadout) return;
+    if(n < 3){
+      prLengthsPanel.style.display = "none";
+      return;
+    }
+    prLengthsPanel.style.display = "block";
+    const ids = getPhotoSideIds();
+
+    // Rebuild inputs only when side ID list changes
+    const existingKeys = [...prLengthsGrid.querySelectorAll("input[data-pside]")].map(el => el.dataset.pside);
+    if(existingKeys.join(",") !== ids.join(",")){
+      prLengthsGrid.innerHTML = ids.map(id => {
+        const val = manualPhotoLengths[id] !== undefined ? manualPhotoLengths[id] : "";
+        return `<div class="advField">
+          <label for="prSideInp_${id}">Side ${id} (ft)</label>
+          <input type="number" id="prSideInp_${id}" data-pside="${id}" min="0" step="0.01" value="${val}" placeholder="Enter ${id} in ft">
+        </div>`;
+      }).join("");
+      prLengthsGrid.querySelectorAll("input[data-pside]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const k = inp.dataset.pside;
+          if(inp.value.trim() === "") delete manualPhotoLengths[k];
+          else manualPhotoLengths[k] = inp.value;
+          computePhotoSketchAreaFromLengths();
+          updatePhotoAreaReadoutOnly();
+          drawPlanReaderCanvas();
+        });
+      });
+    } else {
+      prLengthsGrid.querySelectorAll("input[data-pside]").forEach(inp => {
+        const k = inp.dataset.pside;
+        if(document.activeElement !== inp){
+          inp.value = manualPhotoLengths[k] !== undefined ? manualPhotoLengths[k] : "";
+        }
+      });
+    }
+
+    updatePhotoAreaReadoutOnly();
+  }
+
+  function updatePhotoAreaReadoutOnly(){
+    if(!prPhotoAreaReadout) return;
+    const res = computePhotoSketchAreaFromLengths();
+    if(!res){
+      prPhotoAreaReadout.textContent = "Trace at least 3 corners to enter side lengths and calculate area.";
+      return;
+    }
+    if(res.validTris === 0){
+      prPhotoAreaReadout.innerHTML = `Enter side lengths for triangle sides (<b>0/${res.triCount}</b> triangles complete) to calculate area.`;
+      return;
+    }
+    const marla = (res.totalKahan / 272.25).toFixed(4);
+    const kanal = (res.totalKahan / 5445).toFixed(4);
+    prPhotoAreaReadout.innerHTML =
+      `<b>Calculated Sketch Area (${res.validTris}/${res.triCount} triangles):</b> ` +
+      `Kahan <b>${res.totalKahan.toFixed(2)} sq ft</b> | Heron <b>${res.totalHeron.toFixed(2)} sq ft</b> ` +
+      `(${marla} Marla • ${kanal} Kanal)`;
+  }
+
+  if(prFillFromScaleBtn){
+    prFillFromScaleBtn.addEventListener("click", () => {
+      const n = tracedCorners.length;
+      if(n < 3) return;
+      const factor = (feetPerCanvasPx && feetPerCanvasPx > 0) ? feetPerCanvasPx : 0.25;
+      for(let i = 0; i < n; i++){
+        const a = tracedCorners[i], b = tracedCorners[(i + 1) % n];
+        manualPhotoLengths["B" + (i + 1)] = (Math.hypot(b.x - a.x, b.y - a.y) * factor).toFixed(2);
+      }
+      for(let i = 2; i < n - 1; i++){
+        const p0 = tracedCorners[0], pi = tracedCorners[i];
+        manualPhotoLengths["D" + (i - 1)] = (Math.hypot(pi.x - p0.x, pi.y - p0.y) * factor).toFixed(2);
+      }
+      refreshPhotoLengthsAndAreaUI();
+      drawPlanReaderCanvas();
+    });
+  }
+
+  // Keep side-length inputs & area calculation synced whenever corners or scale change
+  const origUpdatePhotoButtons = updatePhotoButtons;
+  updatePhotoButtons = function(){
+    origUpdatePhotoButtons();
+    refreshPhotoLengthsAndAreaUI();
+  };
+
   prSendToFieldBtn.addEventListener("click", function(){
     if(tracedCorners.length < 3) return;
     const sideLengthsById = {};
-    if(feetPerCanvasPx && feetPerCanvasPx > 0){
-      const n = tracedCorners.length;
-      for(let i = 0; i < n; i++){
-        const a = tracedCorners[i];
-        const b = tracedCorners[(i + 1) % n];
-        sideLengthsById["B" + (i + 1)] = Math.hypot(b.x - a.x, b.y - a.y) * feetPerCanvasPx;
+    const n = tracedCorners.length;
+    for(let i = 0; i < n; i++){
+      const id = "B" + (i + 1);
+      const v = parseFloat(manualPhotoLengths[id]);
+      if(Number.isFinite(v) && v > 0){
+        sideLengthsById[id] = v;
+      } else if(feetPerCanvasPx && feetPerCanvasPx > 0){
+        const a = tracedCorners[i], b = tracedCorners[(i + 1) % n];
+        sideLengthsById[id] = Math.hypot(b.x - a.x, b.y - a.y) * feetPerCanvasPx;
       }
-      // Also estimate internal fan chords D1, D2... if auto-triangulating
-      if(prAutoTriangulateChk?.checked){
-        for(let i = 2; i < n - 1; i++){
-          const p0 = tracedCorners[0];
-          const pi = tracedCorners[i];
-          sideLengthsById["D" + (i - 1)] = Math.hypot(pi.x - p0.x, pi.y - p0.y) * feetPerCanvasPx;
+    }
+    if(prAutoTriangulateChk?.checked){
+      for(let i = 2; i < n - 1; i++){
+        const id = "D" + (i - 1);
+        const v = parseFloat(manualPhotoLengths[id]);
+        if(Number.isFinite(v) && v > 0){
+          sideLengthsById[id] = v;
+        } else if(feetPerCanvasPx && feetPerCanvasPx > 0){
+          const p0 = tracedCorners[0], pi = tracedCorners[i];
+          sideLengthsById[id] = Math.hypot(pi.x - p0.x, pi.y - p0.y) * feetPerCanvasPx;
         }
       }
     }
@@ -15801,6 +15955,7 @@ setTimeout(ensureMainCanvasVisible, 150);
   }
 
   function refreshManualSplitCalculations(){
+    if(typeof syncManualLineIdSelector === "function") syncManualLineIdSelector();
     if(manualSplitLines.length === 0){
       manualFacesCache = [];
       if(undoManualSplitLineBtn) undoManualSplitLineBtn.style.display = "none";
@@ -16275,6 +16430,73 @@ setTimeout(ensureMainCanvasVisible, 150);
     }, true);
   }
 
+  const delLineByIdWrap = document.getElementById("deleteManualLineByIdWrap");
+  const delLineIdSelect = document.getElementById("manualSplitLineIdSelect");
+  const delLineByIdBtn = document.getElementById("deleteManualLineByIdBtn");
+
+  function syncManualLineIdSelector(){
+    if(!delLineByIdWrap || !delLineIdSelect) return;
+    if(manualSplitLines.length === 0){
+      delLineByIdWrap.style.display = "none";
+      delLineIdSelect.innerHTML = "";
+      return;
+    }
+    const prevVal = delLineIdSelect.value;
+    delLineByIdWrap.style.display = "inline-flex";
+    delLineIdSelect.innerHTML = "";
+    manualSplitLines.forEach((ln, idx) => {
+      const idStr = ln.id || ("L" + (idx + 1));
+      const opt = document.createElement("option");
+      opt.value = idStr;
+      opt.textContent = idStr;
+      delLineIdSelect.appendChild(opt);
+    });
+    if(prevVal && [...delLineIdSelect.options].some(o => o.value === prevVal)){
+      delLineIdSelect.value = prevVal;
+    }
+  }
+
+  function deleteManualDivisionLineById(targetId){
+    if(!targetId || manualSplitLines.length === 0) return false;
+    const remIdx = manualSplitLines.findIndex((ln, i) => (ln.id || ("L" + (i + 1))) === targetId);
+    if(remIdx < 0) return false;
+
+    manualSplitLines.splice(remIdx, 1);
+    manualSplitLines.forEach((ln, idx) => {
+      ln.id = "L" + (idx + 1);
+      [ln.a, ln.b].forEach(ep => {
+        if(ep && ep.attachType === "line"){
+          if(ep.lineIdx === remIdx){
+            ep.attachType = "boundary";
+            ep.edgeIdx = 0;
+            ep.lineIdx = -1;
+            ep.t = 0.5;
+          } else if(ep.lineIdx > remIdx){
+            ep.lineIdx -= 1;
+          }
+        }
+      });
+    });
+
+    pendingSplitStart = null;
+    hoverSplitSnap = null;
+    draggingManualHandle = null;
+    syncAllManualLineCoords();
+    refreshManualSplitCalculations();
+    syncManualLineIdSelector();
+    redraw();
+    if(typeof saveOrUpdateCurrentSlot === "function") saveOrUpdateCurrentSlot(true);
+    return true;
+  }
+
+  if(delLineByIdBtn){
+    delLineByIdBtn.addEventListener("click", () => {
+      const selId = delLineIdSelect ? delLineIdSelect.value : "";
+      if(!selId) return;
+      deleteManualDivisionLineById(selId);
+    });
+  }
+
   if(undoManualSplitLineBtn){
     undoManualSplitLineBtn.addEventListener("click", () => {
       if(manualSplitLines.length === 0) return;
@@ -16282,6 +16504,7 @@ setTimeout(ensureMainCanvasVisible, 150);
       manualSplitLines.forEach((ln, idx) => ln.id = "L" + (idx + 1));
       pendingSplitStart = null;
       refreshManualSplitCalculations();
+      syncManualLineIdSelector();
       redraw();
     });
   }
@@ -16689,6 +16912,7 @@ setTimeout(ensureMainCanvasVisible, 150);
   let walkActive = false;
   let loopClosed = false;
   let gwPoints = [];        // [{ id: "P1", lat, lon, acc, heading }]
+  let walkTrail = [];       // [{ lat, lon, segIndex }] continuous path samples in walk direction
   let liveFix = null;         // { lat, lon, acc, heading }
   let deviceHeadingDeg = null;
   let watchId = null;
@@ -16818,7 +17042,7 @@ setTimeout(ensureMainCanvasVisible, 150);
     for(let x = 0; x < W; x += 40){ gCtx.beginPath(); gCtx.moveTo(x, 0); gCtx.lineTo(x, H); gCtx.stroke(); }
     for(let y = 0; y < H; y += 40){ gCtx.beginPath(); gCtx.moveTo(0, y); gCtx.lineTo(W, y); gCtx.stroke(); }
 
-    const allSamples = [...gwPoints];
+    const allSamples = [...gwPoints, ...walkTrail];
     if(liveFix && walkActive && !loopClosed && gwPoints.length >= 1){
       allSamples.push({ id: "LIVE", lat: liveFix.lat, lon: liveFix.lon, isLive: true });
     }
@@ -16832,9 +17056,12 @@ setTimeout(ensureMainCanvasVisible, 150);
 
     const lat0 = allSamples[0].lat, lon0 = allSamples[0].lon;
     const cosLat = Math.cos(toRad(lat0));
+    const projectLatLon = (lat, lon) => ({
+      x: (lon - lon0) * 111320 * cosLat,
+      y: -(lat - lat0) * 110540
+    });
     const rawXY = allSamples.map(p => ({
-      x: (p.lon - lon0) * 111320 * cosLat,
-      y: -(p.lat - lat0) * 110540,
+      ...projectLatLon(p.lat, p.lon),
       meta: p
     }));
 
@@ -16858,20 +17085,83 @@ setTimeout(ensureMainCanvasVisible, 150);
       meta: pt.meta
     }));
 
-    // Fill closed polygon area if >= 3 points
+    // Fill polygon area if >= 3 points (or when Auto-Form Polygon on Walk is ON)
     if(gwPoints.length >= 3){
+      const shouldClosePoly = loopClosed || autoPolygonOnWalk;
       gCtx.save();
       gCtx.beginPath();
       gCtx.moveTo(mapped[0].x, mapped[0].y);
-      const countPoly = loopClosed ? gwPoints.length : Math.min(mapped.length, gwPoints.length);
-      for(let i = 1; i < countPoly; i++) gCtx.lineTo(mapped[i].x, mapped[i].y);
-      if(loopClosed) gCtx.closePath();
-      gCtx.fillStyle = "rgba(23, 107, 79, 0.14)";
+      for(let i = 1; i < gwPoints.length; i++) gCtx.lineTo(mapped[i].x, mapped[i].y);
+      if(shouldClosePoly) gCtx.closePath();
+      gCtx.fillStyle = "rgba(23, 107, 79, 0.16)";
       gCtx.fill();
+      if(autoPolygonOnWalk && !loopClosed){
+        gCtx.strokeStyle = "#0f766e";
+        gCtx.lineWidth = 2.5;
+        gCtx.setLineDash([5, 4]);
+        gCtx.beginPath();
+        gCtx.moveTo(mapped[gwPoints.length - 1].x, mapped[gwPoints.length - 1].y);
+        gCtx.lineTo(mapped[0].x, mapped[0].y);
+        gCtx.stroke();
+        gCtx.setLineDash([]);
+      }
       gCtx.restore();
     }
 
-    // Draw locked segments
+    const toCanvasPt = (lat, lon) => {
+      const r = projectLatLon(lat, lon);
+      return {
+        x: W / 2 + (r.x - cx) * scale,
+        y: H / 2 + (r.y - cy) * scale
+      };
+    };
+
+    const drawDirectionArrow = (fromPt, toPt, color, alpha = 0.92) => {
+      const dx = toPt.x - fromPt.x, dy = toPt.y - fromPt.y;
+      const dist = Math.hypot(dx, dy);
+      if(dist < 24) return;
+      const ang = Math.atan2(dy, dx);
+      const midX = (fromPt.x + toPt.x) / 2;
+      const midY = (fromPt.y + toPt.y) / 2;
+      const headLen = 9;
+      gCtx.save();
+      gCtx.globalAlpha = alpha;
+      gCtx.strokeStyle = color;
+      gCtx.fillStyle = color;
+      gCtx.lineWidth = 2.5;
+      gCtx.beginPath();
+      gCtx.moveTo(midX, midY);
+      gCtx.lineTo(midX - headLen * Math.cos(ang - Math.PI / 6), midY - headLen * Math.sin(ang - Math.PI / 6));
+      gCtx.moveTo(midX, midY);
+      gCtx.lineTo(midX - headLen * Math.cos(ang + Math.PI / 6), midY - headLen * Math.sin(ang + Math.PI / 6));
+      gCtx.stroke();
+      gCtx.restore();
+    };
+
+    // Draw continuous walked path samples in movement direction
+    if(walkTrail.length >= 1){
+      gCtx.save();
+      gCtx.strokeStyle = "#0284c7";
+      gCtx.lineWidth = 2.2;
+      gCtx.setLineDash([4, 4]);
+      for(let s = 0; s < walkTrail.length; s++){
+        const tr = walkTrail[s];
+        const anchorPt = gwPoints[tr.segIndex] || gwPoints[gwPoints.length - 1];
+        const prevSample = (s > 0 && walkTrail[s - 1].segIndex === tr.segIndex) ? walkTrail[s - 1] : anchorPt;
+        if(!prevSample) continue;
+        const aC = toCanvasPt(prevSample.lat, prevSample.lon);
+        const bC = toCanvasPt(tr.lat, tr.lon);
+        gCtx.beginPath();
+        gCtx.moveTo(aC.x, aC.y);
+        gCtx.lineTo(bC.x, bC.y);
+        gCtx.stroke();
+        drawDirectionArrow(aC, bC, "#0284c7", 0.75);
+      }
+      gCtx.setLineDash([]);
+      gCtx.restore();
+    }
+
+    // Draw locked segments between points in walk order (P1 -> P2 -> ...)
     for(let i = 0; i < gwPoints.length - 1; i++){
       const p1 = mapped[i], p2 = mapped[i + 1];
       gCtx.save();
@@ -16881,6 +17171,7 @@ setTimeout(ensureMainCanvasVisible, 150);
       gCtx.moveTo(p1.x, p1.y);
       gCtx.lineTo(p2.x, p2.y);
       gCtx.stroke();
+      drawDirectionArrow(p1, p2, "#176b4f", 0.95);
 
       const dFt = calcMeters(gwPoints[i].lat, gwPoints[i].lon, gwPoints[i+1].lat, gwPoints[i+1].lon) * 3.280839895;
       const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
@@ -16891,21 +17182,27 @@ setTimeout(ensureMainCanvasVisible, 150);
       gCtx.restore();
     }
 
-    // Draw live walking line from last point to current GPS position
+    // Draw live walking line from last recorded point (or latest trail point) to current GPS position
     if(liveFix && walkActive && !loopClosed && gwPoints.length >= 1){
-      const pLast = mapped[gwPoints.length - 1];
-      const pLive = mapped[mapped.length - 1];
+      const lastPtObj = gwPoints[gwPoints.length - 1];
+      const pLast = toCanvasPt(lastPtObj.lat, lastPtObj.lon);
+      const pLive = toCanvasPt(liveFix.lat, liveFix.lon);
+      const segTrail = walkTrail.filter(t => t.segIndex === gwPoints.length - 1);
+      const fromTrailObj = segTrail.length > 0 ? segTrail[segTrail.length - 1] : lastPtObj;
+      const pFromTrail = toCanvasPt(fromTrailObj.lat, fromTrailObj.lon);
+
       gCtx.save();
       gCtx.strokeStyle = "#1d4ed8";
       gCtx.lineWidth = 3;
       gCtx.setLineDash([8, 5]);
       gCtx.beginPath();
-      gCtx.moveTo(pLast.x, pLast.y);
+      gCtx.moveTo(pFromTrail.x, pFromTrail.y);
       gCtx.lineTo(pLive.x, pLive.y);
       gCtx.stroke();
       gCtx.setLineDash([]);
+      drawDirectionArrow(pFromTrail, pLive, "#1d4ed8", 0.95);
 
-      const dFt = calcMeters(gwPoints[gwPoints.length - 1].lat, gwPoints[gwPoints.length - 1].lon, liveFix.lat, liveFix.lon) * 3.280839895;
+      const dFt = calcMeters(lastPtObj.lat, lastPtObj.lon, liveFix.lat, liveFix.lon) * 3.280839895;
       gCtx.font = "bold 11.5px Arial";
       gCtx.fillStyle = "#1d4ed8";
       gCtx.textAlign = "center";
@@ -16991,10 +17288,56 @@ setTimeout(ensureMainCanvasVisible, 150);
     }
   }
 
+  let autoPolygonOnWalk = false;
+  const autoPolyWalkBtn = document.getElementById("gwAutoPolyWalkBtn");
+
+  function syncAutoPolygonAreaFromWalk(){
+    if(!autoPolygonOnWalk || gwPoints.length < 3) return;
+    const sqft = computeShoelaceSqFt(gwPoints);
+    if(sqft !== null){
+      if(areaSqftEl) areaSqftEl.textContent = `${sqft.toFixed(2)} sq ft`;
+      if(areaUnitsEl) areaUnitsEl.textContent = `${(sqft/272.25).toFixed(4)} Marla • ${(sqft/5445).toFixed(4)} Kanal • ${(sqft/43560).toFixed(4)} Acre • ${(sqft/10.7639104).toFixed(2)} sq m`;
+      renderSegmentsBreakdown(sqft);
+    }
+  }
+
+  if(autoPolyWalkBtn){
+    autoPolyWalkBtn.addEventListener("click", () => {
+      autoPolygonOnWalk = !autoPolygonOnWalk;
+      autoPolyWalkBtn.textContent = autoPolygonOnWalk
+        ? "🔄 Auto-Form Polygon on Walk: ON"
+        : "🔄 Auto-Form Polygon on Walk: OFF";
+      autoPolyWalkBtn.className = autoPolygonOnWalk ? "warning" : "secondary";
+      if(autoPolygonOnWalk && gwPoints.length >= 3){
+        syncAutoPolygonAreaFromWalk();
+      }
+      redrawGpsWalkSketch();
+    });
+  }
+
   function handleNewFix(fix){
     liveFix = fix;
     if(Number.isFinite(fix.heading) && fix.heading >= 0){
       deviceHeadingDeg = fix.heading;
+    }
+    if(walkActive && !loopClosed && gwPoints.length >= 1){
+      const segIdx = gwPoints.length - 1;
+      const segTrail = walkTrail.filter(t => t.segIndex === segIdx);
+      const lastRef = segTrail.length > 0 ? segTrail[segTrail.length - 1] : gwPoints[segIdx];
+      const stepM = calcMeters(lastRef.lat, lastRef.lon, fix.lat, fix.lon);
+      if(stepM >= 0.6){
+        walkTrail.push({ lat: fix.lat, lon: fix.lon, segIndex: segIdx });
+      }
+      if(autoPolygonOnWalk){
+        const prevPt = gwPoints[gwPoints.length - 1];
+        const movedM = calcMeters(prevPt.lat, prevPt.lon, fix.lat, fix.lon);
+        if(movedM >= 2.0){
+          const nextId = "P" + (gwPoints.length + 1);
+          gwPoints.push({ id: nextId, lat: fix.lat, lon: fix.lon, acc: fix.acc, heading: fix.heading });
+          syncGwButtons();
+          syncAutoPolygonAreaFromWalk();
+        }
+      }
     }
     updateSensorReadout();
     redrawGpsWalkSketch();
@@ -17066,6 +17409,7 @@ setTimeout(ensureMainCanvasVisible, 150);
 
   startBtn.addEventListener("click", async () => {
     gwPoints = [];
+    walkTrail = [];
     loopClosed = false;
     walkActive = true;
     statusEl.className = "status adjusted";
@@ -17166,6 +17510,7 @@ setTimeout(ensureMainCanvasVisible, 150);
 
   clearBtn.addEventListener("click", () => {
     gwPoints = [];
+    walkTrail = [];
     loopClosed = false;
     walkActive = false;
     areaSqftEl.textContent = "0.00 sq ft";
